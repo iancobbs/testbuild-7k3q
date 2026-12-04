@@ -16,7 +16,13 @@ const hashNo=n=>'#'+pad5(n);
 const fbHtml=(c,no)=>!c?'':`<span class="fbadge ${c}" role="img" aria-label="Founding member, ${FB_NAME[c]}, ${hashNo(no)}"><i></i><b>${hashNo(no)}</b></span>`;
 const fb=id=>{ const p=P(id); return p&&FOUNDING[id]?fbHtml(FOUNDING[id],p.no):''; };
 const fbMe=()=>S.foundingTier&&S.showFounding?fbHtml(S.foundingTier,S.me.no||1):'';
-const fbChip=id=>{ const p=P(id); return p&&FOUNDING[id]?`<span class="tchip fbchip">${fbHtml(FOUNDING[id],p.no)}Founding member · ${FB_NAME[FOUNDING[id]]}</span>`:''; };
+const fbChip=id=>{ const p=P(id); return p&&FOUNDING[id]?`<span class="tchip fbchip">Founding member · ${FB_NAME[FOUNDING[id]]}</span>`:''; };
+function fbPhoto(c,no){
+ if(!c) return '';
+ return `<span class="fbphoto ${c}" role="img" aria-label="Founding member, ${FB_NAME[c]}, ${hashNo(no)}"><img src="img/badge-founding-${c}.png" alt=""><b>${hashNo(no)}</b></span>`;
+}
+const fbPhotoP=id=>FOUNDING[id]?fbPhoto(FOUNDING[id],P(id).no):'';
+const fbPhotoMe=()=>S.foundingTier&&S.showFounding?fbPhoto(S.foundingTier,S.me.no||1):'';
 function bandSrc(tier,no){ return 'img/bands/'+(tier||'free')+'-'+pad5(no)+'.png'; }
 function bandFig(tier,no,alt){
  const t=tierObj(tier)||tierObj('free');
@@ -291,9 +297,10 @@ const cardHTML=(p,e,i)=>{
  return `<div class="pcard" data-id="${p.id}" data-i="${i}" style="${i===0?'':`transform:translateY(${i*10}px) scale(${1-i*.04});`}z-index:${10-i}">
  <div class="ph" style="${bgPhoto(p,pi)}"></div><div class="shade"></div>
  <div class="bars">${[0,1,2].map(k=>`<i class="${k===pi?'on':''}"></i>`).join('')}</div>
+ ${fbPhotoP(p.id)}
  <div class="tl">${tierChip(p)}</div><div class="tr">${e.score}% match</div>
  <div class="stamp like">LIKE</div><div class="stamp nope">PASS</div>
- <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}${fb(p.id)}</div>
+ <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</div>
   ${p.nick?`<div class="go">goes by ${esc(p.nick)}</div>`:''}<div class="loc">${svg('pin','style="display:inline;width:14px;height:14px;vertical-align:-2px"')} ${esc(p.city)} · ${miles(p.dist)}</div>
   <div class="chips">${p.reply?`<span class="chip g">${svg('chat','style="width:12px;height:12px"')} Likely to reply</span>`:''}<span class="chip">Looking for: ${esc(lc((p.f.looking||'Long-term').split(',')[0]))}</span>${p.interests.slice(0,3).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></div>
  ${i===0?`<button class="ibtn i" data-a="openProfile" data-v="${p.id}" aria-label="Open ${esc(p.name)}'s profile">${svg('person')}</button>`:''}
@@ -419,7 +426,8 @@ SCR.profile=(a,q)=>{
  const e=evalP(p), pi=photoIdx[p.id]||0, matched=S.matches.includes(p.id);
  return {tab:null,html:`<div class="hero" style="${bgPhoto(p,pi)}" data-a="heroTap" data-v="${p.id}"><div class="bars">${[0,1,2].map(k=>`<i class="${k===pi?'on':''}"></i>`).join('')}</div><div class="shade"></div>
   <div class="top"><button class="ibtn" data-a="back" data-v="#/discover" aria-label="Back">${svg('back')}</button><div class="sp"></div><button class="ibtn" data-a="profMenu" data-v="${p.id}" aria-label="More options">${svg('dots')}</button></div>
-  <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}${fb(p.id)}</div>${p.nick?`<div style="opacity:.9">goes by ${esc(p.nick)}</div>`:''}<div style="opacity:.9;margin:2px 0 8px">${esc(p.city)} · ${miles(p.dist)}</div>
+  ${fbPhotoP(p.id)}
+  <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</div>${p.nick?`<div style="opacity:.9">goes by ${esc(p.nick)}</div>`:''}<div style="opacity:.9;margin:2px 0 8px">${esc(p.city)} · ${miles(p.dist)}</div>
   <div class="chips">${tierChip(p)}${fbChip(p.id)}<span class="tchip verified" style="background:#fff;color:var(--acc-t)">${e.score}% match</span>${p.reply?`<span class="tchip" style="background:#1F8A5F;color:#fff">Likely to reply</span>`:''}${ROLE[p.id]?`<span class="tchip" style="background:#fff;color:#181328">${ROLE[p.id]}</span>`:''}</div></div></div>
   <div class="pad" style="padding-bottom:6px">${p.standout&&!matched?`<div class="so" style="margin-bottom:12px;display:block"><span class="st" style="position:static">${svg('star','style="width:18px;height:18px;display:inline;color:#E0A81C"')}</span> <b>Standout from ${esc(p.name)}</b><div class="quote" style="border-color:#E0A81C">“${esc(p.standout)}”</div></div>`:''}${profileBody(p,false)}</div>
   <div class="pad" style="padding-top:0">${matched?`<button class="btn" data-a="go" data-v="#/chat/${p.id}">Message ${esc(p.name)}</button>`:`<div class="profbar">
@@ -479,7 +487,7 @@ function soCard(p){
  else if(st==='match') foot=`<div class="sodone">${svg('heart','fill="currentColor"')}<span><b>It's a match</b><i>You can message now</i></span></div><button class="btn sm" data-a="go" data-v="#/chat/${p.id}">Message</button>`;
  else if(st==='passed') foot=`<div class="sodone">${svg('x')}<span><b>Passed</b><i>In your Hidden folder for 30 days</i></span></div><button class="btn sec sm" data-a="unpass" data-v="${p.id}">Bring back</button>`;
  else foot=`<div class="soacts"><button class="sob" data-a="soPass" data-v="${p.id}" aria-label="Pass on ${esc(p.name)}"><span class="c">${svg('x','stroke-width="3"')}</span>Pass</button><button class="sob lk" data-a="soLike" data-v="${p.id}" aria-label="Like ${esc(p.name)}"><span class="c">${svg('heart','fill="currentColor"')}</span>Like</button><button class="sob sx" data-a="standout" data-v="${p.id}" aria-label="Send ${esc(p.name)} a Standout"><span class="c">${svg('star')}</span>Standout<small>${bdg}</small></button></div>`;
- return `<div class="socard" data-id="${p.id}"><button class="sophoto" style="${bgPhoto(p,0)}" data-a="go" data-v="#/profile/${p.id}" aria-label="Open ${esc(p.name)}'s profile"><span class="shade"></span><span class="tl">${tierChip(p)}</span><span class="tr">${e.score}% match</span><span class="inf"><b>${esc(p.name)}, ${p.age} ${p.verified?vb():''}${fb(p.id)}</b><span class="loc">${esc(p.city)} · ${miles(p.dist)}</span></span></button>
+ return `<div class="socard" data-id="${p.id}"><button class="sophoto" style="${bgPhoto(p,0)}" data-a="go" data-v="#/profile/${p.id}" aria-label="Open ${esc(p.name)}'s profile"><span class="shade"></span>${fbPhotoP(p.id)}<span class="tl">${tierChip(p)}</span><span class="tr">${e.score}% match</span><span class="inf"><b>${esc(p.name)}, ${p.age} ${p.verified?vb():''}</b><span class="loc">${esc(p.city)} · ${miles(p.dist)}</span></span></button>
  <div class="sochips">${p.reply?`<span class="chip g">${svg('chat','style="width:12px;height:12px"')} Likely to reply</span>`:''}<span class="chip">Looking for: ${esc(lc((p.f.looking||'Long-term').split(',')[0]))}</span>${p.interests.slice(0,2).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>${foot}</div>`;
 }
 SCR.standouts=()=>{
@@ -589,7 +597,7 @@ SCR.me=(a)=>{
  const t=tierObj(), m=S.me, pct=completePct();
  const chips=chipsFor(m.f,['kids','babyTl','looking','marriage','marriageTl','workSchedule','relocate','longDistance','money']).slice(0,8);
  return {tab:'me',html:`<div class="pad"><div class="row"><h1 class="sp">Me</h1><button class="ibtn w" data-a="go" data-v="#/settings" aria-label="Settings">${svg('gear')}</button></div>
-  <div class="hero" style="border-radius:22px;margin-top:12px;aspect-ratio:3/2;${meAv()};background-size:cover;background-position:center 22%;overflow:hidden"><div class="shade"></div><div class="info" style="display:flex;align-items:flex-end"><div style="flex:1"><div class="nm" style="font-size:26px">${esc(m.name)}, ${m.age} ${isVer()?vb():''}${fbMe()}</div><div style="opacity:.9">goes by ${esc(m.nick)}</div></div><button class="btn sm" style="background:#fff;color:var(--ink);box-shadow:none;min-height:34px;font-size:14px" data-a="go" data-v="#/edit">Edit</button></div></div>
+  <div class="hero mehero" style="border-radius:22px;margin-top:12px;aspect-ratio:3/2;${meAv()};background-size:cover;background-position:center 22%;overflow:hidden"><div class="shade"></div>${fbPhotoMe()}<div class="info" style="display:flex;align-items:flex-end"><div style="flex:1"><div class="nm" style="font-size:26px">${esc(m.name)}, ${m.age} ${isVer()?vb():''}</div><div style="opacity:.9">goes by ${esc(m.nick)}</div></div><button class="btn sm" style="background:#fff;color:var(--ink);box-shadow:none;min-height:34px;font-size:14px" data-a="go" data-v="#/edit">Edit</button></div></div>
   <div class="card mt12"><div class="row"><span class="label g">MY BAND</span><span class="sp"></span>${isVer()?`<span class="chip g" style="padding:3px 10px">${t.name==='Verified'?'Verified':t.name}</span>`:`<span class="chip n" style="padding:3px 10px">Not verified</span>`}</div>
    ${bandFig(t.k,S.me.no||1,t.code+' band')}<div class="row gap8 mt8" style="align-items:baseline"><span class="brand" style="font-size:30px">${t.code}</span><span class="sub">${t.k==='free'?'Not verified':t.name+(t.k==='verified'?' with ID':'')}</span></div>
    <button class="btn mt12" data-a="go" data-v="#/me/band">Show my band</button><div class="center sub tiny mt8">Someone scans it. Nothing else is shared.</div></div>
