@@ -10,10 +10,19 @@ const P=id=>PEOPLE.find(p=>p.id===id);
 const FOUNDING={maya:'violet',jess:'white',priya:'white',dana:'gold',rhea:'gold',diego:'gold',kenji:'holo',theo:'white',andre:'holo'};
 const FB_NAME={white:'White',violet:'Violet',gold:'Gold',holo:'Holo'};
 const FB_ORDER=['','white','violet','gold','holo'];
-const fbHtml=(c,big)=>c?`<span class="fbadge ${c}${big?' lg':''}" role="img" aria-label="Founding member, ${FB_NAME[c]}"><i></i></span>`:'';
-const fb=id=>fbHtml(FOUNDING[id]);
-const fbMe=()=>S.foundingTier&&S.showFounding?fbHtml(S.foundingTier):'';
-const fbChip=id=>FOUNDING[id]?`<span class="tchip fbchip">${fbHtml(FOUNDING[id])}Founding member · ${FB_NAME[FOUNDING[id]]}</span>`:'';
+const pad5=n=>String(n==null?'':n).padStart(5,'0');
+const stub=n=>'B4N6L3-'+pad5(n);
+const hashNo=n=>'#'+pad5(n);
+const fbHtml=(c,no)=>!c?'':`<span class="fbadge ${c}" role="img" aria-label="Founding member, ${FB_NAME[c]}, ${hashNo(no)}"><i></i><b>${hashNo(no)}</b></span>`;
+const fb=id=>{ const p=P(id); return p&&FOUNDING[id]?fbHtml(FOUNDING[id],p.no):''; };
+const fbMe=()=>S.foundingTier&&S.showFounding?fbHtml(S.foundingTier,S.me.no||1):'';
+const fbChip=id=>{ const p=P(id); return p&&FOUNDING[id]?`<span class="tchip fbchip">${fbHtml(FOUNDING[id],p.no)}Founding member · ${FB_NAME[FOUNDING[id]]}</span>`:''; };
+function bandSrc(tier,no){ return 'img/bands/'+(tier||'free')+'-'+pad5(no)+'.png'; }
+function bandFig(tier,no,alt){
+ const t=tierObj(tier)||tierObj('free');
+ const src=bandSrc(t.k,no);
+ return `<figure class="bandfig"><img class="band" src="${src}" alt="${esc(alt||(t.code+' band, member '+stub(no)))}"><figcaption class="bandno">Member ${stub(no)}</figcaption></figure>`;
+}
 function syncFounding(){
  const lvl=Math.max(0,Math.min(4,TIER_RANK[S.tier]||0)); const cur=FB_ORDER.indexOf(S.foundingTier||'');
  if(lvl>cur) S.foundingTier=FB_ORDER[lvl];
@@ -396,6 +405,7 @@ function profileBody(p,isMe){
  const green=isMe?S.me.green:p.green, red=isMe?S.me.red:p.red;
  const fr=isMe?S.statements.filter(s=>s.state==='shown').map(s=>({n:s.name,v:s.v,t:s.text,r:s.when})):(p.friends||[]).map(x=>({n:x.n,v:x.v,t:x.t}));
  return `${(isMe?S.me.bio:p.bio)?`<div class="card"><div class="label g">ABOUT ${isMe?'ME':esc(p.name.toUpperCase())}</div><p style="margin:6px 0 0;font-size:16px;line-height:1.4">${esc(isMe?S.me.bio:p.bio)}</p></div>`:''}
+ ${(!isMe||S.showBand)?`<div class="card"><div class="label g">${isMe?'MY BAND':esc((p.nick||p.name).toUpperCase())+"'S BAND"}</div>${bandFig(isMe?S.tier:(p.verified?p.tier:'free'), isMe?(S.me.no||1):p.no)}</div>`:''}
  ${groups[0]||''}
  ${plan?`<div class="card"><div class="label">MY 5-YEAR PLAN</div><p style="margin:6px 0 0;font-size:16px;line-height:1.4">${esc(plan)}</p></div>`:''}
  ${(prompts||[]).filter(x=>x[1]).map(x=>`<div class="pq" style="margin-bottom:10px"><div class="q">${esc(x[0])}</div><div class="a">${esc(x[1])}</div></div>`).join('')}
@@ -581,7 +591,7 @@ SCR.me=(a)=>{
  return {tab:'me',html:`<div class="pad"><div class="row"><h1 class="sp">Me</h1><button class="ibtn w" data-a="go" data-v="#/settings" aria-label="Settings">${svg('gear')}</button></div>
   <div class="hero" style="border-radius:22px;margin-top:12px;aspect-ratio:3/2;${meAv()};background-size:cover;background-position:center 22%;overflow:hidden"><div class="shade"></div><div class="info" style="display:flex;align-items:flex-end"><div style="flex:1"><div class="nm" style="font-size:26px">${esc(m.name)}, ${m.age} ${isVer()?vb():''}${fbMe()}</div><div style="opacity:.9">goes by ${esc(m.nick)}</div></div><button class="btn sm" style="background:#fff;color:var(--ink);box-shadow:none;min-height:34px;font-size:14px" data-a="go" data-v="#/edit">Edit</button></div></div>
   <div class="card mt12"><div class="row"><span class="label g">MY BAND</span><span class="sp"></span>${isVer()?`<span class="chip g" style="padding:3px 10px">${t.name==='Verified'?'Verified':t.name}</span>`:`<span class="chip n" style="padding:3px 10px">Not verified</span>`}</div>
-   <img class="band mt8" src="${t.img}" alt="${t.code} band"><div class="row gap8 mt8" style="align-items:baseline"><span class="brand" style="font-size:30px">${t.code}</span><span class="sub">${t.k==='free'?'Not verified':t.name+(t.k==='verified'?' with ID':'')}</span></div>
+   ${bandFig(t.k,S.me.no||1,t.code+' band')}<div class="row gap8 mt8" style="align-items:baseline"><span class="brand" style="font-size:30px">${t.code}</span><span class="sub">${t.k==='free'?'Not verified':t.name+(t.k==='verified'?' with ID':'')}</span></div>
    <button class="btn mt12" data-a="go" data-v="#/me/band">Show my band</button><div class="center sub tiny mt8">Someone scans it. Nothing else is shared.</div></div>
   <div class="card"><div class="row"><div class="sp"><b>Show band on my profile</b><div class="sub small">Off by default. Your chip appears on your card.</div></div>${tog(S.showBand,'tgl','showBand',false,'Show band on my profile')}</div>
    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><b>About me</b><div class="sub small" style="margin:2px 0 10px">${esc(m.bio)||'Add a short bio.'}</div><div class="chips">${chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>
@@ -599,7 +609,7 @@ SCR.me=(a)=>{
 SCR.band=()=>{ const t=tierObj(); return {tab:null,html:`<div class="bandshow"><div class="row"><button class="ibtn" style="color:#fff" data-a="back" data-v="#/me" aria-label="Back">${svg('back')}</button></div>
  <div class="label" style="color:#fff;opacity:.8;margin-top:6px">MY BAND</div><h1 class="mt4" style="color:#fff">${esc(S.me.name)}</h1>
  ${S.qrBand?`<img class="qr" src="img/qr.png" alt="QR code for my band">`:`<div class="qr" style="display:flex;align-items:center;justify-content:center;color:var(--ink);font-weight:700;padding:30px">QR is off. Turn it on in Settings.</div>`}
- <img class="band" src="${t.img}" alt="${t.code} band"><div style="margin-top:10px;font-weight:700;font-size:18px">${esc(S.me.nick)} · ${t.code}</div><div style="opacity:.85;margin-top:6px">Someone scans it. Nothing else is shared.</div>
+ ${bandFig(t.k,S.me.no||1,t.code+' band')}<div style="margin-top:10px;font-weight:700;font-size:18px">${esc(S.me.nick)} · ${t.code} · ${stub(S.me.no||1)}</div><div style="opacity:.85;margin-top:6px">Someone scans it. Nothing else is shared.</div>
  <button class="btn mt24" style="background:#fff;color:var(--ink);box-shadow:none" data-a="back" data-v="#/me">Done</button></div>`}; };
 
 /* --- edit profile --- */
@@ -729,7 +739,7 @@ SCR.filter=(a)=>{
 SCR.shop=(a,q)=>{
  const tab=q.t==='packs'?'packs':'bands'; const ver=isVer();
  const head=`<div class="pad" style="padding-bottom:0"><h1>Bands &amp; shop</h1><p class="sub small mt4" style="margin-bottom:10px">${tab==='bands'?'Pick the band that fits. Switch any time.':'For Verified and paid members. Packs never expire.'}</p>${testBanner()}<div class="seg" style="margin-bottom:12px"><button class="${tab==='bands'?'on':''}" data-a="replace" data-v="#/shop">Bands</button><button class="${tab==='packs'?'on':''}" data-a="replace" data-v="#/shop?t=packs">Packs &amp; add-ons</button></div></div>`;
- if(tab==='bands') return {tab:'shop',html:head+`<div class="pad" style="padding-top:0">${TIERS.map(t=>{const cur=t.k===S.tier;return `<button class="card${cur?' hl':''}" style="width:100%;text-align:left;display:block" data-a="bandPick" data-v="${t.k}"><img class="band" src="${t.img}" alt="${t.code} band"><div class="row mt8" style="flex-wrap:wrap;gap:4px 8px"><span class="brand" style="font-size:24px;white-space:nowrap">${t.code}</span><span class="sub">${t.name}</span>${cur?'<span class="chip" style="padding:2px 10px">Your band</span>':''}<span class="sp"></span><span style="text-align:right"><b style="font-size:20px">${t.price}</b><span class="sub tiny" style="display:block">${t.per}</span></span></div><div class="sub small mt4">${t.line.join(' · ')}</div></button>`;}).join('')}</div>`};
+ if(tab==='bands') return {tab:'shop',html:head+`<div class="pad" style="padding-top:0">${TIERS.map(t=>{const cur=t.k===S.tier;return `<button class="card${cur?' hl':''}" style="width:100%;text-align:left;display:block" data-a="bandPick" data-v="${t.k}">${bandFig(t.k,S.me.no||1,t.code+' band')}<div class="row mt8" style="flex-wrap:wrap;gap:4px 8px"><span class="brand" style="font-size:24px;white-space:nowrap">${t.code}</span><span class="sub">${t.name}</span>${cur?'<span class="chip" style="padding:2px 10px">Your band</span>':''}<span class="sp"></span><span style="text-align:right"><b style="font-size:20px">${t.price}</b><span class="sub tiny" style="display:block">${t.per}</span></span></div><div class="sub small mt4">${t.line.join(' · ')}</div></button>`;}).join('')}</div>`};
  const b=S.bal;
  return {tab:'shop',html:head+`<div class="pad" style="padding-top:0">
   <div class="card flat" aria-label="Your balance"><div class="label g">YOUR BALANCE</div><div class="chips mt8"><span class="chip">★ ${isVer()?b.standouts+S.weeklyStandout:0} Standouts</span><span class="chip">⚡ ${b.boosts} Boosts</span><span class="chip">☀ ${b.spotlights} Spotlights</span><span class="chip">💬 ${b.openers} openers</span></div>${S.adFreeDays&&!S.adFree?`<div class="small sub mt8">${S.adFreeDays} ad-free days from your Welcome Pack.</div>`:''}</div>
@@ -757,7 +767,7 @@ SCR.settings=()=>{
   <div class="label g" style="margin:2px 4px 6px">PRIVACY</div><div class="list">
    <div class="li"><span class="t">Incognito<span class="s">Only people you like can see you</span></span>${tog(isVer()&&S.incognito,'tgl','incognito',!isVer(),'Incognito')}</div>
    <div class="li"><span class="t">QR code on my band<span class="s">Off turns it into a plain download link</span></span>${tog(S.qrBand,'tgl','qrBand',false,'QR code on my band')}</div>
-   <div class="li"><span class="t">Show my Founding badge<span class="s">${S.foundingTier?'You have the '+FB_NAME[S.foundingTier]+' Founding badge. You keep it for good, even if you switch bands. Off hides it from others.':'Paid members in the first 6 months after launch get one. You do not have one yet.'}</span></span>${tog(S.showFounding,'tgl','showFounding',!S.foundingTier,'Show my Founding badge')}</div>
+   <div class="li"><span class="t">Show my Founding badge<span class="s">${S.foundingTier?'You have the '+FB_NAME[S.foundingTier]+' Founding badge ('+hashNo(S.me.no||1)+'). You keep it for good, even if you switch bands. Off hides it from others.':'Paid members in the first 6 months after launch get one. You do not have one yet.'}</span></span>${tog(S.showFounding,'tgl','showFounding',!S.foundingTier,'Show my Founding badge')}</div>
    <div class="li"><span class="t">Show band on my profile<span class="s">Off by default</span></span>${tog(S.showBand,'tgl','showBand',false,'Show band on my profile')}</div>
    ${li('Blocked people',S.blocked.length+' blocked','', 'go','#/blocked')}</div>
   <div class="label g" style="margin:2px 4px 6px">APP</div><div class="list"><div class="li"><span class="t">Haptics<span class="s">Little taps when you like or match</span></span>${tog(S.haptics,'tgl','haptics',false,'Haptics')}</div>
@@ -1001,7 +1011,7 @@ ACT.bandPick=k=>{
  const t=tierObj(k); if(k===S.tier){ toast('This is your band.'); return; }
  if(k==='verified'&&!S.welcomed){ go('#/verify'); return; }
  if(k!=='free'&&k!=='verified'&&!isVer()&&!S.welcomed){ lockSheet('Verify first','Paid bands need a real ID check first. One time $1, and you get a Welcome Pack.'); return; }
- openSheet(`<h2>Switch to ${t.name} (${t.code})?</h2><img class="band mt8" src="${t.img}" alt=""><p class="sub" style="margin:12px 0 4px"><b>${t.price}</b> ${t.per}</p><p class="sub small" style="margin:0 0 14px">${t.line.join(' · ')}</p><div class="banner">Test mode: nothing is charged.</div><button class="btn" data-a="bandSwitch" data-v="${k}">Switch (test mode)</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>`);
+ openSheet(`<h2>Switch to ${t.name} (${t.code})?</h2>${bandFig(t.k,S.me.no||1)}<p class="sub" style="margin:12px 0 4px"><b>${t.price}</b> ${t.per}</p><p class="sub small" style="margin:0 0 14px">${t.line.join(' · ')}</p><div class="banner">Test mode: nothing is charged.</div><button class="btn" data-a="bandSwitch" data-v="${k}">Switch (test mode)</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>`);
 };
 ACT.bandSwitch=k=>{ S.tier=k; if(k==='free') S.accent='violet'; save(); closeSheet(()=>{ render(); setTimeout(()=>toast('You are now '+tierObj(k).code+' ('+tierObj(k).name+').'),80); }); };
 ACT.packOpen=k=>{
