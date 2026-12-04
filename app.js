@@ -6,6 +6,18 @@ const $=(s,r=document)=>r.querySelector(s);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=id=>PEOPLE.find(p=>p.id===id);
+/* Founding badge: earned by paying in the first 6 months after launch. Colour = highest level paid for in that window. Permanent. */
+const FOUNDING={maya:'violet',jess:'white',priya:'white',dana:'gold',rhea:'gold',diego:'gold',kenji:'holo',theo:'white',andre:'holo'};
+const FB_NAME={white:'White',violet:'Violet',gold:'Gold',holo:'Holo'};
+const FB_ORDER=['','white','violet','gold','holo'];
+const fbHtml=(c,big)=>c?`<span class="fbadge ${c}${big?' lg':''}" role="img" aria-label="Founding member, ${FB_NAME[c]}"><i></i></span>`:'';
+const fb=id=>fbHtml(FOUNDING[id]);
+const fbMe=()=>S.foundingTier&&S.showFounding?fbHtml(S.foundingTier):'';
+const fbChip=id=>FOUNDING[id]?`<span class="tchip fbchip">${fbHtml(FOUNDING[id])}Founding member · ${FB_NAME[FOUNDING[id]]}</span>`:'';
+function syncFounding(){
+ const lvl=Math.max(0,Math.min(4,TIER_RANK[S.tier]||0)); const cur=FB_ORDER.indexOf(S.foundingTier||'');
+ if(lvl>cur) S.foundingTier=FB_ORDER[lvl];
+}
 const ROLE={diego:'First responder',kenji:'First responder',jess:'Nurse',dana:'Teacher',theo:'Teacher'};
 
 /* ---------- icons ---------- */
@@ -52,7 +64,7 @@ const defState=()=>({
   diego:[{f:'diego',t:'Hey Marc. Saw you\'re a first responder too. Long week?',at:'Tue'},{f:'me',t:'Ha, yes. Three doubles. Hi Diego.',at:'Tue'},{f:'diego',t:'Rough. Want to grab tacos Sunday?',at:'Tue'},{f:'me',t:'Sunday works. Somewhere public and bright.',at:'Tue',seen:true},{f:'diego',k:'sens',at:'Tue'}],
   kenji:[{f:'kenji',t:'Hey! There is a ramen spot in Midtown I have been wanting to try. You in?',at:'9:12 PM'}]},
  unread:{kenji:1},closed:[],blocked:[],reports:[],
- bal:{standouts:0,boosts:0,spotlights:0,openers:0},weeklyStandout:1,adFree:false,adFreeDays:0,
+ bal:{standouts:0,boosts:0,spotlights:0,openers:0},weeklyStandout:1,foundingTier:'',showFounding:true,so:{day:'',sig:'',ids:[]},soAct:{},adFree:false,adFreeDays:0,
  notify:{double:false,events:false,group:false},
  statements:[
   {id:'s1',name:'Jordan P.',v:true,when:'Joined with your link · 2 days ago',text:'Best dad I know. He\'ll talk your ear off about tacos, then quietly fix whatever you were stressing about.',state:'pending'},
@@ -70,7 +82,7 @@ function deepMerge(base,over){
  for(const k of Object.keys(over)){ out[k]= (k in base && base[k] && typeof base[k]==='object' && !Array.isArray(base[k]) && typeof over[k]==='object' && over[k]!==null && !Array.isArray(over[k])) ? deepMerge(base[k],over[k]) : over[k]; }
  return out;
 }
-function load(){ try{ const j=JSON.parse(localStorage.getItem(KEY)); S=j?deepMerge(defState(),j):defState(); }catch(e){ S=defState(); } }
+function load(){ try{ const j=JSON.parse(localStorage.getItem(KEY)); S=j?deepMerge(defState(),j):defState(); }catch(e){ S=defState(); } if(S.signedUp) syncFounding(); }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 const rank=()=>TIER_RANK[S.tier]||0;
 const isVer=()=>rank()>=1;
@@ -246,7 +258,7 @@ SCR.verify=(a,q)=>{
   <button class="card center" data-a="go" data-v="#/verify?s=checking" style="width:100%;border:2px dashed #CFC8E8;box-shadow:none;padding:40px 14px"><div style="width:90px;height:90px;border-radius:50%;margin:0 auto;${meAv()};background-size:cover;background-position:center 20%"></div><b style="display:block;margin-top:10px">Tap to use a sample selfie</b><span class="sub small">Test build: no camera is used</span></button></div>`};
  if(s==='checking') return {tab:null,html:`<div class="pad center" style="padding-top:120px"><div class="pulse" style="font-size:44px">🔎</div><h1 class="mt16">Checking…</h1><p class="sub mt8">Comparing your selfie to your ID.</p></div>`,after(){timer(()=>replaceHash('#/verify?s=done'),1500);}};
  if(s==='done'){
-  if(!S.welcomed){ S.welcomed=true; if(rank()<1) S.tier='verified'; S.bal.openers+=15;S.bal.boosts+=1;S.bal.standouts+=3;S.adFreeDays=10; save(); vibe([20,30,40]); }
+  if(!S.welcomed){ S.welcomed=true; if(rank()<1) S.tier='verified'; syncFounding(); S.bal.openers+=15;S.bal.boosts+=1;S.bal.standouts+=3;S.adFreeDays=10; save(); vibe([20,30,40]); }
   return {tab:null,html:`<div class="pad center" style="padding-top:36px"><div style="width:72px;margin:0 auto;color:var(--acc-t)"><span class="vbadge" style="width:72px;height:72px">${svg('check','stroke-width="3" style="width:42px;height:42px"')}</span></div>
   <h1 class="mt16">You're verified</h1><p class="sub mt4">Welcome Pack opened. These are in your account now.</p>
   <img class="band mt16" src="img/band-2.png" alt="Verified band">
@@ -272,7 +284,7 @@ const cardHTML=(p,e,i)=>{
  <div class="bars">${[0,1,2].map(k=>`<i class="${k===pi?'on':''}"></i>`).join('')}</div>
  <div class="tl">${tierChip(p)}</div><div class="tr">${e.score}% match</div>
  <div class="stamp like">LIKE</div><div class="stamp nope">PASS</div>
- <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</div>
+ <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}${fb(p.id)}</div>
   ${p.nick?`<div class="go">goes by ${esc(p.nick)}</div>`:''}<div class="loc">${svg('pin','style="display:inline;width:14px;height:14px;vertical-align:-2px"')} ${esc(p.city)} · ${miles(p.dist)}</div>
   <div class="chips">${p.reply?`<span class="chip g">${svg('chat','style="width:12px;height:12px"')} Likely to reply</span>`:''}<span class="chip">Looking for: ${esc(lc((p.f.looking||'Long-term').split(',')[0]))}</span>${p.interests.slice(0,3).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></div>
  ${i===0?`<button class="ibtn i" data-a="openProfile" data-v="${p.id}" aria-label="Open ${esc(p.name)}'s profile">${svg('person')}</button>`:''}
@@ -297,7 +309,7 @@ function renderDeck(){
  const d=deck();
  const ll=$('#ll'); if(ll) ll.textContent= !isVer()? `Free: ${Math.max(0,25-S.likesToday)} of 25 likes left today` : '';
  const un=$('#acts .undo'); if(un) un.classList.toggle('dis',!S.hist.length);
- const sobd=$('#sobd'); if(sobd){ if(!isVer()) sobd.textContent='Verified'; else { const n=standoutBal(); sobd.textContent=n>0?(S.weeklyStandout>0?'1 free':n+' left'):'Get more'; } }
+ const sobd=$('#sobd'); if(sobd){ if(!isVer()) sobd.textContent='Verified'; else { const n=standoutBal(); sobd.textContent=n>0?(S.weeklyStandout>0?S.weeklyStandout+' free':n+' left'):'Get more'; } }
  if(!d.length){
   el.innerHTML=`<div class="empty"><div class="em">🎉</div><h2>You've seen everyone for now</h2><p>${poolCount()===0?'No one matches your filters. Try loosening one.':'Check back soon, or bring the test people back.'}</p><button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/filters">Change filters</button><button class="btn sec sm" style="margin:10px auto 0" data-a="resetDeck">Bring the test people back</button></div>`;
   $$('#acts .act').forEach(b=>{ if(!b.classList.contains('undo')) b.classList.add('dis'); });
@@ -343,7 +355,7 @@ function likeLimitSheet(){
 }
 function doPass(id){
  S.passed.push(id); S.hist.push({t:'pass',id}); save(); vibe(12);
- if(curRoute().name==='discover') renderDeck(); else if(curRoute().name==='likes'||curRoute().name==='profile'){ afterListAct('Passed. Find them in your Hidden folder for 30 days.'); }
+ if(curRoute().name==='discover') renderDeck(); else if(curRoute().name==='likes'||curRoute().name==='profile'||curRoute().name==='standouts'){ afterListAct('Passed. Find them in your Hidden folder for 30 days.'); }
 }
 function doLike(id,note){
  const p=P(id);
@@ -397,8 +409,8 @@ SCR.profile=(a,q)=>{
  const e=evalP(p), pi=photoIdx[p.id]||0, matched=S.matches.includes(p.id);
  return {tab:null,html:`<div class="hero" style="${bgPhoto(p,pi)}" data-a="heroTap" data-v="${p.id}"><div class="bars">${[0,1,2].map(k=>`<i class="${k===pi?'on':''}"></i>`).join('')}</div><div class="shade"></div>
   <div class="top"><button class="ibtn" data-a="back" data-v="#/discover" aria-label="Back">${svg('back')}</button><div class="sp"></div><button class="ibtn" data-a="profMenu" data-v="${p.id}" aria-label="More options">${svg('dots')}</button></div>
-  <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</div>${p.nick?`<div style="opacity:.9">goes by ${esc(p.nick)}</div>`:''}<div style="opacity:.9;margin:2px 0 8px">${esc(p.city)} · ${miles(p.dist)}</div>
-  <div class="chips">${tierChip(p)}<span class="tchip verified" style="background:#fff;color:var(--acc-t)">${e.score}% match</span>${p.reply?`<span class="tchip" style="background:#1F8A5F;color:#fff">Likely to reply</span>`:''}${ROLE[p.id]?`<span class="tchip" style="background:#fff;color:#181328">${ROLE[p.id]}</span>`:''}</div></div></div>
+  <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}${fb(p.id)}</div>${p.nick?`<div style="opacity:.9">goes by ${esc(p.nick)}</div>`:''}<div style="opacity:.9;margin:2px 0 8px">${esc(p.city)} · ${miles(p.dist)}</div>
+  <div class="chips">${tierChip(p)}${fbChip(p.id)}<span class="tchip verified" style="background:#fff;color:var(--acc-t)">${e.score}% match</span>${p.reply?`<span class="tchip" style="background:#1F8A5F;color:#fff">Likely to reply</span>`:''}${ROLE[p.id]?`<span class="tchip" style="background:#fff;color:#181328">${ROLE[p.id]}</span>`:''}</div></div></div>
   <div class="pad" style="padding-bottom:6px">${p.standout&&!matched?`<div class="so" style="margin-bottom:12px;display:block"><span class="st" style="position:static">${svg('star','style="width:18px;height:18px;display:inline;color:#E0A81C"')}</span> <b>Standout from ${esc(p.name)}</b><div class="quote" style="border-color:#E0A81C">“${esc(p.standout)}”</div></div>`:''}${profileBody(p,false)}</div>
   <div class="pad" style="padding-top:0">${matched?`<button class="btn" data-a="go" data-v="#/chat/${p.id}">Message ${esc(p.name)}</button>`:`<div class="profbar">
    <button class="act big pass" data-a="pPass" data-v="${p.id}" aria-label="Pass"><span class="c">${svg('x','stroke-width="3"')}</span>Pass</button>
@@ -421,11 +433,62 @@ SCR.likes=()=>{
   const so=list.filter(p=>p.standout), rest=list.filter(p=>!p.standout);
   body=`<div class="filtrow" role="tablist">${chips.map(c=>`<button class="fc${c===filt?' on':''}" role="tab" aria-selected="${c===filt}" data-a="likesFilter" data-v="${c}">${c}</button>`).join('')}</div>
   ${so.length?`<div class="row" style="margin:2px 0 8px"><span class="label" style="color:#B8860B">STANDOUTS</span><span class="sp"></span><span class="tiny sub">Pinned for 7 days</span></div>${so.map((p,i)=>`<button class="so" data-a="go" data-v="#/profile/${p.id}"><span class="av" style="${avStyle(p)}"></span><span style="flex:1;min-width:0"><b>${esc(p.name)}, ${p.age}</b><span style="display:block;font-size:13px;margin-top:2px">“${esc(p.standout)}”</span><span class="tiny sub" style="display:block;margin-top:3px">${6-i*3} days left</span></span><span class="st">${svg('star')}</span></button>`).join('')}`:''}
-  ${rest.length?`<div class="label g" style="margin:10px 0 8px">ALL LIKES</div><div class="grid2">${rest.map(p=>`<button class="gcard" style="${avStyle(p)}" data-a="go" data-v="#/profile/${p.id}"><span class="shade"></span><span class="tl">${tierChip(p)}</span><span class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</span></button>`).join('')}</div>`:''}
+  ${rest.length?`<div class="label g" style="margin:10px 0 8px">ALL LIKES</div><div class="grid2">${rest.map(p=>`<button class="gcard" style="${avStyle(p)}" data-a="go" data-v="#/profile/${p.id}"><span class="shade"></span><span class="tl">${tierChip(p)}</span><span class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}${fb(p.id)}</span></button>`).join('')}</div>`:''}
   ${!list.length?`<div class="empty"><div class="em">💜</div><h2>No one here yet</h2><p>${L.length?'No one fits that filter. Try All.':'You are all caught up. New likes show up here.'}</p></div>`:''}
   <button class="card mt16" style="width:100%;display:flex;align-items:center;gap:12px;text-align:left" data-a="go" data-v="#/hidden"><span style="width:38px;height:38px;border-radius:10px;background:var(--card2);font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center">${passed}</span><span style="flex:1"><b>Hidden folder</b><span class="sub small" style="display:block">Likes you passed on. They expire after 30 days.</span></span>${svg('chev','style="width:16px;color:#aaa"')}</button>`;
  }
  return {tab:'likes',html:`<div class="pad"><h1>Who liked you</h1><p class="sub small mt4" style="margin-bottom:12px">${L.length} ${L.length===1?'person':'people'} · included with Verified</p>${body}</div>`};
+};
+
+/* --- standouts tab (Verified and up; Free sees it locked) --- */
+const WEEKLY_SO={verified:1,violet:2,gold:3,holo:5};
+const todayKey=()=>new Date().toDateString();
+function soSig(){ return JSON.stringify([S.filt,isVer(),S.blocked.length]); }
+function soIds(){
+ const acted=id=>S.liked.includes(id)||S.passed.includes(id)||S.matches.includes(id);
+ const sig=soSig(), day=todayKey();
+ if(S.so&&S.so.day===day&&S.so.sig===sig) return S.so.ids;
+ const keep=(S.so&&S.so.day===day?S.so.ids:[]).filter(id=>acted(id)&&!S.blocked.includes(id)&&!(S.closed||[]).includes(id));
+ const fresh=PEOPLE.filter(p=>!acted(p.id)&&!S.blocked.includes(p.id)&&!(S.closed||[]).includes(p.id)&&!keep.includes(p.id))
+  .map((p,i)=>({p,i,e:evalP(p)})).filter(x=>!x.e.hidden).sort((a,b)=>b.e.score-a.e.score||a.i-b.i).map(x=>x.p.id);
+ const ids=keep.concat(fresh).slice(0,10);
+ S.so={day,sig,ids}; save(); return ids;
+}
+function soState(id){
+ if(S.matches.includes(id)) return 'match';
+ if(S.liked.includes(id)) return S.soAct[id]==='so'?'so':'liked';
+ if(S.passed.includes(id)) return 'passed';
+ return '';
+}
+function soCard(p){
+ const e=evalP(p), st=soState(p.id), n=standoutBal();
+ const bdg=n>0?(S.weeklyStandout>0?S.weeklyStandout+' free':n+' left'):'Get more';
+ let foot;
+ if(st==='so') foot=`<div class="sodone">${svg('star')}<span><b>Standout sent</b><i>Pinned at the top of their likes for 7 days</i></span></div>`;
+ else if(st==='liked') foot=`<div class="sodone">${svg('heart','fill="currentColor"')}<span><b>Liked</b><i>If ${esc(p.nick||p.name)} likes you back, it's a match</i></span></div>`;
+ else if(st==='match') foot=`<div class="sodone">${svg('heart','fill="currentColor"')}<span><b>It's a match</b><i>You can message now</i></span></div><button class="btn sm" data-a="go" data-v="#/chat/${p.id}">Message</button>`;
+ else if(st==='passed') foot=`<div class="sodone">${svg('x')}<span><b>Passed</b><i>In your Hidden folder for 30 days</i></span></div><button class="btn sec sm" data-a="unpass" data-v="${p.id}">Bring back</button>`;
+ else foot=`<div class="soacts"><button class="sob" data-a="soPass" data-v="${p.id}" aria-label="Pass on ${esc(p.name)}"><span class="c">${svg('x','stroke-width="3"')}</span>Pass</button><button class="sob lk" data-a="soLike" data-v="${p.id}" aria-label="Like ${esc(p.name)}"><span class="c">${svg('heart','fill="currentColor"')}</span>Like</button><button class="sob sx" data-a="standout" data-v="${p.id}" aria-label="Send ${esc(p.name)} a Standout"><span class="c">${svg('star')}</span>Standout<small>${bdg}</small></button></div>`;
+ return `<div class="socard" data-id="${p.id}"><button class="sophoto" style="${bgPhoto(p,0)}" data-a="go" data-v="#/profile/${p.id}" aria-label="Open ${esc(p.name)}'s profile"><span class="shade"></span><span class="tl">${tierChip(p)}</span><span class="tr">${e.score}% match</span><span class="inf"><b>${esc(p.name)}, ${p.age} ${p.verified?vb():''}${fb(p.id)}</b><span class="loc">${esc(p.city)} · ${miles(p.dist)}</span></span></button>
+ <div class="sochips">${p.reply?`<span class="chip g">${svg('chat','style="width:12px;height:12px"')} Likely to reply</span>`:''}<span class="chip">Looking for: ${esc(lc((p.f.looking||'Long-term').split(',')[0]))}</span>${p.interests.slice(0,2).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>${foot}</div>`;
+}
+SCR.standouts=()=>{
+ if(!isVer()){
+  return {tab:'standouts',html:`<div class="pad"><h1>Standouts</h1>
+  <div class="card solock"><div class="solk">${svg('star')}</div><h2>Standouts come with Verified</h2>
+  <p class="sub" style="margin:6px 0 12px">Every day you get a short list of the people who fit you best. You can like them or send a Standout so your note lands at the top of their likes.</p>
+  <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Daily top picks, up to 10</div>
+  <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>3 Standouts to start, 1 free every week</div>
+  <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Unlimited likes and Who liked you</div>
+  <button class="btn mt16" data-a="go" data-v="#/verify">Get Verified for $1</button><button class="btn quiet mt8" data-a="go" data-v="#/discover">Not now</button>
+  <p class="tiny sub center" style="margin:10px 0 0">One-time $1. No ads, no timers.</p></div></div>`};
+ }
+ const ids=soIds(), list=ids.map(P).filter(Boolean), n=standoutBal();
+ const todo=list.filter(p=>!soState(p.id)).length;
+ return {tab:'standouts',html:`<div class="pad"><div class="row"><h1 class="sp">Standouts</h1><span class="chip" aria-label="Standouts left">${svg('star','style="width:13px;height:13px"')} ${n} ${n===1?'Standout':'Standouts'} left</span></div>
+  <p class="sub small mt4" style="margin-bottom:14px">${list.length?`Today's top matches for you${list.length<10?'':' (10)'}. Fresh picks tomorrow.`:'Your top matches show up here every day.'}${list.length?` ${todo?todo+' to go.':'You\'re all done for today.'}`:''}</p>
+  ${list.length?list.map(soCard).join(''):`<div class="empty"><div class="em">⭐</div><h2>No picks right now</h2><p>${poolCount()===0?'No one matches your filters. Try loosening one.':'You have seen everyone for now. New picks tomorrow.'}</p><button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/filters">Change filters</button></div>`}
+  <p class="tiny sub center" style="margin:6px 0 0">Picks use the same match score as Swipe. Likes are free. A Standout uses one of yours.</p></div>`};
 };
 SCR.hidden=()=>{
  const list=S.passed.map(P).filter(Boolean);
@@ -458,7 +521,7 @@ SCR.chat=(a)=>{
  const id=a[0],p=P(id); if(!p||!S.matches.includes(id)||(S.closed||[]).includes(id)||S.blocked.includes(id)) return {redirect:'#/chats'};
  S.unread[id]=0; save();
  return {tab:null,html:`<div id="chatpage"><div class="chead"><button class="ibtn" data-a="back" data-v="#/chats" aria-label="Back">${svg('back')}</button>
-  <button class="who" data-a="go" data-v="#/profile/${id}" aria-label="Open ${esc(p.name)}'s profile"><span class="av sm" style="${avStyle(p)}"></span><span style="min-width:0"><span class="nm" style="display:block">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</span>${tierChip(p)}</span></button>
+  <button class="who" data-a="go" data-v="#/profile/${id}" aria-label="Open ${esc(p.name)}'s profile"><span class="av sm" style="${avStyle(p)}"></span><span style="min-width:0"><span class="nm" style="display:block">${esc(p.name)}, ${p.age} ${p.verified?vb():''}${fb(p.id)}</span>${tierChip(p)}</span></button>
   <button class="pillbtn" data-a="startCall" data-v="${id}" aria-label="Video call"><span class="c">${svg('video')}</span>Video</button>
   <button class="pillbtn red" data-a="go" data-v="#/safety" aria-label="Safety"><span class="c">${svg('shield')}</span>Safety</button>
   <button class="ibtn" data-a="chatMenu" data-v="${id}" aria-label="More options" aria-haspopup="menu">${svg('dots')}</button></div>
@@ -516,7 +579,7 @@ SCR.me=(a)=>{
  const t=tierObj(), m=S.me, pct=completePct();
  const chips=chipsFor(m.f,['kids','babyTl','looking','marriage','marriageTl','workSchedule','relocate','longDistance','money']).slice(0,8);
  return {tab:'me',html:`<div class="pad"><div class="row"><h1 class="sp">Me</h1><button class="ibtn w" data-a="go" data-v="#/settings" aria-label="Settings">${svg('gear')}</button></div>
-  <div class="hero" style="border-radius:22px;margin-top:12px;aspect-ratio:3/2;${meAv()};background-size:cover;background-position:center 22%;overflow:hidden"><div class="shade"></div><div class="info" style="display:flex;align-items:flex-end"><div style="flex:1"><div class="nm" style="font-size:26px">${esc(m.name)}, ${m.age} ${isVer()?vb():''}</div><div style="opacity:.9">goes by ${esc(m.nick)}</div></div><button class="btn sm" style="background:#fff;color:var(--ink);box-shadow:none;min-height:34px;font-size:14px" data-a="go" data-v="#/edit">Edit</button></div></div>
+  <div class="hero" style="border-radius:22px;margin-top:12px;aspect-ratio:3/2;${meAv()};background-size:cover;background-position:center 22%;overflow:hidden"><div class="shade"></div><div class="info" style="display:flex;align-items:flex-end"><div style="flex:1"><div class="nm" style="font-size:26px">${esc(m.name)}, ${m.age} ${isVer()?vb():''}${fbMe()}</div><div style="opacity:.9">goes by ${esc(m.nick)}</div></div><button class="btn sm" style="background:#fff;color:var(--ink);box-shadow:none;min-height:34px;font-size:14px" data-a="go" data-v="#/edit">Edit</button></div></div>
   <div class="card mt12"><div class="row"><span class="label g">MY BAND</span><span class="sp"></span>${isVer()?`<span class="chip g" style="padding:3px 10px">${t.name==='Verified'?'Verified':t.name}</span>`:`<span class="chip n" style="padding:3px 10px">Not verified</span>`}</div>
    <img class="band mt8" src="${t.img}" alt="${t.code} band"><div class="row gap8 mt8" style="align-items:baseline"><span class="brand" style="font-size:30px">${t.code}</span><span class="sub">${t.k==='free'?'Not verified':t.name+(t.k==='verified'?' with ID':'')}</span></div>
    <button class="btn mt12" data-a="go" data-v="#/me/band">Show my band</button><div class="center sub tiny mt8">Someone scans it. Nothing else is shared.</div></div>
@@ -694,6 +757,7 @@ SCR.settings=()=>{
   <div class="label g" style="margin:2px 4px 6px">PRIVACY</div><div class="list">
    <div class="li"><span class="t">Incognito<span class="s">Only people you like can see you</span></span>${tog(isVer()&&S.incognito,'tgl','incognito',!isVer(),'Incognito')}</div>
    <div class="li"><span class="t">QR code on my band<span class="s">Off turns it into a plain download link</span></span>${tog(S.qrBand,'tgl','qrBand',false,'QR code on my band')}</div>
+   <div class="li"><span class="t">Show my Founding badge<span class="s">${S.foundingTier?'You have the '+FB_NAME[S.foundingTier]+' Founding badge. You keep it for good, even if you switch bands. Off hides it from others.':'Paid members in the first 6 months after launch get one. You do not have one yet.'}</span></span>${tog(S.showFounding,'tgl','showFounding',!S.foundingTier,'Show my Founding badge')}</div>
    <div class="li"><span class="t">Show band on my profile<span class="s">Off by default</span></span>${tog(S.showBand,'tgl','showBand',false,'Show band on my profile')}</div>
    ${li('Blocked people',S.blocked.length+' blocked','', 'go','#/blocked')}</div>
   <div class="label g" style="margin:2px 4px 6px">APP</div><div class="list"><div class="li"><span class="t">Haptics<span class="s">Little taps when you like or match</span></span>${tog(S.haptics,'tgl','haptics',false,'Haptics')}</div>
@@ -702,7 +766,7 @@ SCR.settings=()=>{
    <div class="seg" style="flex-wrap:wrap;border-radius:18px" role="radiogroup" aria-label="Switch tier">${TIERS.map(x=>`<button class="${x.k===S.tier?'on':''}" style="flex:1 0 30%;border-radius:14px" role="radio" aria-checked="${x.k===S.tier}" data-a="setTier" data-v="${x.k}">${x.name}</button>`).join('')}</div>
    <div class="sub tiny mt8">Now: ${t.name} (${t.code}).</div>
    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><div class="row gap8" style="flex-wrap:wrap">
-   <button class="btn sec sm" data-a="testLikes">Use up likes (24 of 25)</button><button class="btn sec sm" data-a="resetDeck">Bring people back</button><button class="btn sec sm" data-a="testIncoming">Pretend Diego calls</button><button class="btn danger sm" data-a="resetAll">Reset all test data</button></div></div>
+   <button class="btn sec sm" data-a="testLikes">Use up likes (24 of 25)</button><button class="btn sec sm" data-a="resetDeck">Bring people back</button><button class="btn sec sm" data-a="testNewDay">New day: refresh Standouts</button><button class="btn sec sm" data-a="testIncoming">Pretend Diego calls</button><button class="btn danger sm" data-a="resetAll">Reset all test data</button></div></div>
   <div class="center sub tiny mt16">Bangle test build · ${t.name} (${t.code})<br><button style="color:#D5283A;font-weight:700;padding:10px" data-a="logout">Log out</button></div></div>`};
 };
 SCR.blocked=()=>{ const l=S.blocked.map(P).filter(Boolean); return {tab:null,html:`${topbar('Blocked people','#/settings')}<div class="pad" style="padding-top:0">${l.length?`<div class="list">${l.map(p=>`<div class="li"><span class="av sm" style="${avStyle(p)}"></span><span class="t">${esc(p.name)}, ${p.age}</span><button class="btn sec sm" data-a="unblock" data-v="${p.id}">Unblock</button></div>`).join('')}</div>`:'<div class="empty"><div class="em">🛡️</div><h2>No one blocked</h2><p>People you block can\'t see or contact you.</p></div>'}</div>`}; };
@@ -728,7 +792,7 @@ function bindPanic(){
 
 /* --- how-to --- */
 SCR.howto=(a,q)=>{
- const steps=[['Get your band','Verify with ID for a one-time $1 and you get REAL. Free members start on GA.'],['Swipe and stand out','Like, pass, or send a Standout with a short note. Undo is one tap.'],['Chat safely','Nude images are blurred. A kind goodbye is in the chat menu, with a confirm and 5 seconds to undo. Safety tools are always free.'],['Show your band','Meeting someone out? Tap Show my band and they scan your code.']];
+ const steps=[['Get your band','Verify with ID for a one-time $1 and you get REAL. Free members start on GA.'],['Swipe and stand out','Like, pass, or send a Standout with a short note. Verified members also get a Standouts tab with daily top picks.'],['Chat safely','Nude images are blurred. A kind goodbye is in the chat menu, with a confirm and 5 seconds to undo. Safety tools are always free.'],['Show your band','Meeting someone out? Tap Show my band and they scan your code.']];
  const done=q.first?'#/signup':'#/settings';
  return {tab:null,html:`<div class="pad" style="padding-top:20px"><div class="row"><span class="sp"></span><button class="tact" data-a="howtoDone" data-v="${done}" style="color:var(--sub);font-weight:600;padding:8px">Skip</button></div>
   <h1 class="mt8" style="font-size:28px">How Bangle works</h1><p class="sub mt4" style="margin-bottom:14px">Four quick things. About 30 seconds.</p>
@@ -762,8 +826,8 @@ const tabsVisible=()=>{ const t=$('#tabs'); return t&&!t.hidden; };
 const unreadN=()=>Object.values(S.unread||{}).reduce((a,b)=>a+(b||0),0);
 function renderTabs(active){
  const t=$('#tabs'); if(!active){ t.hidden=true; return; } t.hidden=false;
- const on={discover:'discover',explore:'discover',likes:'likes',chats:'chats',me:'me',shop:'me',safety:'me'}[active];
- t.innerHTML=[['discover','Discover','phone'],['likes','Likes','heart'],['chats','Chats','chat'],['me','Me','person']].map(([k,l,i])=>`<a href="#/${k}" class="${k===on?'on':''}" ${k===on?'aria-current="page"':''}>${svg(i)}${l}${k==='chats'&&unreadN()?'<i class="dot"></i>':''}</a>`).join('');
+ const on={discover:'discover',explore:'discover',standouts:'standouts',likes:'likes',chats:'chats',me:'me',shop:'me',safety:'me'}[active];
+ t.innerHTML=[['discover','Discover','phone'],['standouts','Standouts','star'],['likes','Likes','heart'],['chats','Chats','chat'],['me','Me','person']].map(([k,l,i])=>`<a href="#/${k}" class="${k===on?'on':''}" ${k===on?'aria-current="page"':''}>${svg(i)}${k==='standouts'&&!isVer()?'<i class="tlock">'+svg('lock','stroke-width="3"')+'</i>':''}${l}${k==='chats'&&unreadN()?'<i class="dot"></i>':''}</a>`).join('');
 }
 function render(){
  timers.forEach(clearTimeout); timers=[];
@@ -799,6 +863,7 @@ ACT.replace=v=>replaceHash(v);
 ACT.sheetclose=()=>closeSheet();
 ACT.sheetgo=v=>closeSheet(()=>go(v));
 ACT.tgl=k=>{
+ if(k==='showFounding'&&!S.foundingTier){ toast('Founding badges go to members who pay in the first 6 months after launch.'); return; }
  if(['incognito','likely','verifiedOnly'].includes(k)&&!isVer()){ lockSheet('Free with Verified','This is free forever once you are Verified. One time $1, with a Welcome Pack of extras.'); return; }
  if(k==='likely'||k==='verifiedOnly') S.filt[k]=!S.filt[k]; else S[k]=!S[k];
  save(); vibe(8); render();
@@ -816,7 +881,7 @@ ACT.howtoDone=v=>{ S.seenIntro=true; save(); const r=curRoute(); if(r.q.first) r
 ACT.swipeBtn=d=>{ if(deck().length) commitSwipe(d); };
 ACT.undo=()=>{
  const h=S.hist.pop(); if(!h){ toast('Nothing to undo yet.'); return; }
- if(h.t==='like'){ S.liked=S.liked.filter(x=>x!==h.id); S.likesToday=Math.max(0,S.likesToday-1); } else S.passed=S.passed.filter(x=>x!==h.id);
+ if(h.t==='like'){ delete S.soAct[h.id]; S.liked=S.liked.filter(x=>x!==h.id); S.likesToday=Math.max(0,S.likesToday-1); } else S.passed=S.passed.filter(x=>x!==h.id);
  save(); vibe(10); if(curRoute().name==='discover') renderDeck(); else render(); toast('Undone');
 };
 ACT.standout=id=>{
@@ -829,8 +894,11 @@ ACT.standout=id=>{
 ACT.sendStandout=()=>{
  const note=(S._soNote||'').trim(); if(!note) return; const id=S._so;
  if(S.weeklyStandout>0) S.weeklyStandout--; else S.bal.standouts--;
- save(); closeSheet(()=>{ doLike(id,note); });
+ S.soAct[id]='so'; save(); closeSheet(()=>{ doLike(id,note); });
 };
+ACT.soPass=id=>doPass(id);
+ACT.soLike=id=>{ doLike(id); };
+ACT.testNewDay=()=>{ S.so={day:'',sig:'',ids:[]}; S.soAct={}; S.weeklyStandout=WEEKLY_SO[S.tier]||S.weeklyStandout; save(); toast('Standouts refreshed for a new day.'); };
 ACT.openProfile=id=>go('#/profile/'+id);
 ACT.heroTap=(id,el,e)=>{ const r=el.getBoundingClientRect(); const x=e.clientX-r.left; if(e.target.closest('button')) return; if(x<r.width*.3) photoStep(id,-1); else if(x>r.width*.7) photoStep(id,1); };
 function photoStep(id,d){ const p=P(id); photoIdx[id]=((photoIdx[id]||0)+d+3)%3; const h=$('.hero'); if(h){ h.style.cssText=bgPhoto(p,photoIdx[id]); $$('.bars i',h).forEach((b,k)=>b.classList.toggle('on',k===photoIdx[id])); } }
@@ -844,7 +912,7 @@ ACT.unpass=id=>{ S.passed=S.passed.filter(x=>x!==id); save(); render(); toast('B
 ACT.resetDeck=()=>{
  S.liked=[];S.passed=[];S.hist=[];S.closed=[];S.blocked=[];S.matches=['diego','kenji'];
  Object.keys(S.chats).forEach(k=>{ if(!['diego','kenji'].includes(k)) delete S.chats[k]; });
- save(); toast('The test people are back.'); render();
+ S.so={day:'',sig:'',ids:[]}; S.soAct={}; save(); toast('The test people are back.'); render();
 };
 /* chat */
 ACT.chatMenu=id=>{
@@ -954,7 +1022,7 @@ ACT.aiOff=()=>{ S.ai=false; save(); replaceHash('#/shop?t=packs'); setTimeout(()
 const AI_REPLIES=['That sounds like a lot. Want to talk it through, or practice what you would say?','Nice. What do you want them to know about you in the first message?','I am an AI, so I can only guess, but that sounds kind. Try telling them that.','Want me to help you write something short and specific?'];
 ACT.pickAccent=k=>{ if(!isVer()){ lockSheet('The icon pack is free with Verified','Pick from 8 colors. It is never sold, just included with Verified and every paid band.'); return; } S.accent=k; save(); applyAccent(); vibe(10); render(); };
 /* settings / test */
-ACT.setTier=k=>{ S.tier=k; if(k==='free') S.accent='violet'; if(k!=='free'&&!S.welcomed&&k==='verified'){} save(); render(); toast('Testing as '+tierObj(k).name+' ('+tierObj(k).code+')'); };
+ACT.setTier=k=>{ S.tier=k; syncFounding(); if(WEEKLY_SO[k]) S.weeklyStandout=WEEKLY_SO[k]; if(k==='free') S.accent='violet'; if(k!=='free'&&!S.welcomed&&k==='verified'){} save(); render(); toast('Testing as '+tierObj(k).name+' ('+tierObj(k).code+')'); };
 ACT.testLikes=()=>{ S.likesToday=24; save(); toast('Likes set to 24 of 25. One more like hits the Free limit.'); };
 ACT.resetAll=()=>openSheet(`<h2>Reset all test data?</h2><p class="sub" style="margin:4px 0 14px">This clears everything saved on this phone for the test build, including your profile edits, and starts over from the logo screens.</p><button class="btn danger" data-a="resetAllDo">Reset everything</button><button class="btn quiet mt8" data-a="sheetclose">Cancel</button>`);
 ACT.resetAllDo=()=>{ try{localStorage.removeItem(KEY);}catch(e){} location.href=location.pathname; };

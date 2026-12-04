@@ -396,3 +396,44 @@ button[data-a=reportOpen].small{padding:12px 10px!important}
 .field input{min-height:30px}
 
 .chip.pick,.chip.sel[data-a]{padding:9px 13px}
+
+/* standouts tab */
+#tabs a .tlock{position:absolute;top:8px;left:calc(50% + 4px);width:15px;height:15px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#706C86}
+#tabs a .tlock svg{width:9px;height:9px}
+.socard{background:var(--card);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;padding-bottom:12px}
+.sophoto{position:relative;display:block;width:100%;aspect-ratio:4/3.3;background-color:#ddd;color:#fff;text-align:left}
+.sophoto .shade{position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(180deg,transparent,rgba(10,6,20,.8))}
+.sophoto .tl{position:absolute;top:10px;left:10px}
+.sophoto .tr{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.92);color:var(--acc-t);font-weight:800;font-size:12.5px;padding:5px 10px;border-radius:999px}
+.sophoto .inf{position:absolute;left:14px;right:14px;bottom:11px;display:block}
+.sophoto .inf b{display:block;font-size:22px;font-weight:800}
+.sophoto .loc{display:block;font-size:13px;opacity:.9;margin-top:1px}
+.sochips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 2px}
+.soacts{display:flex;gap:8px;padding:8px 12px 0}
+.sob{flex:1;min-height:60px;border-radius:16px;background:var(--card2);font-weight:700;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);position:relative}
+.sob .c svg{width:22px;height:22px;display:block}
+.sob small{font-size:11px;font-weight:600;color:var(--sub)}
+.sob.lk{background:linear-gradient(135deg,var(--acc),var(--acc-d));color:var(--acc-on)}
+.sob.sx{background:#FFF3CC;color:#7A5A00}
+.sob.sx small{color:#7A5A00}
+.sodone{display:flex;align-items:center;gap:10px;padding:10px 14px 0;color:var(--ink)}
+.sodone>svg{width:22px;height:22px;flex:none;color:var(--acc-t)}
+.sodone span{display:block;flex:1;min-width:0}
+.sodone b{display:block;font-size:14px}
+.sodone i{display:block;font-style:normal;font-size:12.5px;color:var(--sub)}
+.socard>.btn.sm{margin:10px 12px 0;width:calc(100% - 24px)}
+.solock{text-align:left;padding:20px 18px;margin-top:14px}
+.solk{width:54px;height:54px;border-radius:50%;background:#FFF3CC;color:#D79A00;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.solk svg{width:28px;height:28px}
+.solock h2{margin:0}
+.solock .ck{margin:8px 0}
+
+/* Founding badge: small shield with a star, clearly not the round Verified check */
+.fbadge{display:inline-block;width:17px;height:19px;vertical-align:-3px;margin-left:5px;filter:drop-shadow(0 0 1px rgba(40,20,80,.65));flex:none}
+.fbadge i{display:block;width:100%;height:100%;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1.500L20.500 4.800V11C20.500 16.200 17 20.500 12 22.500C7 20.500 3.500 16.200 3.500 11V4.800ZM12 6.800l1.700 3.500 3.800.5-2.800 2.600.7 3.800L12 15.400l-3.400 1.800.7-3.800-2.800-2.600 3.800-.5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1.500L20.500 4.800V11C20.500 16.200 17 20.500 12 22.500C7 20.500 3.500 16.200 3.500 11V4.800ZM12 6.800l1.700 3.500 3.800.5-2.800 2.600.7 3.800L12 15.400l-3.400 1.800.7-3.800-2.800-2.600 3.800-.5z'/%3E%3C/svg%3E") center/contain no-repeat}
+.fbadge.violet i{background:#8A3FFC}
+.fbadge.gold i{background:#F0B429}
+.fbadge.holo i{background:linear-gradient(135deg,#7fe0ff,#c9a4ff 35%,#ffb6d6 65%,#ffe9a0)}
+.tchip.fbchip{background:#fff;color:#181328;gap:4px}
+.tchip.fbchip .fbadge{margin:0;width:13px;height:15px;vertical-align:0}
+.nm .fbadge,.inf b .fbadge{vertical-align:-2px}
