@@ -459,3 +459,45 @@ button[data-a=reportOpen].small{padding:12px 10px!important}
 .hero.mehero .fbphoto{top:10px;left:10px}
 .sophoto .fbphoto{top:8px;left:8px}
 .sophoto .tr{top:8px;right:8px}
+
+
+/* My Favorites: image tiles + type-ahead picker */
+.favcard{padding-bottom:12px}
+.favcat{margin-top:10px}
+.favcat-h{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin:0 2px 8px}
+.favrow{display:flex;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:0 0 6px;margin:0 -4px}
+.favtile{flex:0 0 auto;width:88px;text-align:center;scroll-snap-align:start;background:none;border:0;padding:0;color:inherit;font:inherit}
+button.favtile{cursor:pointer}
+.favart{position:relative;display:block;width:88px;border-radius:12px;overflow:hidden;background:#1a1624;box-shadow:0 1px 3px rgba(16,10,32,.12)}
+.favtile img{display:block;width:88px;height:88px;object-fit:cover}
+.favtile.poster{width:78px}
+.favtile.poster .favart,.favtile.poster img{width:78px;height:116px}
+.favtile .nm{display:block;margin-top:6px;font-size:11px;font-weight:700;line-height:1.25;max-height:2.5em;overflow:hidden}
+.favtile .by{display:block;font-size:10px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.favplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:99px;background:rgba(16,10,32,.78);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;letter-spacing:0}
+.favsec{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 12px;margin-top:10px;font:inherit;color:inherit}
+.favsec .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.favsec .t b{font-size:16px}
+.favsec .t span{font-size:12.5px;color:var(--sub)}
+.favsec + .favrow{margin:8px 0 2px;padding-left:2px}
+.favsel{display:flex;align-items:center;gap:10px;margin:8px 0}
+.favsel .favtile{width:64px}
+.favsel .favtile img,.favsel .favart{width:64px;height:64px;border-radius:10px}
+.favsel .favtile.poster,.favsel .favtile.poster img,.favsel .favtile.poster .favart{width:52px;height:78px}
+.favsearch{position:sticky;top:0;z-index:2;background:var(--bg,#FAF9FD);margin-bottom:8px}
+.favhits{background:#fff;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:20px}
+.favac{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:8px 10px;font:inherit;color:inherit}
+.favac:last-child{border-bottom:0}
+.favac img{width:48px;height:48px;border-radius:8px;object-fit:cover;background:#1a1624;flex:0 0 auto}
+.favac img.poster{width:36px;height:54px}
+.favac .t{flex:1;min-width:0}
+.favac .t b{display:block;font-size:15px;line-height:1.25}
+.favac .t .s{display:block;font-size:12px;color:var(--sub);margin-top:1px}
+.favac .tag{font-size:11px;font-weight:800;color:var(--acc-t);flex:0 0 auto}
+.favac.on{background:var(--acc-soft)}
+.bothlike{margin-bottom:10px}
+.voicebtn{display:inline-flex;align-items:center;gap:8px;margin-top:8px;background:var(--acc-soft);color:var(--acc-t);border:0;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px}
+.voicebtn .favplay{position:static;transform:none;width:22px;height:22px;font-size:10px}
+.pollopt{display:block;width:100%;text-align:left;margin-top:6px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:600}
+button.pollopt{cursor:pointer}
+.pollopt.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc-t)}
