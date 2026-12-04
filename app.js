@@ -391,7 +391,6 @@ const cardHTML=(p,e,i)=>{
  <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</div>
   ${p.nick?`<div class="go">goes by ${esc(p.nick)}</div>`:''}<div class="loc">${svg('pin','style="display:inline;width:14px;height:14px;vertical-align:-2px"')} ${esc(p.city)} · ${miles(p.dist)}</div>
   <div class="chips">${p.reply?`<span class="chip g">${svg('chat','style="width:12px;height:12px"')} Likely to reply</span>`:''}<span class="chip">Looking for: ${esc(lc((p.f.looking||'Long-term').split(',')[0]))}</span>${p.interests.slice(0,3).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></div>
- ${i===0?`<button class="ibtn i" data-a="openProfile" data-v="${p.id}" aria-label="Open ${esc(p.name)}'s profile">${svg('person')}</button>`:''}
  </div>`;
 };
 const photoIdx={};
@@ -399,13 +398,13 @@ function discoverShell(tab){
  return `<div id="discover"><div class="dtop"><img class="logo" src="${accIcon()}" alt="Bangle"><div class="dseg" role="tablist"><a href="#/discover" class="${tab==='d'?'on':''}" role="tab">Swipe</a><a href="#/explore" class="${tab==='x'?'on':''}" role="tab">Explore${tab==='x'||allNotified()?'':'<i class="nd"></i>'}</a></div><div class="sp"></div><button class="ibtn w" data-a="go" data-v="#/filters" aria-label="Filters">${svg('sliders')}</button></div>`;
 }
 const allNotified=()=>S.notify.double&&S.notify.events&&S.notify.group;
-SCR.discover=()=>({tab:'discover',html:discoverShell('d')+`<div id="deckwrap"><div id="deck"></div>
-  <button class="ibtn i undo-fab" id="undoBtn" data-a="undo" aria-label="Undo">${svg('undo')}</button>
-</div><div class="likesleft" id="ll"></div>
+SCR.discover=()=>({tab:'discover',html:discoverShell('d')+`<div id="deckwrap"><div id="deck"></div></div><div class="likesleft" id="ll"></div>
  <div class="actions" id="acts">
+  <button class="act sm undo" id="undoBtn" data-a="undo" aria-label="Undo"><span class="c">${svg('undo')}</span>Undo</button>
   <button class="act big pass" data-a="swipeBtn" data-v="pass" aria-label="Pass"><span class="c">${svg('x','stroke-width="3"')}</span>Pass</button>
   <button class="act sto" data-a="standout" aria-label="Standout"><span class="bd" id="sobd"></span><span class="c">${svg('star')}</span>Standout</button>
-  <button class="act big like" data-a="swipeBtn" data-v="like" aria-label="Like"><span class="c">${svg('heart','fill="currentColor"')}</span>Like</button></div></div>`,
+  <button class="act big like" data-a="swipeBtn" data-v="like" aria-label="Like"><span class="c">${svg('heart','fill="currentColor"')}</span>Like</button>
+  <button class="act sm prof" id="profBtn" data-a="openProfile" aria-label="Open profile"><span class="c">${svg('person')}</span>Profile</button></div></div>`,
  after(){renderDeck();}});
 
 let busy=false;
@@ -414,13 +413,17 @@ function renderDeck(){
  const d=deck();
  const ll=$('#ll'); if(ll) ll.textContent= !isVer()? `Free: ${Math.max(0,25-S.likesToday)} of 25 likes left today` : '';
  const un=$('#undoBtn'); if(un) un.classList.toggle('dis',!S.hist.length);
+ const prof=$('#profBtn');
  const sobd=$('#sobd'); if(sobd){ if(!isVer()) sobd.textContent='Verified'; else { const n=standoutBal(); sobd.textContent=n>0?(S.weeklyStandout>0?S.weeklyStandout+' free':n+' left'):'Get more'; } }
  if(!d.length){
   el.innerHTML=`<div class="empty"><div class="em">🎉</div><h2>You've seen everyone for now</h2><p>${poolCount()===0?'No one matches your filters. Try loosening one.':'Check back soon, or bring the test people back.'}</p><button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/filters">Change filters</button><button class="btn sec sm" style="margin:10px auto 0" data-a="resetDeck">Bring the test people back</button></div>`;
-  $$('#acts .act').forEach(b=>b.classList.add('dis'));
+  $$('#acts .act').forEach(b=>{ if(!b.classList.contains('undo')) b.classList.add('dis'); });
+  if(un) un.classList.toggle('dis',!S.hist.length);
+  if(prof){ prof.removeAttribute('data-v'); prof.setAttribute('aria-label','Open profile'); }
   return;
  }
  $$('#acts .act').forEach(b=>b.classList.remove('dis')); if(un) un.classList.toggle('dis',!S.hist.length);
+ if(prof){ prof.dataset.v=d[0].id; prof.setAttribute('aria-label',"Open "+d[0].name+"'s profile"); }
  el.innerHTML=d.slice(0,3).map((p,i)=>cardHTML(p,evalP(p),i)).reverse().join('');
  bindCard($('.pcard[data-i="0"]',el),d[0]);
 }
@@ -1076,7 +1079,7 @@ ACT.sendStandout=()=>{
 ACT.soPass=id=>doPass(id);
 ACT.soLike=id=>{ doLike(id); };
 ACT.testNewDay=()=>{ S.so={day:'',sig:'',ids:[]}; S.soAct={}; S.weeklyStandout=WEEKLY_SO[S.tier]||S.weeklyStandout; save(); toast('Standouts refreshed for a new day.'); };
-ACT.openProfile=id=>go('#/profile/'+id);
+ACT.openProfile=id=>{ const p=id?P(id):deck()[0]; if(!p) return; go('#/profile/'+p.id); };
 ACT.heroTap=(id,el,e)=>{ const r=el.getBoundingClientRect(); const x=e.clientX-r.left; if(e.target.closest('button')) return; if(x<r.width*.3) photoStep(id,-1); else if(x>r.width*.7) photoStep(id,1); };
 function photoStep(id,d){ const p=P(id); photoIdx[id]=((photoIdx[id]||0)+d+3)%3; const h=$('.hero'); if(h){ h.style.cssText=bgPhoto(p,photoIdx[id]); $$('.bars i',h).forEach((b,k)=>b.classList.toggle('on',k===photoIdx[id])); } }
 ACT.pLike=id=>{ doLike(id); };
