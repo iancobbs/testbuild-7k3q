@@ -322,9 +322,8 @@ const SAMPLE_TAB={discover:1,explore:1,likes:1,chats:1,me:1,shop:1,safety:1};
 
 SCR.intro=(a,q)=>{
  const n=+a[0]||1;
- if(n===1&&!S.seenIntro){S.seenIntro=true;save();}
  const next=n<3?'#/intro/'+(n+1)+(q.r?'?r=1':''):'#/howto'+(q.r?'?r=1':'?first=1');
- const inner=n===1?`<img class="l1" src="img/sha-logo.webp" alt="Steady Hand Apps">`:n===2?`<img class="l2" src="img/wrist-stamp.png" alt="Wrist Stamp">`:`<img class="icn" src="${accIcon()}" alt=""><div class="brand">Bangle</div>`;
+ const inner=n===1?`<img class="l1" src="img/sha-logo.webp" alt="Steady Hand Apps"><div class="sha-url">SteadyHandApps.com</div>`:n===2?`<img class="l2" src="img/wrist-stamp.png" alt="Wrist Stamp">`:`<img class="icn" src="${accIcon()}" alt=""><div class="brand">Bangle</div>`;
  return {dark:true,tab:null,html:`<div class="intro${n===3?' bg3':''}" data-a="replace" data-v="${next}" role="button" aria-label="Tap to skip">${inner}<div class="sk">TAP TO SKIP</div></div>`,
   after(){ timer(()=>replaceHash(next),n===3?2400:2300); }};
 };
@@ -521,7 +520,7 @@ SCR.profile=(a,q)=>{
   <div class="top"><button class="ibtn" data-a="back" data-v="#/discover" aria-label="Back">${svg('back')}</button><div class="sp"></div><button class="ibtn" data-a="profMenu" data-v="${p.id}" aria-label="More options">${svg('dots')}</button></div>
   ${fbPhotoP(p.id)}
   <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</div>${p.nick?`<div style="opacity:.9">goes by ${esc(p.nick)}</div>`:''}<div style="opacity:.9;margin:2px 0 8px">${esc(p.city)} · ${miles(p.dist)}</div>
-  <div class="chips">${fbChip(p.id)}<span class="tchip verified" style="background:#fff;color:var(--acc-t)">${e.score}% match</span>${p.reply?`<span class="tchip" style="background:#1F8A5F;color:#fff">Likely to reply</span>`:''}${ROLE[p.id]?`<span class="tchip" style="background:#fff;color:#181328">${ROLE[p.id]}</span>`:''}</div></div></div>
+  <div class="chips"><span class="tchip verified" style="background:#fff;color:var(--acc-t)">${e.score}% match</span>${p.reply?`<span class="tchip" style="background:#1F8A5F;color:#fff">Likely to reply</span>`:''}${ROLE[p.id]?`<span class="tchip" style="background:#fff;color:#181328">${ROLE[p.id]}</span>`:''}</div></div></div>
   <div class="pad" style="padding-bottom:6px">${p.standout&&!matched?`<div class="so" style="margin-bottom:12px;display:block"><span class="st" style="position:static">${svg('star','style="width:18px;height:18px;display:inline;color:#E0A81C"')}</span> <b>Standout from ${esc(p.name)}</b><div class="quote" style="border-color:#E0A81C">“${esc(p.standout)}”</div></div>`:''}${profileBody(p,false)}</div>
   <div class="pad" style="padding-top:0">${matched?`<button class="btn" data-a="go" data-v="#/chat/${p.id}">Message ${esc(p.name)}</button>`:`<div class="profbar">
    <button class="act big pass" data-a="pPass" data-v="${p.id}" aria-label="Pass"><span class="c">${svg('x','stroke-width="3"')}</span>Pass</button>
@@ -632,7 +631,7 @@ SCR.chat=(a)=>{
  const id=a[0],p=P(id); if(!p||!S.matches.includes(id)||(S.closed||[]).includes(id)||S.blocked.includes(id)) return {redirect:'#/chats'};
  S.unread[id]=0; save();
  return {tab:null,html:`<div id="chatpage"><div class="chead"><button class="ibtn" data-a="back" data-v="#/chats" aria-label="Back">${svg('back')}</button>
-  <button class="who" data-a="go" data-v="#/profile/${id}" aria-label="Open ${esc(p.name)}'s profile"><span class="av sm" style="${avStyle(p)}"></span><span style="min-width:0"><span class="nm" style="display:block">${esc(p.name)}, ${p.age} ${p.verified?vb():''}${fb(p.id)}</span>${tierChip(p)}</span></button>
+  <button class="who" data-a="go" data-v="#/profile/${id}" aria-label="Open ${esc(p.name)}'s profile"><span class="av sm" style="${avStyle(p)}"></span><span style="min-width:0"><span class="nm" style="display:block">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</span>${tierChip(p)}</span></button>
   <button class="pillbtn" data-a="startCall" data-v="${id}" aria-label="Video call"><span class="c">${svg('video')}</span>Video</button>
   <button class="pillbtn red" data-a="go" data-v="#/safety" aria-label="Safety"><span class="c">${svg('shield')}</span>Safety</button>
   <button class="ibtn" data-a="chatMenu" data-v="${id}" aria-label="More options" aria-haspopup="menu">${svg('dots')}</button></div>
@@ -788,6 +787,13 @@ function favResultsHTML(k,q){
  const more=hits.length>show.length?`<div class="tiny sub center" style="padding:8px">Keep typing to narrow ${hits.length} matches.</div>`:'';
  return show.map(it=>favResultRow(k,it,sel.has(it.id))).join('')+more;
 }
+function liftFavSearch(){
+ const el=document.activeElement;
+ if(!el||el.id!=='favq') return;
+ if(!(el.value||'').trim()) return;
+ const box=el.closest('.favsearch')||el;
+ box.scrollIntoView({block:'start'});
+}
 SCR.favpicker=(k)=>{
  const cat=FAV_CATS.find(c=>c.k===k); if(!cat) return {redirect:'#/edit/favorites'};
  meFavs();
@@ -798,7 +804,7 @@ SCR.favpicker=(k)=>{
   ${ids.length?`<div class="fcard"><div class="fl">On your profile</div>${ids.map(id=>{const it=favItem(k,id); return it?`<div class="favsel">${favTile(k,it)}<button class="chip sel" data-a="favToggle" data-v="${k}|${id}">Remove</button></div>`:''}).join('')}</div>`:''}
   <div class="field favsearch"><label for="favq">Search</label><input id="favq" type="search" data-in="favq" data-v="${k}" value="${esc(q)}" placeholder="Start typing…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
   <div id="favhits" class="favhits">${favResultsHTML(k,q)}</div>
- </div>`,after:()=>{ const n=$('#favq'); if(n){ n.focus(); const v=n.value||''; n.setSelectionRange(v.length,v.length);} }};
+ </div>`,after:()=>{ const n=$('#favq'); if(n){ n.focus(); const v=n.value||''; n.setSelectionRange(v.length,v.length); if(v.trim()) liftFavSearch(); } }};
 };
 
 function addonsBody(){
@@ -1020,6 +1026,8 @@ function updateStack(){
  if(stack.length>=2&&stack[stack.length-2]===h) stack.pop(); else stack.push(h);
 }
 window.addEventListener('hashchange',()=>{ updateStack(); render(); });
+window.addEventListener('resize',()=>{ if((document.activeElement||{}).id==='favq') liftFavSearch(); });
+if(window.visualViewport) visualViewport.addEventListener('resize',()=>{ if((document.activeElement||{}).id==='favq') liftFavSearch(); });
 window.addEventListener('popstate',()=>{ if(sheetOpen){ closeSheetNow(); const cb=afterBack; afterBack=null; if(cb) cb(); } });
 
 /* ---------- actions ---------- */
@@ -1286,7 +1294,7 @@ document.addEventListener('input',e=>{
  else if(k==='dateIdea'){ meFavs(); const i=+el.dataset.v; S.me.dateIdeas=S.me.dateIdeas||[]; S.me.dateIdeas[i]=v; S.me.date=S.me.dateIdeas.filter(x=>x&&x.trim())[0]||''; save(); }
  else if(k==='pollq'){ if(S.me.poll){ S.me.poll.q=v; save(); } }
  else if(k==='pollopt'){ if(S.me.poll){ S.me.poll.opts[+el.dataset.v]=v; save(); } }
- else if(k==='favq'){ S._favq=v; S._favk=el.dataset.v; const hits=$('#favhits'); if(hits) hits.innerHTML=favResultsHTML(el.dataset.v,v); }
+ else if(k==='favq'){ S._favq=v; S._favk=el.dataset.v; const hits=$('#favhits'); if(hits) hits.innerHTML=favResultsHTML(el.dataset.v,v); if((v||'').trim()) liftFavSearch(); }
  else if(k==='prompt'){ S.me.prompts[+el.dataset.v][1]=v; save(); }
  else if(k==='flag'){ const [t,i]=el.dataset.v.split('|'); S.me[t]=S.me[t]||[]; const arr=S.me[t]; arr[+i]=v; S.me[t]=arr.map(x=>x||'').filter((x,j,a)=>x.trim()||j<a.length); while(S.me[t].length&&!S.me[t][S.me[t].length-1].trim()) S.me[t].pop(); save(); }
  else if(k==='stmt'){ S._stmt=v; const b=$('#stsend'); if(b) b.disabled=!v.trim(); const c=$('#stcnt'); if(c) c.textContent=v.length; }
