@@ -119,10 +119,12 @@ h2{font-size:17px;font-weight:700;margin:0}
 .pcard .nm{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.05}
 .pcard .go{font-size:15px;opacity:.9;margin-top:3px}
 .pcard .loc{font-size:14px;opacity:.9;margin-top:2px}
-.pcard .chips{margin-top:9px}
+.pcard .chips{margin-top:9px;margin-left:44px}
 .pcard .chip{background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(6px);font-size:12px}
 .pcard .chip.g{background:#1F8A5F;color:#fff}
 .pcard .ibtn.i{position:absolute;right:10px;bottom:12px;width:40px;height:40px;background:rgba(255,255,255,.22);color:#fff;backdrop-filter:blur(6px)}
+#deckwrap .undo-fab{position:absolute;left:24px;bottom:12px;width:40px;height:40px;background:rgba(255,255,255,.22);color:#F0C14A;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.28)}
+#deckwrap .undo-fab.dis{opacity:.4}
 .stamp{position:absolute;top:86px;padding:4px 14px;border:4px solid;border-radius:10px;font-weight:900;font-size:30px;letter-spacing:2px;opacity:0;transform:rotate(-14deg);pointer-events:none}
 .stamp.like{left:18px;color:#3EE08F;border-color:#3EE08F}
 .stamp.nope{right:18px;color:#FF5C6C;border-color:#FF5C6C;transform:rotate(14deg)}
@@ -134,7 +136,6 @@ h2{font-size:17px;font-weight:700;margin:0}
 .act.like .c{background:linear-gradient(135deg,var(--acc),var(--acc-d));color:var(--acc-on);box-shadow:0 8px 22px var(--acc-glow)}
 .act.pass .c{color:#F0505E}
 .act.sto .c{background:#EBC04C;color:#2a1d00}
-.act.undo .c{color:#E49A1F}
 .act .bd{position:absolute;top:-12px;font-size:11px;font-weight:700;background:var(--ink);color:#fff;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .act:active .c{transform:scale(.93)}
 .act.dis{opacity:.4}

@@ -399,9 +399,10 @@ function discoverShell(tab){
  return `<div id="discover"><div class="dtop"><img class="logo" src="${accIcon()}" alt="Bangle"><div class="dseg" role="tablist"><a href="#/discover" class="${tab==='d'?'on':''}" role="tab">Swipe</a><a href="#/explore" class="${tab==='x'?'on':''}" role="tab">Explore${tab==='x'||allNotified()?'':'<i class="nd"></i>'}</a></div><div class="sp"></div><button class="ibtn w" data-a="go" data-v="#/filters" aria-label="Filters">${svg('sliders')}</button></div>`;
 }
 const allNotified=()=>S.notify.double&&S.notify.events&&S.notify.group;
-SCR.discover=()=>({tab:'discover',html:discoverShell('d')+`<div id="deckwrap"><div id="deck"></div></div><div class="likesleft" id="ll"></div>
+SCR.discover=()=>({tab:'discover',html:discoverShell('d')+`<div id="deckwrap"><div id="deck"></div>
+  <button class="ibtn i undo-fab" id="undoBtn" data-a="undo" aria-label="Undo">${svg('undo')}</button>
+</div><div class="likesleft" id="ll"></div>
  <div class="actions" id="acts">
-  <button class="act undo" data-a="undo" aria-label="Undo"><span class="c">${svg('undo')}</span>Undo</button>
   <button class="act big pass" data-a="swipeBtn" data-v="pass" aria-label="Pass"><span class="c">${svg('x','stroke-width="3"')}</span>Pass</button>
   <button class="act sto" data-a="standout" aria-label="Standout"><span class="bd" id="sobd"></span><span class="c">${svg('star')}</span>Standout</button>
   <button class="act big like" data-a="swipeBtn" data-v="like" aria-label="Like"><span class="c">${svg('heart','fill="currentColor"')}</span>Like</button></div></div>`,
@@ -412,11 +413,11 @@ function renderDeck(){
  const el=$('#deck'); if(!el) return;
  const d=deck();
  const ll=$('#ll'); if(ll) ll.textContent= !isVer()? `Free: ${Math.max(0,25-S.likesToday)} of 25 likes left today` : '';
- const un=$('#acts .undo'); if(un) un.classList.toggle('dis',!S.hist.length);
+ const un=$('#undoBtn'); if(un) un.classList.toggle('dis',!S.hist.length);
  const sobd=$('#sobd'); if(sobd){ if(!isVer()) sobd.textContent='Verified'; else { const n=standoutBal(); sobd.textContent=n>0?(S.weeklyStandout>0?S.weeklyStandout+' free':n+' left'):'Get more'; } }
  if(!d.length){
   el.innerHTML=`<div class="empty"><div class="em">🎉</div><h2>You've seen everyone for now</h2><p>${poolCount()===0?'No one matches your filters. Try loosening one.':'Check back soon, or bring the test people back.'}</p><button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/filters">Change filters</button><button class="btn sec sm" style="margin:10px auto 0" data-a="resetDeck">Bring the test people back</button></div>`;
-  $$('#acts .act').forEach(b=>{ if(!b.classList.contains('undo')) b.classList.add('dis'); });
+  $$('#acts .act').forEach(b=>b.classList.add('dis'));
   return;
  }
  $$('#acts .act').forEach(b=>b.classList.remove('dis')); if(un) un.classList.toggle('dis',!S.hist.length);
