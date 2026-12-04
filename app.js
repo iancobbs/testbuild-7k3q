@@ -182,15 +182,18 @@ function favOverlaps(p){
  });
  return out;
 }
+function favArt(it,play=''){
+ const icon=it.icon||'book', color=it.color||'#1a1624';
+ return `<span class="favart favswatch" style="background:${color}">${play}<img class="favico" src="img/fav/icons/${icon}.svg" alt=""></span>`;
+}
 function favTile(k,it,opts={}){
  if(!it) return '';
- const cat=FAV_CATS.find(c=>c.k===k), poster=cat&&cat.poster;
  const play=opts.play?`<span class="favplay" aria-hidden="true">▶</span>`:'';
  const by=it.by?`<span class="by">${esc(it.by)}</span>`:'';
  const tag=opts.btn?'button':'div';
  const act=opts.act?` data-a="${opts.act}" data-v="${opts.v||(k+'|'+it.id)}"`:'';
  const aria=opts.aria?` aria-label="${esc(opts.aria)}"`:'';
- return `<${tag} class="favtile${poster?' poster':''}"${act}${aria}><span class="favart">${play}<img src="${it.img}" alt=""></span><span class="nm">${esc(it.name)}</span>${by}</${tag}>`;
+ return `<${tag} class="favtile"${act}${aria}>${favArt(it,play)}<span class="nm">${esc(it.name)}</span>${by}</${tag}>`;
 }
 function favRow(k,ids,opts={}){
  const items=(ids||[]).map(id=>favItem(k,id)).filter(Boolean);
@@ -765,21 +768,21 @@ function favSearch(k,q){
  q=(q||'').trim().toLowerCase();
  if(!q) return [];
  return cat.items.filter(it=>{
-  const blob=(it.name+' '+(it.short||'')+' '+(it.by||'')).toLowerCase();
+  const blob=[it.name,it.short,it.by,it.sub,it.league,it.country,it.year,it.platform].filter(Boolean).join(' ').toLowerCase();
   return blob.includes(q);
  });
 }
 function favResultRow(k,it,on){
- const cat=FAV_CATS.find(c=>c.k===k);
- const sub=it.by?`<span class="s">${esc(it.by)}</span>`:(it.short&&it.short!==it.name?`<span class="s">${esc(it.short)}</span>`:'');
- return `<button class="favac${on?' on':''}" data-a="favToggle" data-v="${k}|${it.id}" aria-label="${on?'Remove':'Add'} ${esc(it.name)}"><img class="${cat.poster?'poster':''}" src="${it.img}" alt=""><span class="t"><b>${esc(it.name)}</b>${sub}</span>${on?'<span class="tag">Added</span>':''}</button>`;
+ const sub=it.sub?`<span class="s">${esc(it.sub)}</span>`:(it.by?`<span class="s">${esc(it.by)}</span>`:'');
+ const icon=it.icon||'book', color=it.color||'#1a1624';
+ return `<button class="favac${on?' on':''}" data-a="favToggle" data-v="${k}|${it.id}" aria-label="${on?'Remove':'Add'} ${esc(it.name)}"><span class="favswatch sm" style="background:${color}"><img class="favico" src="img/fav/icons/${icon}.svg" alt=""></span><span class="t"><b>${esc(it.name)}</b>${sub}</span>${on?'<span class="tag">Added</span>':''}</button>`;
 }
 function favResultsHTML(k,q){
  meFavs();
  const sel=new Set(S.me.favs[k]||[]);
  const cat=FAV_CATS.find(c=>c.k===k);
  const hits=favSearch(k,q);
- if(!(q||'').trim()) return `<div class="empty" style="padding:22px 8px">Start typing to search ${cat.items.length} ${esc(cat.label.toLowerCase())}. Try a few letters, like an address search.</div>`;
+ if(!(q||'').trim()) return `<div class="empty" style="padding:22px 8px">Start typing to search ${cat.items.length} ${esc(cat.label.toLowerCase())} from a worldwide sample. The real app searches the full catalog. Try a few letters, like an address search.</div>`;
  if(!hits.length) return `<div class="empty" style="padding:22px 8px">Nothing matches “${esc(q)}”. Try another spelling.</div>`;
  const show=hits.slice(0,24);
  const more=hits.length>show.length?`<div class="tiny sub center" style="padding:8px">Keep typing to narrow ${hits.length} matches.</div>`:'';
