@@ -211,17 +211,17 @@ const FILTER_DEFAULT = {
 const TIERS = [
  {k:'free',code:'GA',name:'Free',price:'$0',per:'',img:'img/band-1.png',line:['25 likes a day','basic filters','small ads']},
  {k:'verified',code:'REAL',name:'Verified',price:'$1',per:'one time',img:'img/band-2.png',line:['Unlimited likes','Who liked you','Incognito','Travel']},
- {k:'violet',code:'GUEST LIST',name:'Violet',price:'$9.99',per:'a month',img:'img/band-3.png',line:['No ads','7 opening messages and 2 Standouts a week']},
- {k:'gold',code:'VIP',name:'Gold',price:'$16.99',per:'a month',img:'img/band-4.png',line:['Everything in Guest List','15 openers a week','Spotlights']},
+ {k:'violet',code:'GUEST LIST',name:'Violet',price:'$9.99',per:'a month',img:'img/band-3.png',line:['No ads','7 opening messages and 2 Front Rows a week']},
+ {k:'gold',code:'VIP',name:'Gold',price:'$16.99',per:'a month',img:'img/band-4.png',line:['Everything in Guest List','15 openers a week','Headliners']},
  {k:'holo',code:'ALL ACCESS',name:'Holo',price:'$24.99',per:'a month',img:'img/band-5.png',line:['Everything in VIP','30 openers a week','AI search']},
 ];
 const TIER_RANK = {free:0,verified:1,violet:2,gold:3,holo:4};
 const TIER_CHIP = {free:null,verified:'REAL',violet:'GUEST LIST',gold:'VIP',holo:'ALL ACCESS'};
 
 const PACKS = [
- {k:'standouts',name:'Standouts',icon:'star',unit:'Standout',opts:[[3,'$1.99'],[10,'$4.99'],[25,'$9.99']],blurb:'Send a like with a note they will see first.'},
- {k:'boosts',name:'Boosts',icon:'bolt',unit:'Boost',opts:[[1,'$1.99'],[3,'$4.99'],[8,'$9.99']],blurb:'Be one of the first profiles people see for 30 minutes.'},
- {k:'spotlights',name:'Spotlights',icon:'sun',unit:'Spotlight',opts:[[1,'$2.99'],[3,'$6.99'],[6,'$11.99']],blurb:'Top of the stack for 3 hours.'},
+ {k:'standouts',name:'Front Rows',icon:'star',unit:'Front Row',opts:[[3,'$1.99'],[10,'$4.99'],[25,'$9.99']],blurb:'Send a like with a note they will see first.'},
+ {k:'boosts',name:'Glows',icon:'bolt',unit:'Glow',opts:[[1,'$1.99'],[3,'$4.99'],[8,'$9.99']],blurb:'Be one of the first profiles people see for 30 minutes.'},
+ {k:'spotlights',name:'Headliners',icon:'sun',unit:'Headliner',opts:[[1,'$2.99'],[3,'$6.99'],[6,'$11.99']],blurb:'Top of the stack for 3 hours.'},
  {k:'openers',name:'Opening messages',icon:'chat',unit:'opener',opts:[[5,'$1.99'],[15,'$4.99'],[40,'$9.99']],blurb:'Message someone before you match.'},
 ];
 

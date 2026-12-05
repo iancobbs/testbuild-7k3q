@@ -509,3 +509,41 @@ button.favtile{cursor:pointer}
 .pollopt{display:block;width:100%;text-align:left;margin-top:6px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:600}
 button.pollopt{cursor:pointer}
 .pollopt.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc-t)}
+/* feature ⓘ info buttons (Dec 4 2026) — visual dot is small, tap target is 44px */
+.infob{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-12px -10px -12px -6px;font-size:19px;line-height:1;color:var(--acc-t);font-weight:700;vertical-align:middle;flex:none;border-radius:50%;letter-spacing:0;text-transform:none}
+.infob.sm{font-size:16px}
+.infob:focus-visible{outline:2px solid var(--acc);outline-offset:-6px}
+.hinfo{display:inline-flex;align-items:center;gap:2px}
+.hwinfo{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.hwinfo .infob.lbl{margin:0;width:auto;height:44px;padding:0 12px;font-size:13px;font-weight:700;background:var(--acc-soft);border-radius:999px}
+.stow{position:relative;display:inline-flex}
+.infob.onact{position:absolute;top:2px;right:-16px;margin:0;font-size:15px;z-index:2}
+.infob.onact::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;z-index:-1;box-shadow:0 2px 6px rgba(60,30,120,.18)}
+.actions.soacts{padding:18px 4px 2px;gap:8px}
+.ichip{min-height:44px;padding:6px 12px;font-family:inherit}
+.ichip .ii{opacity:.75;font-size:14px}
+.packw{position:relative}
+.infob.oncard{position:absolute;top:2px;right:2px;margin:0}
+.infob.oncard.withlock{top:auto;bottom:2px}
+.infoline{background:var(--acc-soft);border-radius:14px;padding:10px 12px;margin:6px 0 10px}
+.infoline .sub{margin:0 0 6px!important}
+/* Last Call (04d) */
+.lastcall{border-top:1px solid rgba(0,0,0,.08);padding-top:16px;margin-top:20px}
+.lcfree{background:#E7F7EE;color:#137A41;font-weight:800;padding:3px 9px;border-radius:999px}
+.lcseg{border-radius:14px}
+.lcseg button{white-space:normal;line-height:1.15;min-height:44px;border-radius:11px;font-size:12px;padding:6px}
+.lcseg button i{display:block;font-style:normal;font-size:11px;opacity:.7;margin-top:2px}
+.lclist{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.lci{display:flex;align-items:center;gap:10px;background:var(--card,#fff);border-radius:16px;padding:10px;box-shadow:0 1px 6px rgba(40,20,90,.08);position:relative;flex-wrap:wrap}
+.lci .av{width:52px;height:52px;border-radius:50%;flex:none;background-size:cover;background-position:center}
+.lct{flex:1;min-width:0;padding-right:36px}
+.lct b{display:block}
+.lcleft{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#B4542B;margin-top:2px}
+.lcleft svg{width:13px;height:13px}
+.lcb{display:flex;gap:6px;flex-wrap:nowrap;width:100%}
+.lcb .btn{width:auto;flex:1 1 0;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:0;padding:0 8px;font-size:14px;white-space:nowrap}
+.lcb .btn svg{width:15px;height:15px;flex:none}
+.lcb .btn[data-a=lcFront]{flex:1.25 1 0}
+.btn.gold{background:linear-gradient(135deg,#E9B949,#C8922A);color:#2A1A00}
+.lcx{position:absolute;top:4px;right:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--sub);border-radius:50%}
+.lcx svg{width:18px;height:18px}
