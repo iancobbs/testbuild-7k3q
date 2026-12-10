@@ -43,7 +43,18 @@ const IC={
  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/>',
  chat:'<path d="M4 5h16v11H9l-5 4z"/>',person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6 8-6s8 2 8 6"/>',
  sliders:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
- gear:'<circle cx="12" cy="12" r="3.500"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.650 1.650 0 0 0 .330 1.820l.060.060a2 2 0 1 1-2.830 2.830l-.060-.060a1.650 1.650 0 0 0-1.820-.330 1.650 1.650 0 0 0-1 1.510V21a2 2 0 1 1-4 0v-.090A1.650 1.650 0 0 0 9 19.400a1.650 1.650 0 0 0-1.820.330l-.060.060a2 2 0 1 1-2.830-2.830l.060-.060A1.650 1.650 0 0 0 4.680 15a1.650 1.650 0 0 0-1.510-1H3a2 2 0 1 1 0-4h.090A1.650 1.650 0 0 0 4.600 9a1.650 1.650 0 0 0-.330-1.820l-.060-.060a2 2 0 1 1 2.830-2.830l.060.060A1.650 1.650 0 0 0 9 4.680a1.650 1.650 0 0 0 1-1.510V3a2 2 0 1 1 4 0v.090a1.650 1.650 0 0 0 1 1.510 1.650 1.650 0 0 0 1.820-.330l.060-.060a2 2 0 1 1 2.830 2.830l-.060.060A1.650 1.650 0 0 0 19.400 9a1.650 1.650 0 0 0 1.510 1H21a2 2 0 1 1 0 4h-.090a1.650 1.650 0 0 0-1.510 1z"/>',
+ ruler:'<rect x="2.500" y="8" width="19" height="8" rx="1.500"/><path d="M6.500 8v3M10 8v4M13.500 8v3M17 8v4"/>',
+ briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+ cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.500 3 3 6 3s6-1.500 6-3v-5"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.100 15.900M14.500 14.500L20 20M8.100 8.100L12 12"/>',
+ pen:'<path d="M12 20h9"/><path d="M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ moon:'<path d="M21 12.800A9 9 0 1 1 11.200 3a7 7 0 0 0 9.800 9.800z"/>',
+ book:'<path d="M4 4.500A2.500 2.500 0 0 1 6.500 2H20v17H6.500A2.500 2.500 0 0 0 4 21.500z"/><path d="M4 19.500A2.500 2.500 0 0 1 6.500 17H20"/>',
+ landmark:'<path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10l10-6 10 6z"/>',
+ up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',
+ quote:'<path fill="currentColor" stroke="none" d="M4 18v-5.500C4 8.400 6.300 5.600 10 5l.700 1.800C8.400 7.700 7.300 9.300 7.200 11H10v7zm10 0v-5.500C14 8.400 16.300 5.600 20 5l.700 1.800c-2.300.900-3.400 2.500-3.500 4.200H20v7z"/>',
  video:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.500l5-3v9l-5-3z"/>',
  vidoff:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.500l5-3v9l-5-3zM3 3l18 18"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>',
@@ -89,12 +100,14 @@ const defState=()=>({
  bal:{standouts:0,boosts:0,spotlights:0,openers:0},weeklyStandout:1,foundingTier:'',showFounding:true,so:{day:'',sig:'',ids:[]},soAct:{},adFree:false,adFreeDays:0,
  notify:{double:false,events:false,group:false},
  statements:[
-  {id:'s1',name:'Jordan P.',v:true,when:'Joined with your link · 2 days ago',text:'Best dad I know. He\'ll talk your ear off about tacos, then quietly fix whatever you were stressing about.',state:'pending'},
-  {id:'s2',name:'Keisha W.',v:true,when:'Friend',text:'Marc is the friend who shows up with soup when you\'re sick. Fair warning: he will bring up pancakes within five minutes.',state:'shown'},
-  {id:'s3',name:'Sam T.',v:true,when:'Coworker',text:'Calmest person in the ER and the first to cover a shift. Terrible at karaoke, great at cheering you on.',state:'shown'}],
+  {id:'s1',name:'Jordan P.',v:true,rel:'Best friend',when:'Joined with your link · 2 days ago',text:'Best dad I know. He\'ll talk your ear off about tacos, then quietly fix whatever you were stressing about.',state:'pending'},
+  {id:'s2',name:'Keisha W.',v:true,rel:'Friend',when:'Friend',text:'Marc is the friend who shows up with soup when you\'re sick. Fair warning: he will bring up pancakes within five minutes.',state:'shown'},
+  {id:'s3',name:'Sam T.',v:true,rel:'Coworker',when:'Coworker',text:'Calmest person in the ER and the first to cover a shift. Terrible at karaoke, great at cheering you on.',state:'shown'}],
  haptics:true,incognito:false,showBand:false,qrBand:true,checkin:true,ai:false,aiMsgs:[],
  trusted:[{n:'Dana R.',r:'Sister'},{n:'Tony M.',r:'Brother'},{n:'Keisha W.',r:'Close friend'}],
- openedPhotoTip:false,shownDateShared:false,likesFilter:'All'
+ openedPhotoTip:false,shownDateShared:false,likesFilter:'All',
+ /* Free day extras (Dec 8 2026): timestamps they run until, plus extra likes for one day */
+ dayPass:{likesDay:'',likes:0,wly:0,filters:0},aiMode:'',aiStep:0
 });
 let S;
 function deepMerge(base,over){
@@ -104,11 +117,37 @@ function deepMerge(base,over){
  for(const k of Object.keys(over)){ out[k]= (k in base && base[k] && typeof base[k]==='object' && !Array.isArray(base[k]) && typeof over[k]==='object' && over[k]!==null && !Array.isArray(over[k])) ? deepMerge(base[k],over[k]) : over[k]; }
  return out;
 }
-function load(){ try{ const j=JSON.parse(localStorage.getItem(KEY)); S=j?deepMerge(defState(),j):defState(); }catch(e){ S=defState(); } meFavs(); if(S.signedUp) syncFounding(); }
+function load(){ try{ const j=JSON.parse(localStorage.getItem(KEY)); S=j?deepMerge(defState(),j):defState(); }catch(e){ S=defState(); } meFavs(); migrate(); if(S.signedUp) syncFounding(); }
+/* 05b: move answers saved by older test builds onto the new height, body type and order fields */
+const ORDER_KEYS=['prompts','voice','poll','dates','flags','favs','plan','friends'];
+const ORDER_NAMES={prompts:'Prompts',voice:'Voice prompt',poll:'Pick the best one (poll)',dates:'Date ideas',flags:'Green and red flags',favs:'My Favorites',plan:'My 5-year plan',friends:'From friends'};
+const OLD_H={'Under 5\'4"':[55,63,62],'5\'4" to 5\'8"':[64,68,66],'5\'8" to 6\'0"':[68,72,71],'Over 6\'0"':[72,84,74]};
+function migrate(){
+ const m=S.me, f=m.f;
+ if(!m.gender) m.gender='man';
+ if(f.height!=null&&hInches(f.height)==null){ if(OLD_H[f.height]) f.height=hLabel(OLD_H[f.height][2]); else delete f.height; }
+ if(f.body&&BODY_OLD[f.body]) f.body=BODY_OLD[f.body];
+ if(f.body&&!bodySet(m.gender).includes(f.body)) delete f.body;
+ const h=S.filt.f.height;
+ if(h&&(h.min==null||h.max==null)){ const vs=(h.vals||[]).filter(v=>OLD_H[v]); S.filt.f.height={mode:vs.length?h.mode:'any',min:vs.length?Math.min(...vs.map(v=>OLD_H[v][0])):64,max:vs.length?Math.max(...vs.map(v=>OLD_H[v][1])):72,vals:[]}; }
+ const b=S.filt.f.body; if(b&&Array.isArray(b.vals)){ b.vals=[...new Set(b.vals.map(v=>BODY_OLD[v]||v))].filter(v=>BODY_ALL.includes(v)); if(!b.vals.length) b.mode='any'; }
+ if(!m.captions||typeof m.captions!=='object') m.captions={};
+ if(!Array.isArray(m.order)) m.order=ORDER_KEYS.slice();
+ m.order=m.order.filter(k=>ORDER_KEYS.includes(k)); ORDER_KEYS.forEach(k=>{ if(!m.order.includes(k)) m.order.push(k); });
+ (S.statements||[]).forEach(st=>{ if(!st.rel&&['Best friend','Friend','Family','Coworker','Roommate'].includes(st.when)) st.rel=st.when; });
+ if(!S.dayPass) S.dayPass={likesDay:'',likes:0,wly:0,filters:0};
+}
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 const rank=()=>TIER_RANK[S.tier]||0;
 const isVer=()=>rank()>=1;
 const isPaid=()=>rank()>=2;
+/* Free day extras and the free "Looking for" filter (Dec 8 2026) */
+const FREE_FILTERS=['looking'];
+const passOn=k=>((S.dayPass||{})[k]||0)>Date.now();
+const canF=k=>FREE_FILTERS.includes(k)||isVer()||passOn('filters');
+const canWho=()=>isVer()||passOn('wly');
+const likeCap=()=>25+((S.dayPass&&S.dayPass.likesDay===new Date().toDateString())?(S.dayPass.likes||0):0);
+const hoursLeft=k=>Math.max(1,Math.ceil((((S.dayPass||{})[k]||0)-Date.now())/36e5));
 const tierObj=k=>TIERS.find(t=>t.k===(k||S.tier));
 
 /* ---------- accent ---------- */
@@ -218,44 +257,27 @@ function favProfileBlock(p,isMe){
  const both=(!isMe)?favOverlaps(p):[];
  const bothH=both.length?`<div class="chips bothlike" style="margin:0 0 10px">${both.map(x=>`<span class="chip g">${esc(x.txt)}</span>`).join('')}</div>`:'';
  const causeH=causes.length?`<div class="favcat"><div class="favcat-h">Causes I care about</div><div class="chips">${causes.map(c=>`<span class="chip n">${esc(c)}</span>`).join('')}</div></div>`:'';
- return `${bothH}<div class="card favcard"><h2 style="margin-bottom:8px">My Favorites</h2>${rows}${causeH}</div>`;
+ return `<section class="psec card favcard favsm">${sech('🎵','My Favorites')}${bothH}${rows}${causeH}</section>`;
 }
-function ideaList(p,isMe){
- const ideas=isMe?(S.me.dateIdeas&&S.me.dateIdeas.length?S.me.dateIdeas:(S.me.date?[S.me.date]:[])):(p.dateIdeas||(p.date?[p.date]:[]));
- const clean=(ideas||[]).map(x=>(x||'').trim()).filter(Boolean);
- if(!clean.length) return '';
- return `<div class="card"><div class="label">DATE IDEAS</div>${clean.map(x=>`<p style="margin:8px 0 0;font-size:16px;line-height:1.4">${esc(x)}</p>`).join('')}</div>`;
+const genderOk=p=>{ const want=S.filt.interestedIn.vals; return !(want.length && !want.includes('Everyone') && !want.some(w=>GMAP[w]===p.gender)); };
+const ageOk=p=>p.age>=S.filt.age.min && (S.filt.age.max>=60||p.age<=S.filt.age.max);
+const distOk=p=>S.filt.dist.max>=100||p.dist<=S.filt.dist.max;
+/* is this field filter switched on? (height uses a range, the rest use picked answers) */
+function fActive(k,c){ if(!c||c.mode==='any') return false; if(k==='height') return !((c.min==null||c.min<=H_MIN)&&(c.max==null||c.max>=H_MAX)); return !!(c.vals&&c.vals.length); }
+function fieldOk(p,k,c){
+ const v=p.f[k];
+ if(k==='height'){ const hi=hInches(v); return hi!=null && (c.min<=H_MIN||hi>=c.min) && (c.max>=H_MAX||hi<=c.max); }
+ return Array.isArray(v)?v.some(x=>c.vals.includes(x)):(v!==undefined && c.vals.includes(v));
 }
-function voiceBlock(p,isMe){
- const v=isMe?S.me.voice:p.voice;
- if(!v||!v.prompt) return '';
- const who=isMe?'me':p.id;
- return `<div class="pq voiceq"><div class="q">${esc(v.prompt)}</div><button class="voicebtn" data-a="playVoice" data-v="${who}" aria-label="Play voice prompt, ${v.sec} seconds"><span class="favplay">▶</span> Voice prompt · ${v.sec}s <span class="voicet" id="vt-${who}"></span></button></div>`;
-}
-function pollBlock(p,isMe){
- const poll=isMe?S.me.poll:p.poll;
- if(!poll||!poll.q||!poll.opts) return '';
- const key=isMe?'me':p.id;
- const voted=S.pollVotes&&S.pollVotes[key];
- const opts=poll.opts.filter(Boolean);
- return `<div class="pq pollq"><div class="q">Pick the best one</div><div class="a" style="margin-bottom:8px">${esc(poll.q)}</div>${opts.map((o,i)=>{
-  const on=voted===i;
-  return isMe?`<div class="pollopt">${esc(o)}</div>`:`<button class="pollopt${on?' on':''}" data-a="pollVote" data-v="${key}|${i}">${esc(o)}</button>`;
- }).join('')}${voted==null||isMe?'':`<div class="tiny sub mt4">Just on this phone, for the test.</div>`}</div>`;
-}
-
 function evalP(p){
  const F=S.filt, ver=isVer(); let pref=0,deal=0,hidden=false;
- const want=F.interestedIn.vals;
- if(want.length && !want.includes('Everyone') && !want.some(w=>GMAP[w]===p.gender)) hidden=true;
+ if(!genderOk(p)) hidden=true;
  const miss=(mode,ok,locked)=>{ if(ok||mode==='any') return; if(mode==='pref') pref++; else if(mode==='deal'){deal++; if(!locked) hidden=true;} };
- miss(F.age.mode, p.age>=F.age.min && (F.age.max>=60||p.age<=F.age.max), false);
- miss(F.dist.mode, F.dist.max>=100||p.dist<=F.dist.max, false);
+ miss(F.age.mode, ageOk(p), false);
+ miss(F.dist.mode, distOk(p), false);
  for(const k in F.f){
-  const c=F.f[k]; if(!c||c.mode==='any'||!c.vals.length) continue;
-  const v=p.f[k]; let ok=false;
-  if(Array.isArray(v)) ok=v.some(x=>c.vals.includes(x)); else ok = v!==undefined && c.vals.includes(v);
-  miss(c.mode,ok,!ver);
+  const c=F.f[k]; if(!fActive(k,c)) continue;
+  miss(c.mode,fieldOk(p,k,c),!canF(k));
  }
  if(ver && F.likely && !p.reply) hidden=true;
  if(ver && F.verifiedOnly && !ROLE[p.id]) hidden=true;
@@ -264,6 +286,20 @@ function evalP(p){
  return {hidden,score:Math.min(99,Math.max(40,100-8*pref-12*deal)+bonus),pref,deal,bonus};
 }
 const poolCount=()=>PEOPLE.filter(p=>!evalP(p).hidden).length;
+/* No-matches helper (item 13): name the dealbreakers hiding the most people */
+function hiders(){
+ const F=S.filt, base=PEOPLE.filter(p=>!S.blocked.includes(p.id)&&genderOk(p)), out=[];
+ const test=(k,label,fails)=>{ const n=base.filter(fails).length; if(n) out.push({k,label,n}); };
+ if(F.age.mode==='deal') test('age','Age',p=>!ageOk(p));
+ if(F.dist.mode==='deal') test('dist','Distance',p=>!distOk(p));
+ for(const k in F.f){ const c=F.f[k]; if(!fActive(k,c)||c.mode!=='deal'||!canF(k)) continue; test(k,FBY[k].label,p=>!fieldOk(p,k,c)); }
+ return out.sort((a,b)=>b.n-a.n);
+}
+function hiderHTML(){
+ const h=hiders().slice(0,2);
+ if(!h.length) return `<div class="hider"><span>${PEOPLE.some(p=>!S.blocked.includes(p.id)&&genderOk(p))?'Your Age and Distance settings leave no one right now. Try widening one.':'No one in this test build fits your Interested in setting.'}</span></div>`;
+ return h.map(x=>`<div class="hider"><span>Your <b>${esc(x.label)}</b> dealbreaker hides ${x.n} ${x.n===1?'person':'people'}.</span><button class="btn sm" data-a="makePref" data-v="${x.k}">Make it a Preference</button></div>`).join('');
+}
 function deck(){
  return PEOPLE.filter(p=>!S.liked.includes(p.id)&&!S.passed.includes(p.id)&&!S.matches.includes(p.id)&&!S.blocked.includes(p.id)&&!(S.closed||[]).includes(p.id))
   .map((p,i)=>({p,i,e:evalP(p)})).filter(x=>!x.e.hidden)
@@ -380,6 +416,7 @@ SCR.verify=(a,q)=>{
   <img class="band" src="img/band-2.png" alt="Verified band">
   <div style="margin-top:12px">${['Verified badge (ID + selfie check)','15 opening messages','1 Glow','3 Front Rows','10 ad-free days','App icon pack (never sold)'].map(t=>`<div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>${t}</div>`).join('')}</div>
   <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><p class="sub" style="margin:0">Plus, <b style="color:var(--acc-t)">forever</b>: unlimited likes, every filter, Who liked you, Incognito and Travel.</p></div>
+  <div class="card flat mt12"><b>Why we ask</b><div class="sub small mt4">To keep out scammers, fake accounts and bots. Bangle never keeps your ID photo, ID number, selfie or address. We only save that you passed and your birth date, because age shows on profiles and runs the 18+ and 21+ rules.</div></div>
   <div class="card mt16"><button class="check" data-a="faceScan" role="checkbox" aria-checked="${S._face?'true':'false'}"><span class="cb${S._face?' on':''}">${svg('check','stroke-width="3"')}</span><span><b>I agree to a face scan</b><span class="sub small" style="display:block;margin-top:2px">We compare your selfie to your ID to check it's you, and to stop banned people coming back. We never sell it.</span></span></button></div>
   <button class="btn" data-a="verifyGo" ${S._face?'':'disabled'}>Get Verified for $1</button>
   <button class="btn quiet mt8" data-a="notNow"><span><b>Not now</b><br><span class="sub small" style="font-weight:400">Keep going on Free (GA)</span></span></button></div>`};
@@ -412,12 +449,12 @@ let busy=false;
 function renderDeck(){
  const el=$('#deck'); if(!el) return;
  const d=deck();
- const ll=$('#ll'); if(ll) ll.textContent= !isVer()? `Free: ${Math.max(0,25-S.likesToday)} of 25 likes left today` : '';
+ const ll=$('#ll'); if(ll) ll.textContent= !isVer()? `Free: ${Math.max(0,likeCap()-S.likesToday)} of ${likeCap()} likes left today` : '';
  const un=$('#undoBtn'); if(un) un.classList.toggle('dis',!S.hist.length);
  const prof=$('#profBtn');
  const sobd=$('#sobd'); if(sobd){ if(!isVer()) sobd.textContent='Verified'; else { const n=standoutBal(); sobd.textContent=n>0?(S.weeklyStandout>0?S.weeklyStandout+' free':n+' left'):'Get more'; } }
  if(!d.length){
-  el.innerHTML=`<div class="empty"><div class="em">🎉</div><h2>You've seen everyone for now</h2><p>${poolCount()===0?'No one matches your filters. Try loosening one.':'Check back soon, or bring the test people back.'}</p><button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/filters">Change filters</button><button class="btn sec sm" style="margin:10px auto 0" data-a="resetDeck">Bring the test people back</button></div>`;
+  el.innerHTML=`<div class="empty"><div class="em">🎉</div><h2>You've seen everyone for now</h2>${poolCount()===0?`<p>No one matches your filters right now.</p><div class="hiders">${hiderHTML()}</div>`:'<p>Check back soon, or bring the test people back.</p>'}<button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/filters">Change filters</button><button class="btn sec sm" style="margin:10px auto 0" data-a="resetDeck">Bring the test people back</button></div>`;
   $$('#acts .act').forEach(b=>{ if(!b.classList.contains('undo')) b.classList.add('dis'); });
   if(un) un.classList.toggle('dis',!S.hist.length);
   if(prof){ prof.removeAttribute('data-v'); prof.setAttribute('aria-label','Open profile'); }
@@ -453,22 +490,26 @@ function cyclePhoto(p,dir,el){
 function commitSwipe(dir,fromDx){
  if(busy) return; const d=deck(); const p=d[0]; if(!p) return;
  const el=$('.pcard[data-i="0"]');
- if(dir==='like'&&!isVer()&&S.likesToday>=25){ if(el){el.style.transition='transform .2s';el.style.transform='';$('.stamp.like',el).style.opacity=0;} likeLimitSheet(); return; }
+ if(dir==='like'&&!isVer()&&S.likesToday>=likeCap()){ if(el){el.style.transition='transform .2s';el.style.transform='';$('.stamp.like',el).style.opacity=0;} likeLimitSheet(); return; }
  busy=true;
  if(el){ const sgn=dir==='like'?1:-1; el.style.transition='transform .26s ease-in, opacity .26s'; el.style.transform=`translate(${sgn*520}px,${(fromDx?0:-30)}px) rotate(${sgn*22}deg)`; el.style.opacity='0';
   const st=$('.stamp.'+(dir==='like'?'like':'nope'),el); if(st) st.style.opacity=1; }
  setTimeout(()=>{ busy=false; if(dir==='like') doLike(p.id); else doPass(p.id); },el?240:0);
 }
 function likeLimitSheet(){
- openSheet(`<h2>That's your 25 likes for today</h2><p class="sub" style="margin:4px 0 14px">Free members get 25 likes a day. They reset tomorrow. Verified members get unlimited likes, forever, for a one-time $1.</p><button class="btn" data-a="sheetgo" data-v="#/verify">Get Verified for $1</button><button class="btn quiet mt8" data-a="sheetclose">Maybe tomorrow</button>`);
+ openSheet(`<h2>That's your ${likeCap()} likes for today</h2><p class="sub" style="margin:4px 0 14px">Free members get 25 likes a day. They reset tomorrow. Verified members get unlimited likes, forever, for a one-time $1.</p><button class="btn" data-a="sheetgo" data-v="#/verify">Get Verified for $1</button>${dayOfferBtn('likes')}<button class="btn quiet mt8" data-a="sheetclose">Maybe tomorrow</button>`);
 }
+/* Free day extras (Dec 8 2026). None of them put a Free member in front of anyone. */
+const DAY_X={likes:{name:'25 extra likes for today',price:'$1.99'},wly:{name:'Who liked you for 24 hours',price:'$2.99'},filters:{name:'All filters for 24 hours',price:'$1.99'}};
+const VERIFY_LINE='Or verify once for $1 and get all of this for good.';
+const dayOfferBtn=k=>`<button class="dayx mt8" data-a="dayBuy" data-v="${k}"><span><b>${DAY_X[k].name}</b><i>${VERIFY_LINE}</i></span><em>${DAY_X[k].price}</em></button>`;
 function doPass(id){
  if(!S.passed.includes(id)) S.passed.push(id); (S.passAt=S.passAt||{})[id]=Date.now(); S.lcGone=(S.lcGone||[]).filter(x=>x!==id); S.hist.push({t:'pass',id}); save(); vibe(12);
  if(curRoute().name==='discover') renderDeck(); else if(curRoute().name==='likes'||curRoute().name==='profile'||curRoute().name==='standouts'){ afterListAct('Passed. They stay in Last Call for 3 days.'); }
 }
 function doLike(id,note){
  const p=P(id);
- if(!isVer()&&S.likesToday>=25){ likeLimitSheet(); return 'limit'; }
+ if(!isVer()&&S.likesToday>=likeCap()){ likeLimitSheet(); return 'limit'; }
  S.likesToday++;
  if(p.likesYou){
   S.matches.push(id); S.chats[id]=S.chats[id]||[]; S.liked=S.liked.filter(x=>x!==id); S.hist=[]; if(note) S.chats[id].push({f:'me',t:note,at:timeNow(),standout:true}); save();
@@ -488,7 +529,7 @@ function afterListAct(msg){
 /* --- explore --- */
 SCR.explore=()=>{
  const cards=[
-  {k:'double',t:'Double dates',d:'Bring a friend. Two matches, two friends, one plan.',bg:'linear-gradient(135deg,#FFC9A0,#FF9CC0)',av:['maya','diego','priya','theo']},
+  {k:'double',t:'Double dates',d:'Bring a friend. Four people, one plan.',bg:'linear-gradient(135deg,#FFC9A0,#FF9CC0)',av:['maya','diego','priya','theo']},
   {k:'events',t:'Events',d:'Wrist Stamp "out tonight" nights. Bar events are 21+.',bg:'linear-gradient(135deg,#120a26,#2b1457)',stamp:true},
   {k:'group',t:'Group hangouts',d:'3 to 6 people, one plan, a chat just for the group.',bg:'linear-gradient(135deg,#B9C7FF,#D9B5FF)',av:['dana','jess','leo','andre','nia']}];
  return {tab:'explore',html:discoverShell('x')+`</div>`.replace('</div>','')+`<div style="padding:4px 16px 20px;overflow:visible"><h1>Explore</h1><p class="sub mt4" style="margin-bottom:14px">More ways to meet, coming to Bangle.</p>
@@ -498,30 +539,93 @@ SCR.explore=()=>{
 };
 
 /* --- profile of a person (or me) --- */
+/* ---------- full profile (items 19, 20, 21): locked top sections, then the person's own order, photos spread between ---------- */
+const openSecs=new Set();
+const secKey=(p,isMe,k)=>(isMe?'me':p.id)+'|'+k;
+function moreBtn(key,total,shown){ if(total<=shown) return ''; const open=openSecs.has(key); return `<button class="morebtn" data-a="secToggle" data-v="${esc(key)}" aria-expanded="${open}">${open?'Show less':'Show all '+total}${svg(open?'up':'down')}</button>`; }
+const take=(arr,key,n)=>openSecs.has(key)?arr:arr.slice(0,n);
+const sech=(ic,title,cls='')=>`<div class="sech ${cls}"><span class="sechi">${ic}</span><h2>${esc(title)}</h2></div>`;
+const BASIC_ROWS=[['height','ruler','Height'],['job','briefcase','Work'],['hometown','pin','Hometown'],['body','person','Body type'],['school','cap','School'],['eyes','eye','Eyes'],['hair','scissors','Hair'],['tattoos','pen','Tattoos'],['zodiac','moon','Zodiac']];
+const BG_TILES=[['education','cap','Education'],['languages','chat','Languages'],['religion','book','Religion'],['howReligious','book','How religious'],['politics','landmark','Politics']];
+const PILL_IC={drinking:'🍷',smoking:'🚭',marijuana:'🌿',vaping:'💨',drugs:'💊',workout:'🏋️',diet:'🥗',sleep:'🌙',social:'🗣️',weekends:'🗓️',travel:'✈️',cooking:'🍳',phone:'📱',kids:'👶',babyTl:'🍼',looking:'💞',marriage:'💍',marriageTl:'💍',workSchedule:'⏰',relocate:'🧳',longDistance:'📍',money:'💰',living:'🏠',pets:'🐾'};
+const TAG_EMO={Tacos:'🌮',Pancakes:'🥞',Coffee:'☕',BBQ:'🍖',Pizza:'🍕',Ramen:'🍜',Brunch:'🥂','Craft Beer':'🍺',Baking:'🧁','Wine Tasting':'🍷',Hiking:'🥾',Camping:'🏕️',Fishing:'🎣',Kayaking:'🛶','Road Trips':'🚗',Gardening:'🌱',Stargazing:'🔭',Biking:'🚲',Weightlifting:'🏋️',Running:'🏃',Yoga:'🧘',Pickleball:'🏓',Basketball:'🏀','Detroit Lions':'🦁',Pistons:'🏀',Boxing:'🥊',Soccer:'⚽',Vinyl:'💿',Karaoke:'🎤','Live Music':'🎸',Techno:'🎧',Jazz:'🎷','Hip-Hop':'🎤',Concerts:'🎟️',Dancing:'💃','Horror Movies':'🎃','Sci-Fi':'🚀','Rom-Coms':'💕',Documentaries:'🎬',Podcasts:'🎙️','Board Games':'🎲','Video Games':'🎮',Reading:'📚','Dog Mom':'🐶','Dog Dad':'🐶','Cat Person':'🐱',Thrifting:'🛍️',Woodworking:'🪚',DIY:'🔨',Photography:'📷',Painting:'🎨',Volunteering:'🤝',Mentoring:'🧑‍🏫','Animal Rescue':'🐾','Local Business':'🏪',Sneakers:'👟',Books:'📚',Travel:'✈️',Cooking:'🍳'};
+function pillsFor(f,keys){ const out=[]; keys.forEach(k=>{ const fd=FBY[k]; if(!fd||(fd.showIf&&!fd.showIf(f))||!filled(f,fd)) return; const v=f[k]; (Array.isArray(v)?v:[v]).forEach(x=>out.push({ic:PILL_IC[k]||'•',t:fd.chip?fd.chip(x):fd.label+': '+x})); }); return out; }
+function rowVal(f,k){ const v=f[k]; if(v==null||v===''||(Array.isArray(v)&&!v.length)) return ''; if(k==='tattoos') return v==='None'?'No tattoos':v; if(k==='eyes') return v; if(k==='hair') return v; return Array.isArray(v)?v.join(', '):String(v); }
+function photoSlot(p,isMe,i,matched){
+ if(isMe){ const n=S.me.photos[i]; if(!n) return ''; const cap=(S.me.captions||{})[n]||''; return `<figure class="pphoto">${n.startsWith('sample')?`<div class="pimg sample">${svg('camera')}</div>`:`<div class="pimg" style="background-image:url(${photoUrl(n)})"></div>`}${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`; }
+ if(i>2) return ''; const cap=(p.captions||[])[i-1]||'';
+ return `<figure class="pphoto"><div class="pimg" style="${bgPhoto(p,i)}"></div>${cap?`<figcaption>${esc(cap)}</figcaption>`:''}${matched?'':`<button class="plike" data-a="photoLike" data-v="${p.id}" aria-label="Like this photo of ${esc(p.name)}">${svg('heart','fill="currentColor"')}</button>`}</figure>`;
+}
+function ideaList(p,isMe){
+ const ideas=isMe?(S.me.dateIdeas&&S.me.dateIdeas.length?S.me.dateIdeas:(S.me.date?[S.me.date]:[])):(p.dateIdeas||(p.date?[p.date]:[]));
+ const clean=(ideas||[]).map(x=>(x||'').trim()).filter(Boolean);
+ if(!clean.length) return '';
+ return `<section class="psec dcard">${sech('📍','Date ideas')}<ul class="dlist">${clean.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`;
+}
+const WAVE=[5,9,14,8,18,11,6,15,20,12,7,16,10,19,8,13,17,6,11,15,9,18,7,12,16,8,10,5];
+function voiceBlock(p,isMe){
+ const v=isMe?S.me.voice:p.voice;
+ if(!v||!v.prompt) return '';
+ const who=isMe?'me':p.id;
+ return `<section class="psec vcard"><div class="vq">${svg('mic')}<span>${esc(v.prompt)}</span></div><button class="vplay" data-a="playVoice" data-v="${who}" aria-label="Play voice prompt, ${v.sec} seconds"><span class="vbtn">▶</span><span class="wave" id="wv-${who}">${WAVE.map((h,i)=>`<i style="height:${h}px;animation-delay:${(i%7)*.09}s"></i>`).join('')}</span><span class="vt" id="vt-${who}">0:${String(v.sec).padStart(2,'0')}</span></button></section>`;
+}
+function pollBlock(p,isMe){
+ const poll=isMe?S.me.poll:p.poll;
+ if(!poll||!poll.q||!poll.opts) return '';
+ const key=isMe?'me':p.id;
+ const voted=S.pollVotes&&S.pollVotes[key];
+ const opts=poll.opts.filter(Boolean);
+ const showRes=isMe||voted!=null;
+ const base=(POLL_VOTES[key]||opts.map((o,i)=>6+((i*7+key.length)%9))).slice(0,opts.length);
+ const counts=base.map((n,i)=>n+(voted===i?1:0)); const tot=counts.reduce((a,b)=>a+b,0)||1;
+ return `<section class="psec pollc"><div class="pollk">Pick the best one</div><div class="pollq2">${esc(poll.q)}</div>${opts.map((o,i)=>{
+  const pct=Math.round(100*counts[i]/tot), on=voted===i;
+  const inner=`<span class="pbfill" style="width:${showRes?pct:0}%"></span><span class="pbt">${esc(o)}</span>${showRes?`<span class="pbp">${pct}%</span>`:''}`;
+  return isMe?`<div class="pbub res">${inner}</div>`:`<button class="pbub${showRes?' res':''}${on?' on':''}" data-a="pollVote" data-v="${key}|${i}" aria-pressed="${on}">${inner}</button>`;
+ }).join('')}<div class="tiny sub mt4">${isMe?'Sample results. In the real app you see real picks.':voted==null?'Tap an answer to see what others picked.':'Sample results, just on this phone.'}</div></section>`;
+}
 function profileBody(p,isMe){
- const f=isMe?S.me.f:p.f;
- const groups=Object.entries(KEYGROUPS).map(([g,keys])=>{ const ch=chipsFor(f,keys); return ch.length?`<div class="card"><h2 style="margin-bottom:8px">${g}</h2><div class="chips">${ch.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div></div>`:''; });
- const plan=isMe?S.me.plan:p.plan; const prompts=isMe?S.me.prompts:p.prompts; const tags=isMe?S.me.interests:p.interests;
- const green=isMe?S.me.green:p.green, red=isMe?S.me.red:p.red;
- const fr=isMe?S.statements.filter(s=>s.state==='shown').map(s=>({n:s.name,v:s.v,t:s.text,r:s.when})):(p.friends||[]).map(x=>({n:x.n,v:x.v,t:x.t}));
- return `${(isMe?S.me.bio:p.bio)?`<div class="card"><div class="label g">ABOUT ${isMe?'ME':esc(p.name.toUpperCase())}</div><p style="margin:6px 0 0;font-size:16px;line-height:1.4">${esc(isMe?S.me.bio:p.bio)}</p></div>`:''}
- ${(!isMe||S.showBand)?`<div class="card"><div class="label g">${isMe?'MY BAND':esc((p.nick||p.name).toUpperCase())+"'S BAND"}</div>${bandFig(isMe?S.tier:(p.verified?p.tier:'free'), isMe?(S.me.no||1):p.no)}</div>`:''}
- ${favProfileBlock(p,isMe)}
- ${groups[0]||''}
- ${plan?`<div class="card"><div class="label">MY 5-YEAR PLAN</div><p style="margin:6px 0 0;font-size:16px;line-height:1.4">${esc(plan)}</p></div>`:''}
- ${(prompts||[]).filter(x=>x[1]).map(x=>`<div class="pq" style="margin-bottom:10px"><div class="q">${esc(x[0])}</div><div class="a">${esc(x[1])}</div></div>`).join('')}
- ${voiceBlock(p,isMe)}
- ${pollBlock(p,isMe)}
- ${ideaList(p,isMe)}
- ${groups.slice(1).join('')}
- ${tags&&tags.length?`<div class="card"><h2 style="margin-bottom:8px">Interests</h2><div class="chips">${tags.map(t=>`<span class="chip n">${esc(t)}</span>`).join('')}</div></div>`:''}
- ${(green&&green.length)||(red&&red.length)?`<div class="card"><div class="row" style="align-items:flex-start;gap:12px"><div style="flex:1"><div class="label" style="color:var(--green)">GREEN FLAGS</div>${(green||[]).filter(Boolean).map(g=>`<div class="small" style="margin-top:5px">🟢 ${esc(g)}</div>`).join('')}</div><div style="flex:1"><div class="label" style="color:#D5283A">RED FLAGS</div>${(red||[]).filter(Boolean).map(g=>`<div class="small" style="margin-top:5px">🔴 ${esc(g)}</div>`).join('')}</div></div></div>`:''}
- ${fr.length?`<div class="row" style="margin:6px 2px 8px"><h2 class="sp">From friends</h2><span class="small sub">A friend's take · ${fr.length} of 5 shown</span></div>${fr.map(x=>`<div class="stmt"><div class="small sub" style="font-size:22px;line-height:.6;color:var(--acc-t)">“</div><div style="font-size:15px">${esc(x.t)}</div><div class="by" style="margin:8px 0 0"><span class="a">${esc(x.n[0])}</span><b class="small">${esc(x.n)}</b>${x.v?vb():'<span class="tchip free">Not verified</span>'}</div></div>`).join('')}<div class="center small sub" style="margin:4px 0 10px">Written by friends. ${isMe?'You':esc(p.name)} chose to show these.</div>${isMe?'':`<div class="center"><button class="small" style="color:#D5283A;padding:6px" data-a="reportOpen" data-v="${p.id}">Report a statement</button></div>`}`:''}`;
+ const f=isMe?S.me.f:p.f, id=isMe?'me':p.id, matched=!isMe&&S.matches.includes(p.id);
+ const K=k=>secKey(p,isMe,k);
+ const bio=isMe?S.me.bio:p.bio;
+ const plan=isMe?S.me.plan:p.plan; const prompts=(isMe?S.me.prompts:p.prompts)||[]; const tags=(isMe?S.me.interests:p.interests)||[];
+ const green=((isMe?S.me.green:p.green)||[]).filter(Boolean), red=((isMe?S.me.red:p.red)||[]).filter(Boolean);
+ const fr=isMe?S.statements.filter(s=>s.state==='shown').map(s=>({n:s.name,v:s.v,t:s.text,rel:s.rel,web:s.web})):(p.friends||[]).map(x=>({n:x.n,v:x.v,t:x.t,rel:x.rel,web:x.web}));
+ const L={};
+ /* locked top, in the agreed order: Band, About me, Basics, Background, Lifestyle, Family and future, Interests */
+ L.band=(!isMe||S.showBand)?`<section class="psec card bandc"><div class="label g">${isMe?'MY BAND':esc((p.nick||p.name).toUpperCase())+"'S BAND"}</div>${bandFig(isMe?S.tier:(p.verified?p.tier:'free'), isMe?(S.me.no||1):p.no)}</section>`:'';
+ L.about=bio?`<section class="psec aboutc"><div class="sech plain"><h2>About ${isMe?'me':esc(p.name)}</h2></div><p class="aboutt">${esc(bio)}</p></section>`:'';
+ const rows=BASIC_ROWS.map(([k,ic,lab])=>{ const v=rowVal(f,k); return v?`<div class="irow"><span class="ii">${svg(ic)}</span><span class="il">${lab}</span><span class="iv">${esc(v)}</span></div>`:''; }).filter(Boolean);
+ L.basics=rows.length?`<section class="psec basicsc">${sech(svg('person'),'Basics','plain')}<div class="ilist">${take(rows,K('basics'),4).join('')}</div>${moreBtn(K('basics'),rows.length,4)}</section>`:'';
+ const tiles=BG_TILES.map(([k,ic,lab])=>{ const v=rowVal(f,k); return v?`<div class="btile"><span class="ii">${svg(ic)}</span><span class="il">${lab}</span><b>${esc(v)}</b></div>`:''; }).filter(Boolean);
+ L.background=tiles.length?`<section class="psec bgc">${sech(svg('globe'),'Background','plain')}<div class="bgrid">${take(tiles,K('bg'),4).join('')}</div>${moreBtn(K('bg'),tiles.length,4)}</section>`:'';
+ const life=pillsFor(f,KEYGROUPS['Lifestyle']), fam=pillsFor(f,KEYGROUPS['Family and future']);
+ const pill=x=>`<span class="ipill"><i>${x.ic}</i>${esc(x.t)}</span>`;
+ L.lifestyle=life.length?`<section class="psec card lifec">${sech('🌿','Lifestyle')}<div class="chips">${take(life,K('life'),4).map(pill).join('')}</div>${moreBtn(K('life'),life.length,4)}</section>`:'';
+ L.family=fam.length?`<section class="psec card famc">${sech('🏡','Family and future')}<div class="chips">${take(fam,K('fam'),4).map(pill).join('')}</div>${moreBtn(K('fam'),fam.length,4)}</section>`:'';
+ L.interests=tags.length?`<section class="psec intc">${sech('✨','Interests','plain')}<div class="chips">${take(tags,K('int'),6).map(t=>`<span class="tpill"><i>${TAG_EMO[t]||'✨'}</i>${esc(t)}</span>`).join('')}</div>${moreBtn(K('int'),tags.length,6)}</section>`:'';
+ /* movable sections */
+ const M={};
+ M.prompts=prompts.filter(x=>x[1]).map(x=>`<section class="psec qcard"><span class="qm">${svg('quote')}</span><div class="qq">${esc(x[0])}</div><div class="qa">${esc(x[1])}</div></section>`).join('');
+ M.voice=voiceBlock(p,isMe);
+ M.poll=pollBlock(p,isMe);
+ M.dates=ideaList(p,isMe);
+ M.flags=(green.length||red.length)?`<section class="psec card flagc">${green.length?`<div class="flh g">Green flags</div><div class="chips">${green.map(g=>`<span class="fchip g">${svg('check','stroke-width="3"')}${esc(g)}</span>`).join('')}</div>`:''}${red.length?`<div class="flh r">Red flags</div><div class="chips">${red.map(g=>`<span class="fchip r">${svg('x','stroke-width="3"')}${esc(g)}</span>`).join('')}</div>`:''}</section>`:'';
+ M.favs=favProfileBlock(p,isMe);
+ M.plan=plan?`<section class="psec planc"><div class="plank">My 5-year plan</div><p>${esc(plan)}</p></section>`:'';
+ M.friends=fr.length?`<section class="psec friendsc"><div class="row" style="margin:2px 2px 10px"><h2 class="sp">From friends</h2><span class="small sub">${fr.length} of 5 shown</span></div>${fr.map((x,i)=>{ const first=x.n.split(' ')[0]; const lab=x.web?'<span class="tchip webf">Friend, not on Bangle</span>':(x.v?`<span class="tchip verified">${svg('check','stroke-width="3"')}Verified</span>`:'<span class="tchip free">Not verified</span>'); return `<div class="note${i%2?' alt':''}"><div class="notet">${esc(x.t)}</div><div class="notesig">— ${esc(x.rel?first+', '+lc(x.rel):x.n)}</div><div class="notelab">${lab}</div></div>`; }).join('')}<div class="center small sub" style="margin:4px 0 10px">Written by friends. ${isMe?'You':esc(p.name)} chose to show these.</div>${isMe?'':`<div class="center"><button class="small" style="color:#D5283A;padding:6px" data-a="reportOpen" data-v="${p.id}">Report a statement</button></div>`}</section>`:'';
+ const order=isMe?(S.me.order||ORDER_KEYS):ORDER_KEYS;
+ /* photos: main photo is the hero (or first here for your own preview); the rest go between sections */
+ const nPh=isMe?S.me.photos.length:3; let next=1; const ph=()=>{ if(next>=nPh) return ''; return photoSlot(p,isMe,next++,matched); };
+ const top=[isMe?photoSlot(p,true,0,false):'',L.band,L.about,L.basics,ph(),L.background,L.lifestyle,L.family,L.interests,ph()];
+ const moved=[]; order.forEach((k,i)=>{ if(M[k]){ moved.push(M[k]); if(moved.length%2===0) moved.push(ph()); } });
+ let rest=''; while(next<nPh) rest+=ph();
+ return top.join('')+moved.join('')+rest;
 }
 SCR.profile=(a,q)=>{
  const p=P(a[0]); if(!p) return {redirect:'#/discover'};
- const e=evalP(p), pi=photoIdx[p.id]||0, matched=S.matches.includes(p.id);
- return {tab:null,html:`<div class="hero" style="${bgPhoto(p,pi)}" data-a="heroTap" data-v="${p.id}"><div class="bars">${[0,1,2].map(k=>`<i class="${k===pi?'on':''}"></i>`).join('')}</div><div class="shade"></div>
+ const e=evalP(p), matched=S.matches.includes(p.id);
+ return {tab:null,html:`<div class="hero" style="${bgPhoto(p,0)}"><div class="shade"></div>
   <div class="top"><button class="ibtn" data-a="back" data-v="#/discover" aria-label="Back">${svg('back')}</button><div class="sp"></div><button class="ibtn" data-a="profMenu" data-v="${p.id}" aria-label="More options">${svg('dots')}</button></div>
   ${fbPhotoP(p.id)}
   <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</div>${p.nick?`<div style="opacity:.9">goes by ${esc(p.nick)}</div>`:''}<div style="opacity:.9;margin:2px 0 8px">${esc(p.city)} · ${miles(p.dist)}</div>
@@ -532,16 +636,16 @@ SCR.profile=(a,q)=>{
    <button class="act sto" data-a="standout" data-v="${p.id}" aria-label="Front Row"><span class="c">${svg('star')}</span>Front Row</button>
    <button class="act big like" data-a="pLike" data-v="${p.id}" aria-label="Like"><span class="c">${svg('heart','fill="currentColor"')}</span>Like</button></div>`}</div>`};
 };
-SCR.preview=()=>({tab:null,html:`<div>${topbar(S.me.name+', '+S.me.age,'#/me',`<span class="sp"></span>`).replace('<h1>','<h1 style="flex:1">')}<div class="pad" style="padding-top:0"><div class="small sub" style="margin:-4px 8px 10px 48px">goes by ${esc(S.me.nick)} · Detroit · this is how others see you</div>${profileBody(null,true)}</div></div>`});
+SCR.preview=()=>({tab:null,html:`<div>${topbar(S.me.name+', '+S.me.age,'#/me',`<span class="sp"></span>`).replace('<h1>','<h1 style="flex:1">')}<div class="pad" style="padding-top:0"><div class="small sub" style="margin:-4px 8px 10px 48px">goes by ${esc(S.me.nick)} · Detroit · this is how others see you</div>${profileBody(null,true)}<button class="btn sec mt8" data-a="go" data-v="#/edit/order">Change the order</button></div></div>`});
 
 /* --- likes --- */
 SCR.likes=()=>{
  const L=likers(); const passed=S.passed.length;
  let body='';
- if(!isVer()){
+ if(!canWho()){
   const sample=PEOPLE.filter(p=>p.likesYou).slice(0,4);
   body=`<div class="grid2" aria-hidden="true">${sample.map(p=>`<div class="gcard blur" style="${avStyle(p)}"></div>`).join('')}</div>
-  <div class="unlock" style="margin-top:-170px;position:relative;text-align:center"><b style="font-size:18px">${L.length} people liked you</b><p class="small" style="opacity:.8;margin:6px 0 0">Who liked you is free with Verified. Get Verified for $1 and see them all.</p><button class="btn" data-a="go" data-v="#/verify">Get Verified for $1</button></div><div style="height:130px"></div>`;
+  <div class="unlock" style="margin-top:-170px;position:relative;text-align:center"><b style="font-size:18px">${L.length} people liked you</b><p class="small" style="opacity:.8;margin:6px 0 0">Who liked you is free with Verified. Get Verified for $1 and see them all.</p><button class="btn" data-a="go" data-v="#/verify">Get Verified for $1</button></div>${dayOfferBtn('wly')}<div style="height:40px"></div>`;
  } else {
   const filt=S.likesFilter; const chips=['All','Verified','Online now','Near me','Age 28–38'];
   let list=L; if(filt==='Verified') list=L.filter(p=>p.verified); if(filt==='Online now') list=L.filter(p=>p.online); if(filt==='Near me') list=L.filter(p=>p.dist<=5); if(filt==='Age 28–38') list=L.filter(p=>p.age>=28&&p.age<=38);
@@ -552,17 +656,17 @@ SCR.likes=()=>{
   ${!list.length?`<div class="empty"><div class="em">💜</div><h2>No one here yet</h2><p>${L.length?'No one fits that filter. Try All.':'You are all caught up. New likes show up here.'}</p></div>`:''}
   `;
  }
- return {tab:'likes',html:`<div class="pad"><h1>Who liked you</h1><p class="sub small mt4" style="margin-bottom:12px">${L.length} ${L.length===1?'person':'people'} · included with Verified</p>${body}${lastCallHTML()}</div>`};
+ return {tab:'likes',html:`<div class="pad"><h1>Who liked you</h1><p class="sub small mt4" style="margin-bottom:12px">${L.length} ${L.length===1?'person':'people'} · ${isVer()?'included with Verified':canWho()?'day extra, '+hoursLeft('wly')+' hours left':'included with Verified'}</p>${body}${lastCallHTML()}</div>`};
 };
 
 /* --- shared feature definitions (one source of truth for how-to, ⓘ sheets, shop and lock sheets) --- */
 const PACK_INFO={standouts:'frontrow',boosts:'glow',spotlights:'headliner'};
 const packFrom=k=>{ const p=PACKS.find(x=>x.k===k); return p?p.opts[0][0]+' for '+p.opts[0][1]:''; };
 const INFO={
- frontrow:{name:'Front Row',def:'A Front Row is a like with a short note that stays pinned at the top of their Likes for 7 days.',who:'Verified members and up.',get:()=>'3 in your $1 Welcome Pack. Then free every week: Verified 1, Violet 2, Gold 3, Holo 5. Packs from '+packFrom('standouts')+'.'},
+ frontrow:{name:'Front Row',short:true,def:'Send a like with a short note. It stays at the top of their Likes for 7 days.',who:'Verified members and up.',get:()=>'3 in your $1 Welcome Pack. Then free every week: Verified 1, Violet 2, Gold 3, Holo 5. Packs from '+packFrom('standouts')+'.'},
  showcase:{name:'Showcase',def:'Showcase is a short list of your best matches, fresh every day, for Verified members.',who:'Verified members and up. Free members see it locked.',get:()=>'Up to 10 picks a day. Liking them is free.'},
- glow:{name:'Glow',def:'A Glow puts you among the first profiles people see for 30 minutes.',who:'Verified members and up.',get:()=>'1 in your $1 Welcome Pack. Every month: Violet 1, Gold 2, Holo 4. Packs from '+packFrom('boosts')+'.'},
- headliner:{name:'Headliner',def:'A Headliner puts you at the top of the stack for 3 hours.',who:'Verified members and up.',get:()=>'Every month: Gold 2, Holo 4. Packs from '+packFrom('spotlights')+'.'},
+ glow:{name:'Glow',short:true,def:'Show up near the front when people swipe for 30 minutes.',who:'Verified members and up.',get:()=>'1 in your $1 Welcome Pack. Every month: Violet 1, Gold 2, Holo 4. Packs from '+packFrom('boosts')+'.'},
+ headliner:{name:'Headliner',short:true,def:'Be the first profile people see for 3 hours.',who:'Verified members and up.',get:()=>'Every month: Gold 2, Holo 4. Packs from '+packFrom('spotlights')+'.'},
  lastcall:{name:'Last Call',def:'Last Call: people you passed and chats you closed stay here for 3 days, in case you change your mind.',who:'Everyone, free. No band needed.',get:()=>'Three folders: Chats you closed; Liked you, passed; Passed in Discover & Showcase. Each item stays 3 days.'},
 };
 /* --- Last Call: free for everyone, bottom of Likes --- */
@@ -591,7 +695,7 @@ function lastCallHTML(){
 }
 PACKS.forEach(p=>{ if(PACK_INFO[p.k]) p.blurb=INFO[PACK_INFO[p.k]].def; });
 const infoBtn=(k,cls='',lbl=false)=>`<button class="infob ${cls}${lbl?' lbl':''}" type="button" data-a="info" data-v="${k}" aria-label="What is ${INFO[k].name}?">ⓘ${lbl?' '+INFO[k].name:''}</button>`;
-const infoBody=k=>{ const d=INFO[k]; return `<p class="sub" style="margin:4px 0 10px">${d.def}</p><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span><span><b>Who can use it:</b> ${d.who}</span></div><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span><span><b>How many you get:</b> ${d.get()}</span></div>`; };
+const infoBody=k=>{ const d=INFO[k]; if(d.short) return `<p class="sub" style="margin:4px 0 6px">${d.def}</p><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span><b>Verified members only.</b></div>`; return `<p class="sub" style="margin:4px 0 10px">${d.def}</p><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span><span><b>Who can use it:</b> ${d.who}</span></div><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span><span><b>How many you get:</b> ${d.get()}</span></div>`; };
 function actInfo(k){
  if(!INFO[k]) return;
  const sh=$('#layer .sheet');
@@ -659,7 +763,7 @@ SCR.standouts=()=>{
  const todo=list.filter(p=>!soState(p.id)).length;
  return {tab:'standouts',html:`<div class="pad"><div class="row"><h1 class="sp hinfo">Showcase ${infoBtn('showcase')}</h1><span class="chip" aria-label="Front Rows left">${svg('star','style="width:13px;height:13px"')} ${n} ${n===1?'Front Row':'Front Rows'} left</span></div>
   <p class="sub small mt4" style="margin-bottom:14px">${list.length?`Today's top matches for you${list.length<10?'':' (10)'}. Fresh picks tomorrow.`:'Your top matches show up here every day.'}${list.length?` ${todo?todo+' to go.':'You\'re all done for today.'}`:''}</p>
-  ${list.length?list.map(soCard).join(''):`<div class="empty"><div class="em">⭐</div><h2>No picks right now</h2><p>${poolCount()===0?'No one matches your filters. Try loosening one.':'You have seen everyone for now. New picks tomorrow.'}</p><button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/filters">Change filters</button></div>`}
+  ${list.length?list.map(soCard).join(''):`<div class="empty"><div class="em">⭐</div><h2>No picks right now</h2>${poolCount()===0?`<p>No one matches your filters right now.</p><div class="hiders">${hiderHTML()}</div>`:'<p>You have seen everyone for now. New picks tomorrow.</p>'}<button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/filters">Change filters</button></div>`}
   <p class="tiny sub center" style="margin:6px 0 0">Picks use the same match score as Swipe. Likes are free. A Front Row uses one of yours.</p></div>`};
 };
 SCR.hidden=()=>{ setTimeout(()=>{ replaceHash('#/likes'); setTimeout(()=>{ const e=document.getElementById('lastcall'); if(e) e.scrollIntoView(); },60); },0); return {tab:'likes',html:'<div class="pad"></div>'}; }; /* old 30-day Hidden folder now lives in Last Call */
@@ -772,15 +876,23 @@ SCR.band=()=>{ const t=tierObj(); return {tab:null,html:`<div class="bandshow"><
  <button class="btn mt24" style="background:#fff;color:var(--ink);box-shadow:none" data-a="back" data-v="#/me">Done</button></div>`}; };
 
 /* --- edit profile --- */
-SCR.edit=(a)=>a[0]==='fav'?SCR.favpicker(a[1]):a[0]?SCR.editsec(a):({tab:null,html:`${topbar('Edit profile','#/me','<button class="tact" data-a="back" data-v="#/me" style="font-weight:700;color:var(--acc-t);padding:8px 10px">Done</button>')}<div class="pad" style="padding-top:0">
- <div class="label g" style="margin:2px 0 8px">PHOTOS · 3 MINIMUM, UP TO 9</div>${photosRow()}<p class="sub tiny mt8">Drag to reorder is in the real app. Here, tap + to add a sample photo, or open Photos &amp; tips. Videos up to 60 seconds in the real app.</p>
+SCR.edit=(a)=>a[0]==='fav'?SCR.favpicker(a[1]):a[0]==='order'?SCR.order():a[0]?SCR.editsec(a):({tab:null,html:`${topbar('Edit profile','#/me','<button class="tact" data-a="back" data-v="#/me" style="font-weight:700;color:var(--acc-t);padding:8px 10px">Done</button>')}<div class="pad" style="padding-top:0">
+ <div class="label g" style="margin:2px 0 8px">PHOTOS · 3 MINIMUM, UP TO 9</div>${photosRow()}<p class="sub tiny mt8">Tap a photo to add a caption. Drag to reorder is in the real app. Here, tap + to add a sample photo. Videos up to 60 seconds in the real app.</p>
  ${S.me.photos.length<6?`<div class="tip">${svg('bulb')}<span>Profiles with 6 photos get nearly 2x the likes of profiles with 3. You have ${S.me.photos.length}.</span></div>`:''}
  <div class="list mt12">${SECTIONS.map(s=>{const [d,t]=secProgress(s.k);return `<button class="secrow" data-a="go" data-v="#/edit/${s.k}"><span class="ic">${svg(s.icon)}</span><span class="t"><b>${s.label}</b><span>${s.sub}</span></span><span class="n">${d} of ${t} done${['interests','addons','favorites'].includes(s.k)?'':'<em>used by filters</em>'}</span>${svg('chev','style="width:16px;color:#aaa6bf"')}</button>`;}).join('')}</div>
+ <button class="secrow" data-a="go" data-v="#/edit/order" style="margin-bottom:12px"><span class="ic">${svg('sliders')}</span><span class="t"><b>Profile order</b><span>Choose the order of your sections</span></span>${svg('chev','style="width:16px;color:#aaa6bf"')}</button>
  <div class="card row"><div class="sp"><b>Friend's take</b><div class="sub small">A friend writes a blurb. You approve it. ${S.statements.filter(s=>s.state==='pending').length} waiting · ${S.statements.filter(s=>s.state==='shown').length} of 5 showing</div></div><button class="btn sm" data-a="go" data-v="#/statements">Review</button></div>
  <p class="center sub tiny">Every field is optional. Changes save on this phone as you go.</p></div>`});
+SCR.order=()=>{ const o=S.me.order;
+ return {tab:null,html:`${topbar('Profile order','#/edit')}<div class="pad" style="padding-top:0"><p class="sub small" style="margin:0 4px 10px">These always stay at the top, in this order. Each shows a few items, then opens with a tap.</p>
+ <div class="list">${['Band','About me','Basics','Background','Lifestyle','Family and future','Interests'].map(n=>`<div class="li ordl"><span class="t">${n}</span>${svg('lock','style="width:16px;color:#aaa6bf"')}</div>`).join('')}</div>
+ <p class="sub small" style="margin:6px 4px 10px">Put the rest in any order you like. Your photos sit between them.</p>
+ <div class="list">${o.map((k,i)=>`<div class="li ordm"><span class="grip" aria-hidden="true">⋮⋮</span><span class="t">${ORDER_NAMES[k]}</span><button class="ibtn" data-a="ordMove" data-v="${k}|-1" ${i===0?'disabled':''} aria-label="Move ${ORDER_NAMES[k]} up">${svg('up')}</button><button class="ibtn" data-a="ordMove" data-v="${k}|1" ${i===o.length-1?'disabled':''} aria-label="Move ${ORDER_NAMES[k]} down">${svg('down')}</button></div>`).join('')}</div>
+ <p class="tiny sub center">In the real app you drag them. Here, use the arrows.</p><button class="btn sec" data-a="go" data-v="#/preview">Preview my profile</button><button class="btn mt8" data-a="back" data-v="#/edit">Done</button></div>`}; };
 function photosRow(){
  const ph=S.me.photos; let h='<div class="photos">';
- ph.slice(0,8).forEach((n,i)=>{ h+= (n.startsWith('sample')?`<div class="ph sample"><span class="nn">${i+1}</span>${svg('camera')}</div>`:`<div class="ph" style="background-image:url(${photoUrl(n)})"><span class="nn">${i+1}</span></div>`); });
+ const caps=S.me.captions||{};
+ ph.slice(0,8).forEach((n,i)=>{ const c=caps[n]; const capH=`<span class="phcap${c?'':' add'}">${c?esc(c):'+ Caption'}</span>`; h+= (n.startsWith('sample')?`<button class="ph sample" data-a="capOpen" data-v="${esc(n)}" aria-label="Photo ${i+1}, ${c?'caption: '+esc(c):'add a caption'}"><span class="nn">${i+1}</span>${svg('camera')}${capH}</button>`:`<button class="ph" style="background-image:url(${photoUrl(n)})" data-a="capOpen" data-v="${esc(n)}" aria-label="Photo ${i+1}, ${c?'caption: '+esc(c):'add a caption'}"><span class="nn">${i+1}</span>${capH}</button>`); });
  if(ph.length<9) h+=`<button class="ph add" data-a="addPhoto" aria-label="Add a sample photo">${svg('plus')}</button>`;
  return h+'</div>';
 }
@@ -795,8 +907,12 @@ SCR.editsec=(a)=>{
  const hint=k==='basics'?'':'';
  return {tab:null,html:`${topbar(sec.label,'#/edit')}<div class="pad" style="padding-top:0"><div class="sub small" style="margin:0 4px 10px"><span id="prog">${d} of ${t} done</span> · every field is optional. Tap a chosen answer again to clear it.</div>${body}<button class="btn mt12" data-a="back" data-v="#/edit">Done</button></div>`};
 };
+const hRange=(mn,mx)=>{ const lo=mn<=H_MIN, hi=mx>=H_MAX; if(lo&&hi) return 'Any height'; if(lo) return 'Up to '+hLabel(mx); if(hi) return hLabel(mn)+' and up'; return hLabel(mn)+' to '+hLabel(mx); };
+const bodyFor=()=>{ const w=S.filt.interestedIn.vals[0]; return w==='Women'?BODY_W:w==='Men'?BODY_M:BODY_ALL; };
 function fieldCard(f){
  const v=S.me.f[f.k];
+ if(f.slider){ const n=hInches(v); return `<div class="fcard"><div class="fl">${esc(f.label)}<span class="hint" id="meHTxt">${n==null?'Not set':esc(hLabel(n))}</span></div><div class="rng single"><div class="tr"></div><div class="fl" id="mehfl" style="left:0;width:${n==null?0:(n-H_MIN)/(H_MAX-H_MIN)*100}%"></div><input type="range" id="meH" min="${H_MIN}" max="${H_MAX}" step="1" value="${n==null?68:n}" data-in="meHeight" aria-label="Your height"></div><div class="row tiny sub"><span>Under 4'8"</span><span class="sp"></span><span>7'0"+</span></div>${n==null?'':`<button class="chip pick mt8" data-a="clearField" data-v="height">Clear height</button>`}</div>`; }
+ if(f.bySex){ const opts=bodySet(S.me.gender); return `<div class="fcard"><div class="fl">${esc(f.label)}<span class="hint">${S.me.gender==='woman'?"women's":"men's"} set</span></div><div class="chips">${opts.map(o=>`<button class="chip pick${v===o?' sel':''}" role="radio" aria-checked="${v===o}" data-a="setField" data-v="${f.k}|${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="tiny sub mt8">Drawings for each body type are coming in a later build.</div></div>`; }
  if(f.t) return `<div class="fcard"><div class="fl">${esc(f.label)}</div><input type="text" value="${esc(v||'')}" placeholder="${esc(f.ph||'')}" maxlength="60" data-in="ftext" data-v="${f.k}" aria-label="${esc(f.label)}"></div>`;
  const sel=Array.isArray(v)?v:(v?[v]:[]);
  return `<div class="fcard"><div class="fl">${esc(f.label)}${f.multi?'<span class="hint">pick any</span>':''}${f.k==='marriageTl'||f.k==='babyTl'?'<span class="hint">pick one</span>':''}</div><div class="chips">${f.opts.map(o=>`<button class="chip pick${sel.includes(o)?' sel':''}" role="${f.multi?'checkbox':'radio'}" aria-checked="${sel.includes(o)}" data-a="setField" data-v="${f.k}|${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
@@ -873,13 +989,13 @@ function addonsBody(){
   <div class="tip">${svg('bulb')}<span>Tip: be specific. "Tacos on Michigan Ave" gives someone something to reply to. Two or three lines is plenty.</span></div>
   ${paid?`<button class="btn sec sm" data-a="wingman">✨ Draft with Wingman (AI)</button><div class="tiny sub mt4">AI bio help. You edit it. Nothing posts until you tap Save.</div>`:`<div class="row gap8"><span class="lockbadge">${svg('lock')} Wingman bio help is on Violet, Gold and Holo</span></div>`}</div>
  <div class="fcard"><div class="fl">My 5-year plan <span class="hint">usable as a filter</span></div><textarea rows="3" maxlength="200" data-in="plan" aria-label="My 5-year plan" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;outline:0;resize:none">${esc(m.plan)}</textarea><div class="cnt"><span id="plancnt">${(m.plan||'').length}</span> / 200</div></div>
- <div class="fcard"><div class="fl">Prompts <span class="hint">up to 3</span></div>${prompts.map((p,i)=>`<div style="margin-bottom:10px"><div class="label" style="margin-bottom:4px">${esc(p[0])}</div><input type="text" value="${esc(p[1])}" data-in="prompt" data-v="${i}" placeholder="Your answer" maxlength="140" aria-label="Answer to ${esc(p[0])}"></div>`).join('')}${prompts.length<3?`<button class="btn sec sm" data-a="addPrompt">Add a prompt</button>`:''}</div>
+ <div class="fcard"><div class="fl">Prompts <span class="hint">up to 3</span></div>${prompts.map((p,i)=>`<div style="margin-bottom:12px"><button class="ppick" data-a="promptPick" data-v="w|${i}" aria-label="Prompt: ${esc(p[0])}. Tap to change"><span>${esc(p[0])}</span><em>Change</em></button><input type="text" value="${esc(p[1])}" data-in="prompt" data-v="${i}" placeholder="Your answer" maxlength="140" aria-label="Answer to ${esc(p[0])}"></div>`).join('')}${prompts.length<3?`<button class="btn sec sm" data-a="promptPick" data-v="w|new">Add a prompt</button>`:''}<div class="tiny sub mt8">Tap a prompt to pick a different one, or write your own.</div></div>
  <div class="fcard"><div class="fl">Green flags <span class="hint">3 max</span></div>${flagInputs('green')}</div>
  <div class="fcard"><div class="fl">Red flags <span class="hint">3 max</span></div>${flagInputs('red')}</div>
  <div class="fcard"><div class="fl">Voice prompt <span class="hint">one, up to 30s</span></div>
-  ${m.voice&&m.voice.prompt?`<div class="label" style="margin-bottom:6px">${esc(m.voice.prompt)}</div><div class="sub small">${m.voice.sec}s clip in the real app. Here you can tap play on your profile.</div><button class="btn sec sm" data-a="clearVoice">Remove</button>`:`<div class="sub small">Record a short answer to a prompt. This test build uses a stand-in clip, not a real recording.</div><button class="btn sec sm" data-a="addVoice">Add a sample voice prompt</button>`}</div>
+  ${m.voice&&m.voice.prompt?`<button class="ppick" data-a="promptPick" data-v="v" aria-label="Voice prompt: ${esc(m.voice.prompt)}. Tap to change"><span>${esc(m.voice.prompt)}</span><em>Change</em></button><div class="sub small">Up to 30 seconds. In the test build, tap play on your profile to hear a sample.</div><button class="btn sec sm mt8" data-a="clearVoice">Remove</button>`:`<div class="sub small">Pick a prompt from the list, or write your own, then record your answer. Up to 30 seconds. The test build plays a sample instead of recording.</div><button class="btn sec sm mt8" data-a="promptPick" data-v="v">Pick a voice prompt</button>`}</div>
  <div class="fcard"><div class="fl">Pick the best one <span class="hint">a poll, 2 or 3 options</span></div>
-  ${m.poll&&m.poll.q?`<input type="text" value="${esc(m.poll.q)}" data-in="pollq" maxlength="80" aria-label="Poll question" placeholder="Your question">${(m.poll.opts||[]).map((o,i)=>`<input type="text" style="margin-top:6px" value="${esc(o)}" data-in="pollopt" data-v="${i}" maxlength="40" aria-label="Option ${i+1}" placeholder="Option ${i+1}">`).join('')}${(m.poll.opts||[]).length<3?`<button class="btn sec sm mt8" data-a="addPollOpt">Add an option</button>`:''}<button class="btn quiet sm mt8" data-a="clearPoll">Remove poll</button>`:`<div class="sub small">Ask people to pick their favorite.</div><button class="btn sec sm" data-a="addPoll">Add a sample poll</button>`}</div>
+  ${m.poll&&m.poll.q?`<div class="pollk2">Question</div><input type="text" class="pollqin" value="${esc(m.poll.q)}" data-in="pollq" maxlength="80" aria-label="Poll question" placeholder="Ask a question"><div class="pollk2 mt12">Options</div>${(m.poll.opts||[]).map((o,i)=>`<div class="pollopti"><span class="pnum">${i+1}</span><input type="text" value="${esc(o)}" data-in="pollopt" data-v="${i}" maxlength="40" aria-label="Option ${i+1}" placeholder="Option ${i+1}"></div>`).join('')}${(m.poll.opts||[]).length<3?`<button class="btn sec sm mt8" data-a="addPollOpt">Add an option</button>`:''}<button class="btn quiet sm mt8" data-a="clearPoll">Remove poll</button>`:`<div class="sub small">Ask people to pick their favorite.</div><button class="btn sec sm" data-a="addPoll">Add a sample poll</button>`}</div>
  <div class="fcard"><div class="fl">Date ideas <span class="hint">up to 5</span></div>
   ${(function(){ const ideas=(m.dateIdeas&&m.dateIdeas.length?m.dateIdeas.slice():(m.date?[m.date]:[''])); if(ideas.length<5) ideas.push(''); return ideas.slice(0,5).map((d,i)=>`<input type="text" style="margin-bottom:6px" value="${esc(d||'')}" data-in="dateIdea" data-v="${i}" placeholder="Tacos on a patio?" maxlength="100" aria-label="Date idea ${i+1}">`).join(''); })()}</div>`;
 }
@@ -901,71 +1017,111 @@ SCR.photos=()=>{
 /* --- statements --- */
 SCR.statements=()=>{
  const pend=S.statements.filter(s=>s.state==='pending'), shown=S.statements.filter(s=>s.state==='shown'), hid=S.statements.filter(s=>s.state==='hidden');
- const card=(s,kind)=>`<div class="stmt"${kind==='pend'?' style="border:1.5px solid var(--acc)"':''}><div class="by"><span class="a">${esc(s.name[0])}</span><b>${esc(s.name)}</b>${s.v?vb():'<span class="tchip free">Not verified</span>'}<span class="tiny sub">${esc(s.when||'')}</span></div><div style="font-size:15px">${esc(s.text)}</div><div class="tiny sub mt4">${s.text.length} / 200</div>
+ const card=(s,kind)=>`<div class="stmt"${kind==='pend'?' style="border:1.5px solid var(--acc)"':''}><div class="by"><span class="a">${esc(s.name[0])}</span><b>${esc(s.name.split(' ')[0])}${s.rel?', '+esc(lc(s.rel)):''}</b>${s.web?'<span class="tchip webf">Friend, not on Bangle</span>':s.v?vb():'<span class="tchip free">Not verified</span>'}<span class="tiny sub">${esc(s.when&&s.when!==s.rel?s.when:'')}</span></div><div style="font-size:15px">${esc(s.text)}</div><div class="tiny sub mt4">${s.text.length} / 200</div>
   ${kind==='pend'?`<div class="row gap8 mt8"><button class="btn sm" style="flex:1" data-a="stShow" data-v="${s.id}">Show on profile</button><button class="btn sec sm" style="flex:1" data-a="stHide" data-v="${s.id}">Hide</button></div>`:`<div class="ac"><button class="rm" data-a="stRemove" data-v="${s.id}">Remove</button><button data-a="${kind==='hid'?'stShow':'stHide'}" data-v="${s.id}">${kind==='hid'?'Show':'Hide'}</button><button class="rp" data-a="stReport" data-v="${s.id}">Report</button></div>`}</div>`;
  return {tab:null,html:`${topbar('Friend statements','#/edit')}<div class="pad" style="padding-top:0"><p class="sub small" style="margin:0 4px 12px">You choose what shows. Up to 5 are on your profile.</p>
   ${pend.length?`<div class="label" style="margin-bottom:8px">WAITING FOR YOU · ${pend.length}</div>${pend.map(s=>card(s,'pend')).join('')}`:''}
   <div class="label g" style="margin:10px 0 8px">SHOWING ON YOUR PROFILE · ${shown.length} OF 5</div>${shown.map(s=>card(s,'shown')).join('')||'<p class="sub small">Nothing showing yet.</p>'}
   ${hid.length?`<div class="label g" style="margin:10px 0 8px">HIDDEN · ${hid.length}</div>${hid.map(s=>card(s,'hid')).join('')}`:''}
   <div class="card flat mt12"><b>How it works</b><div class="sub small mt4">Hidden until you approve. You can't edit a friend's words. If a friend edits, it comes back to you. Pending ones never expire.</div></div>
-  <button class="btn sec mt8" data-a="go" data-v="#/write-statement">See what a friend sees (test)</button></div>`};
+  <div class="card mt12"><b>Ask a friend</b><div class="sub small mt4">Friends on Bangle write in the app. Friends who aren't on Bangle can use your link on the web. No app, account, $1 or ID needed.</div><button class="btn mt12" data-a="go" data-v="#/friend-link">Share my friend link</button></div>
+  <button class="btn sec mt8" data-a="go" data-v="#/write-statement">See what a member friend sees (test)</button></div>`};
 };
+const REL_OPTS=['Best friend','Friend','Family','Coworker','Roommate'];
+function relPicker(){ const r=S._stRel||''; const custom=r&&!REL_OPTS.includes(r); return `<div class="fcard"><div class="fl">Who are you to ${esc(S.me.nick)}?</div><div class="chips">${REL_OPTS.map(o=>`<button class="chip pick${r===o?' sel':''}" role="radio" aria-checked="${r===o}" data-a="stRel" data-v="${o}">${o}</button>`).join('')}<button class="chip pick${S._stRelOwn||custom?' sel':''}" data-a="stRelOwn">Write your own</button></div>${S._stRelOwn||custom?`<input type="text" class="mt8" value="${esc(custom?r:'')}" data-in="stRelTxt" maxlength="24" placeholder="Like: Cousin, or Old teammate" aria-label="Who you are to ${esc(S.me.nick)}">`:''}</div>`; }
 SCR['write-statement']=()=>({tab:null,html:`<div class="pad" style="padding-top:8px"><div class="row"><button class="ibtn" data-a="back" data-v="#/statements" aria-label="Close">${svg('x')}</button><h1 style="font-size:21px;margin-left:4px">Write about ${esc(S.me.nick)}</h1></div>
   <div class="card mt12 row gap12"><span class="av" style="${meAv()}"></span><div><b>${esc(S.me.nick)} invited you</b><div class="sub small">You joined with his link, so you can write one statement about him.</div></div></div>
+  <div class="field"><label>Name</label><div style="padding:6px 0;font-weight:700">Alex F. <span class="tiny sub" style="font-weight:500">from your Bangle account</span></div></div>
+  ${relPicker()}
   <div class="field"><label for="stxt">Your statement</label><textarea id="stxt" rows="5" maxlength="200" data-in="stmt" style="min-height:120px">${esc(S._stmt||'')}</textarea><div class="cnt"><span id="stcnt">${(S._stmt||'').length}</span> / 200</div></div>
   <div class="card flat"><div class="ck" style="margin:3px 0"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Text only. No links, phone numbers or money asks.</div><div class="ck" style="margin:3px 0"><span class="vbadge">${svg('check','stroke-width="3"')}</span>${esc(S.me.nick)} picks whether it shows. He can't change your words.</div><div class="ck" style="margin:3px 0"><span class="vbadge">${svg('check','stroke-width="3"')}</span>You can edit or delete it any time.</div></div>
   <div class="card row gap12"><span class="av sm" style="background:var(--acc-soft2);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--acc-t)">A</span><div><b>Posting as Alex F.</b><div class="sub small">Your first name and Verified check show.</div></div></div>
   <button class="btn" id="stsend" data-a="stSend" ${(S._stmt||'').trim()?'':'disabled'}>Send to ${esc(S.me.nick)}</button><button class="btn quiet mt8" data-a="back" data-v="#/statements">Not now</button></div>`});
+/* No-account friend link (Dec 6 2026). Demo only: no link is made and no text is sent. */
+const FRIEND_URL='bangle.app/f/marc-7Q2K';
+SCR['friend-link']=()=>({tab:null,html:`${topbar('My friend link','#/statements')}<div class="pad" style="padding-top:0">${testBanner()}
+  <div class="card center"><div class="label g">YOUR LINK</div><div class="flink">${FRIEND_URL}</div><div class="row gap8 mt12"><button class="btn sm" style="flex:1" data-a="fakeShare" data-v="copy">Copy link</button><button class="btn sec sm" style="flex:1" data-a="fakeShare" data-v="share">Share</button></div><div class="tiny sub mt8">Test build: this link is pretend and doesn't open anything.</div></div>
+  <div class="card"><b>What your friend sees</b><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>A simple web page. No app, no account, no $1, no ID.</div><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Their first name, who they are to you, and a statement (200 characters).</div><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>A text code to their phone. You never see their number.</div><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>It shows "Friend, not on Bangle" next to their name, after you approve it.</div></div>
+  <button class="btn" data-a="go" data-v="#/friend-web">Preview the web page</button></div>`});
+SCR['friend-web']=(a,q)=>{
+ const st=q.step||'';
+ if(st==='code') return {tab:null,html:`<div class="webpage"><div class="webbar">${svg('lock')} ${FRIEND_URL}</div><div class="pad"><h1 style="font-size:22px">Enter your code</h1><p class="sub mt4">We texted a 6-digit code to the number you typed. Test build: nothing is sent, any 6 digits work.</p><div class="field mt12"><label for="fwcode">6-digit code</label><input id="fwcode" inputmode="numeric" maxlength="6" value="123456"></div><button class="btn" data-a="fwSubmit">Send my statement</button><button class="btn quiet mt8" data-a="back" data-v="#/friend-web">Back</button></div></div>`};
+ if(st==='done') return {tab:null,html:`<div class="webpage"><div class="webbar">${svg('lock')} ${FRIEND_URL}</div><div class="pad center" style="padding-top:40px"><div style="font-size:44px">💌</div><h1 class="mt8">Sent to ${esc(S.me.nick)}</h1><p class="sub mt4">He picks whether it shows. You can't be contacted through this page.</p><button class="btn mt16" data-a="replace" data-v="#/statements">Back to the app (test)</button></div></div>`};
+ const ok=(S._fwName||'').trim()&&(S._stRel||'').trim()&&(S._stmt||'').trim()&&(S._fwPhone||'').replace(/\D/g,'').length>=10;
+ return {tab:null,html:`<div class="webpage"><div class="webbar">${svg('lock')} ${FRIEND_URL}</div><button class="webback" data-a="back" data-v="#/friend-link">${svg('back')} Back to the app (test build only)</button><div class="pad" style="padding-top:6px">
+  <div class="row gap12"><span class="av" style="${meAv()}"></span><div><b style="font-size:18px">Write something about ${esc(S.me.nick)}</b><div class="sub small">${esc(S.me.nick)} asked you for a friend statement on Bangle.</div></div></div>
+  <div class="field mt12"><label for="fwname">Name</label><input id="fwname" type="text" maxlength="20" data-in="fwName" value="${esc(S._fwName||'')}" placeholder="Your first name"></div>
+  ${relPicker()}
+  <div class="field"><label for="fwtxt">Your statement</label><textarea id="fwtxt" rows="4" maxlength="200" data-in="stmt" style="min-height:100px">${esc(S._stmt||'')}</textarea><div class="cnt"><span id="stcnt">${(S._stmt||'').length}</span> / 200</div></div>
+  <div class="field"><label for="fwphone">Your phone number</label><input id="fwphone" type="tel" inputmode="tel" data-in="fwPhone" value="${esc(S._fwPhone||'')}" placeholder="(313) 555-0199"><div class="tiny sub mt4">Only to send you a code. ${esc(S.me.nick)} never sees it. One statement per phone number.</div></div>
+  <button class="btn" id="fwnext" data-a="fwNext" ${ok?'':'disabled'}>Text me a code</button>
+  <p class="tiny sub center mt8">Text only. No links, phone numbers or money asks. It shows as "Friend, not on Bangle."</p></div></div>`};
+};
 
 /* --- filters --- */
-const fsumm=k=>{ const c=S.filt.f[k]; if(!c||c.mode==='any'||!c.vals.length) return 'Any'; return c.vals.join(', '); };
-const fmode=k=>{ const c=S.filt.f[k]; return (!c||!c.vals.length)?'any':c.mode; };
+const fsumm=k=>{ const c=S.filt.f[k]; if(!fActive(k,c)) return 'Any'; if(k==='height') return hRange(c.min,c.max); return c.vals.join(', '); };
+const fmode=k=>{ const c=S.filt.f[k]; return fActive(k,c)?c.mode:'any'; };
 const OPTS_FOR=k=>FBY[k].opts;
 SCR.filters=()=>{
  const F=S.filt, ver=isVer(), n=poolCount();
  const ageTxt=`${F.age.min} to ${F.age.max>=60?'60+':F.age.max}`;
  const distTxt=F.dist.max>=100?'Anywhere':F.dist.max+' mi';
- const row=k=>{ const f=FBY[k], lk=!ver; return `<button class="frow${lk?' lk':''}" data-a="${lk?'filterLocked':'go'}" data-v="${lk?'':'#/filter/'+k}"><span class="t"><b>${esc(f.label)}</b><span>${esc(fsumm(k))}</span></span>${lk?`<span class="lockbadge">${svg('lock')}Verified</span>`:modePill(fmode(k))}${svg('chev')}</button>`; };
+ const row=k=>{ const f=FBY[k], lk=!canF(k); return `<button class="frow${lk?' lk':''}" data-a="${lk?'filterLocked':'go'}" data-v="${lk?'':'#/filter/'+k}"><span class="t"><b>${esc(f.label)}</b><span>${esc(fsumm(k))}</span></span>${lk?`<span class="lockbadge">${svg('lock')}Verified</span>`:modePill(fmode(k))}${svg('chev')}</button>`; };
  const moreOpen=S._moreF;
  return {tab:null,html:`${topbar('Filters','#/discover','<button class="tact" data-a="filtReset" style="font-weight:700;color:var(--acc-t);padding:8px 10px">Reset</button>')}<div class="pad" style="padding-top:0">
-  <p class="sub small" style="margin:0 2px 10px;line-height:1.4">${ver?'Preference means shown first.<br>Dealbreaker means hidden if it doesn\'t match.':'Free members can filter by age, distance and who you\'re interested in. Everything else unlocks with Verified.'}</p>
+  <p class="sub small" style="margin:0 2px 10px;line-height:1.4">${ver?'Preference means shown first.<br>Dealbreaker means hidden if it doesn\'t match.':passOn('filters')?`All filters are unlocked for ${hoursLeft('filters')} more hours (day extra).`:'Free members can filter by age, distance, who you\'re interested in and what they\'re looking for. Everything else unlocks with Verified.'}</p>
   <div class="card" style="padding:12px 14px 14px"><div class="row"><b class="sp" style="font-size:16px">Age</b><button data-a="cycleMode" data-v="age">${modePill(F.age.mode)}</button><b id="ageTxt" style="color:var(--acc-t);margin-left:12px">${ageTxt}</b></div>
    <div class="rng"><div class="tr"></div><div class="fl" id="agefl"></div><input type="range" id="ageMin" min="18" max="60" value="${F.age.min}" data-in="age" aria-label="Minimum age"><input type="range" id="ageMax" min="18" max="60" value="${F.age.max}" data-in="age" aria-label="Maximum age"></div><div class="row tiny sub"><span>18</span><span class="sp"></span><span>60+</span></div></div>
   <div class="card" style="padding:12px 14px 14px"><div class="row"><b class="sp" style="font-size:16px">Distance</b><button data-a="cycleMode" data-v="dist">${modePill(F.dist.mode)}</button><b id="distTxt" style="color:var(--acc-t);margin-left:12px">${distTxt}</b></div>
    <div class="rng"><div class="tr"></div><div class="fl" id="distfl"></div><input type="range" id="distR" min="1" max="100" value="${F.dist.max}" data-in="dist" aria-label="Maximum distance in miles"></div><div class="row tiny sub"><span>1 mi</span><span class="sp"></span><span>Anywhere</span></div></div>
   <div class="card"><b style="font-size:16px">Interested in</b><div class="chips mt8">${['Women','Men','Everyone'].map(o=>`<button class="chip pick${F.interestedIn.vals.includes(o)?' sel':''}" role="radio" aria-checked="${F.interestedIn.vals.includes(o)}" data-a="interestedIn" data-v="${o}">${o}</button>`).join('')}</div></div>
-  ${ver?'':`<div class="unlock"><b style="font-size:18px">Unlock every filter</b><p class="small" style="opacity:.8;margin:6px 0 0">Height, Kids, Looking for, Marriage, Smoking and more. Preference or Dealbreaker. Free forever once you're Verified.</p><button class="btn" data-a="go" data-v="#/verify">Get Verified for $1</button></div>`}
+  ${ver||passOn('filters')?'':`<div class="unlock"><b style="font-size:18px">Unlock every filter</b><p class="small" style="opacity:.8;margin:6px 0 0">Height, Kids, Marriage, Smoking and more. Preference or Dealbreaker. Free forever once you're Verified.</p><button class="btn" data-a="go" data-v="#/verify">Get Verified for $1</button></div>${dayOfferBtn('filters')}<div style="height:12px"></div>`}
   <div class="list">${FILTER_TOP.map(row).join('')}</div>
   ${moreOpen?`<div class="list">${FILTER_ALL.slice(FILTER_TOP.length).map(row).join('')}</div>`:''}
   <button class="btn sec sm" style="margin:0 auto 12px" data-a="moreFilters">${moreOpen?'Show fewer filters':'Show more filters'}</button>
   <div class="list"><div class="li"><span class="t">Verified Only (role badges)<span class="s">First responders, nurses, teachers, military</span></span>${tog(ver&&F.verifiedOnly,'tgl','verifiedOnly',!ver,'Verified only role badges')}</div>
    <div class="li"><span class="t">Likely to reply<span class="s">People who answer most chats within about 2 days</span></span>${tog(ver&&F.likely,'tgl','likely',!ver,'Likely to reply')}</div></div>
-  <div style="height:70px"></div></div><div class="showbar"><button class="btn" id="showN" data-a="go" data-v="#/discover">${n>0?`Show ${n} ${n===1?'person':'people'}`:'No one matches. Loosen a filter'}</button></div>`,
+  <div style="height:70px"></div></div><div class="showbar"><div id="hiders" class="hiders">${n>0?'':hiderHTML()}</div><button class="btn" id="showN" data-a="go" data-v="#/discover">${n>0?`Show ${n} ${n===1?'person':'people'}`:'No one matches yet'}</button></div>`,
   after(){ syncRanges(); }};
 };
 function syncRanges(){
+ const hm=$('#hMin'), hx=$('#hMax'); if(hm&&hx){ const fl=$('#hfl'), lo=(+hm.value-H_MIN)/(H_MAX-H_MIN)*100, hi=(+hx.value-H_MIN)/(H_MAX-H_MIN)*100; fl.style.left=lo+'%'; fl.style.width=(hi-lo)+'%'; }
  const F=S.filt, mn=$('#ageMin'), mx=$('#ageMax'); if(mn&&mx){ const lo=(F.age.min-18)/42*100, hi=(F.age.max-18)/42*100; const fl=$('#agefl'); fl.style.left=lo+'%'; fl.style.width=(hi-lo)+'%'; }
  const d=$('#distR'); if(d){ const fl=$('#distfl'); fl.style.left='0'; fl.style.width=((F.dist.max-1)/99*100)+'%'; }
 }
-function updateCount(){ const b=$('#showN'); if(!b) return; const n=poolCount(); b.textContent=n>0?`Show ${n} ${n===1?'person':'people'}`:'No one matches. Loosen a filter'; }
+function updateCount(){ const n=poolCount(); const b=$('#showN'); if(b) b.textContent=n>0?`Show ${n} ${n===1?'person':'people'}`:'No one matches yet'; const h=$('#hiders'); if(h) h.innerHTML=n>0?'':hiderHTML(); const fc=$('#fcnt'); if(fc) fc.textContent=`${n} ${n===1?'person matches':'people match'} right now`; }
 SCR.filter=(a)=>{
- const k=a[0], f=FBY[k]; if(!f||!isVer()) return {redirect:'#/filters'};
- const c=S.filt.f[k]||{mode:'any',vals:[]}; const mode=c.mode||'any';
- const multiNote=(k==='babyTl'||k==='marriageTl')?'Pick every timeline you\'re OK with.':'Pick every answer you\'re OK with.';
- return {tab:null,html:`${topbar(f.label,'#/filters')}<div class="pad" style="padding-top:0"><div class="seg" role="radiogroup" aria-label="Filter type">${['any','pref','deal'].map(m=>`<button class="${mode===m||(mode==='any'&&m==='any')?'on':''}" role="radio" aria-checked="${mode===m}" data-a="setMode" data-v="${k}|${m}">${modeLabel[m]}</button>`).join('')}</div>
-  <p class="sub small" style="margin:10px 4px">${mode==='deal'?'Dealbreaker: people who don\'t match are hidden.':mode==='pref'?'Preference: people who match are shown first, with a higher match score.':'Any: this filter is off.'} ${multiNote}</p>
-  <div class="list">${f.opts.map(o=>{const on=c.vals.includes(o);return `<button class="li" role="checkbox" aria-checked="${on}" data-a="filtOpt" data-v="${k}|${esc(o)}"><span class="cb${on?' on':''}">${svg('check','stroke-width="3"')}</span><span class="t">${esc(o)}</span></button>`;}).join('')}</div>
-  <p class="center small sub" id="fcnt">${poolCount()} ${poolCount()===1?'person matches':'people match'} right now</p><button class="btn" data-a="back" data-v="#/filters">Done</button></div>`};
+ const k=a[0], f=FBY[k]; if(!f||!canF(k)) return {redirect:'#/filters'};
+ const c=S.filt.f[k]||(k==='height'?{mode:'any',min:H_MIN,max:H_MAX,vals:[]}:{mode:'any',vals:[]});
+ const anyOn=!fActive(k,c), dealOn=!anyOn&&c.mode==='deal', n=poolCount();
+ let choices;
+ if(k==='height'){
+  const mn=c.min==null?H_MIN:c.min, mx=c.max==null?H_MAX:c.max;
+  choices=`<div class="card" style="padding:14px 14px 16px"><div class="row"><b class="sp" style="font-size:16px">Height</b><b id="hTxt" style="color:var(--acc-t)">${hRange(mn,mx)}</b></div>
+   <div class="rng"><div class="tr"></div><div class="fl" id="hfl"></div><input type="range" id="hMin" min="${H_MIN}" max="${H_MAX}" step="1" value="${mn}" data-in="hrange" aria-label="Shortest height"><input type="range" id="hMax" min="${H_MIN}" max="${H_MAX}" step="1" value="${mx}" data-in="hrange" aria-label="Tallest height"></div><div class="row tiny sub"><span>Under 4'8"</span><span class="sp"></span><span>7'0"+</span></div></div>`;
+ } else {
+  const opts=k==='body'?bodyFor():f.opts;
+  const note=k==='body'?`<p class="sub small" style="margin:0 4px 10px">${({Women:"Showing the women's set, because you're interested in women.",Men:"Showing the men's set, because you're interested in men."})[S.filt.interestedIn.vals[0]]||"Showing both sets, because you're interested in everyone."} Drawings come in a later build.</p>`:'';
+  choices=`${note}<div class="list">${opts.map(o=>{const on=c.vals.includes(o);return `<button class="li" role="checkbox" aria-checked="${on}" data-a="filtOpt" data-v="${k}|${esc(o)}"><span class="cb${on?' on':''}">${svg('check','stroke-width="3"')}</span><span class="t">${esc(o)}</span></button>`;}).join('')}</div>`;
+ }
+ const multiNote=k==='height'?'Slide both ends to the heights you want.':(k==='babyTl'||k==='marriageTl')?'Pick every timeline you\'re OK with.':'Pick every answer you\'re OK with.';
+ return {tab:null,html:`${topbar(f.label,'#/filters')}<div class="pad fdetail" style="padding-top:0"><p class="sub small" style="margin:0 4px 10px">${multiNote}</p>${choices}
+  <div class="list fmodes"><button class="li" role="checkbox" aria-checked="${anyOn}" data-a="fAny" data-v="${k}"><span class="cb${anyOn?' on':''}">${svg('check','stroke-width="3"')}</span><span class="t">Any<span class="s">${k==='height'?'All heights. This filter is off.':'Allow everyone. This filter is off.'}</span></span></button>
+  <button class="li" role="checkbox" aria-checked="${dealOn}" data-a="fDeal" data-v="${k}"><span class="cb${dealOn?' on':''}">${svg('check','stroke-width="3"')}</span><span class="t">Dealbreaker<span class="s">Hide anyone who doesn't match.</span></span></button></div>
+  <p class="sub small" id="fmodeTxt" style="margin:2px 4px 8px">${anyOn?'Any is on, so this filter is off.':dealOn?'Dealbreaker: people who don\'t match are hidden.':'Neither box checked means Preference: people who match are shown first, with a higher match score.'}</p></div>
+  <div class="showbar"><div id="hiders" class="hiders">${n>0?'':hiderHTML()}</div><p class="center small sub" id="fcnt" style="margin:0 0 8px">${n} ${n===1?'person matches':'people match'} right now</p><button class="btn" data-a="back" data-v="#/filters">Done</button></div>`,
+  after(){ syncRanges(); }};
 };
 
 /* --- shop --- */
 SCR.shop=(a,q)=>{
  const tab=q.t==='packs'?'packs':'bands'; const ver=isVer();
- const head=`<div class="pad" style="padding-bottom:0"><h1>Bands &amp; shop</h1><p class="sub small mt4" style="margin-bottom:10px">${tab==='bands'?'Pick the band that fits. Switch any time.':'For Verified and paid members. Packs never expire.'}</p>${testBanner()}<div class="seg" style="margin-bottom:12px"><button class="${tab==='bands'?'on':''}" data-a="replace" data-v="#/shop">Bands</button><button class="${tab==='packs'?'on':''}" data-a="replace" data-v="#/shop?t=packs">Packs &amp; add-ons</button></div></div>`;
+ const head=`<div class="pad" style="padding-bottom:0"><h1>Bands &amp; shop</h1><p class="sub small mt4" style="margin-bottom:10px">${tab==='bands'?'Pick the band that fits. Switch any time.':ver?'Packs never expire.':'Packs are for Verified and paid members. Free members can get day extras.'}</p>${testBanner()}<div class="seg" style="margin-bottom:12px"><button class="${tab==='bands'?'on':''}" data-a="replace" data-v="#/shop">Bands</button><button class="${tab==='packs'?'on':''}" data-a="replace" data-v="#/shop?t=packs">Packs &amp; add-ons</button></div></div>`;
  if(tab==='bands') return {tab:'shop',html:head+`<div class="pad" style="padding-top:0">${TIERS.map(t=>{const cur=t.k===S.tier;return `<button class="card${cur?' hl':''}" style="width:100%;text-align:left;display:block" data-a="bandPick" data-v="${t.k}">${bandFig(t.k,S.me.no||1,t.code+' band')}<div class="row mt8" style="flex-wrap:wrap;gap:4px 8px"><span class="brand" style="font-size:24px;white-space:nowrap">${t.code}</span><span class="sub">${t.name}</span>${cur?'<span class="chip" style="padding:2px 10px">Your band</span>':''}<span class="sp"></span><span style="text-align:right"><b style="font-size:20px">${t.price}</b><span class="sub tiny" style="display:block">${t.per}</span></span></div><div class="sub small mt4">${t.line.join(' · ')}</div></button>`;}).join('')}</div>`};
  const b=S.bal;
  return {tab:'shop',html:head+`<div class="pad" style="padding-top:0">
   <div class="card flat" aria-label="Your balance"><div class="label g">YOUR BALANCE</div><div class="chips mt8">${(()=>{const n=isVer()?b.standouts+S.weeklyStandout:0; const c=(k,ic,v,one,many)=>`<button class="chip ichip" type="button" data-a="info" data-v="${k}" aria-label="What is ${INFO[k].name}? You have ${v} ${v===1?one:many}.">${ic} ${v} ${v===1?one:many} <span class="ii" aria-hidden="true">ⓘ</span></button>`; return c('frontrow','★',n,'Front Row','Front Rows')+c('glow','⚡',b.boosts,'Glow','Glows')+c('headliner','☀',b.spotlights,'Headliner','Headliners');})()}<span class="chip">💬 ${b.openers} openers</span></div>${S.adFreeDays&&!S.adFree?`<div class="small sub mt8">${S.adFreeDays} ad-free days from your Welcome Pack.</div>`:''}</div>
+  ${ver?'':`<div class="card dayxc"><div class="label g">DAY EXTRAS FOR FREE MEMBERS</div><div class="sub small" style="margin:4px 0 4px">For people who'd rather not verify yet. None of these put you in front of anyone.</div>${Object.keys(DAY_X).map(k=>passOn(k)||(k==='likes'&&likeCap()>25)?`<div class="dayx on"><span><b>${DAY_X[k].name}</b><i>${k==='likes'?'Added for today':hoursLeft(k)+' hours left'}</i></span><em>On</em></div>`:dayOfferBtn(k)).join('')}<button class="btn mt12" data-a="go" data-v="#/verify">Verify once for $1</button></div>`}
   <div class="grid2">${PACKS.map(p=>`<div class="packw"><button class="card" style="text-align:left;margin:0;position:relative;width:100%;height:100%" data-a="packOpen" data-v="${p.k}"><span style="color:var(--acc-t);width:22px;display:block">${svg(p.icon)}</span><b style="display:block;margin-top:6px">${p.name}</b><b style="color:var(--acc-t);font-size:17px;display:block">${p.opts[0][0]} for ${p.opts[0][1]}</b><span class="sub tiny">${p.opts.slice(1).map(o=>o[0]+' for '+o[1]).join(' · ')}</span>${ver?'':`<span class="lockbadge" style="position:absolute;top:10px;right:10px">${svg('lock')}</span>`}</button>${PACK_INFO[p.k]?infoBtn(PACK_INFO[p.k],'oncard'+(ver?'':' withlock')):''}</div>`).join('')}</div>
   <div class="card mt12 row gap12"><div class="sp"><b>Remove ads forever</b><div class="sub small">One time. Verified members only.<br>Paid bands already have no ads.</div></div>${S.adFree||isPaid()?`<span class="chip g">${isPaid()?'Included':'Done'}</span>`:`<button class="btn sm" data-a="removeAds">$9.99</button>`}</div>
   <button class="card" style="width:100%;text-align:left;display:block" data-a="aiOpen"><img class="band" src="img/band-ai.png" alt="AI Companion band"><b style="display:block;margin-top:8px;font-size:17px">AI Companion</b><div class="sub tiny">Add-on · 18+ · clearly labeled AI · only you see this band</div><div class="row mt8"><b style="font-size:20px;color:var(--acc-t)">$7.99</b><span class="sub small" style="margin-left:6px">a month</span><span class="sp"></span>${S.ai?'<span class="chip g">On · tap to open</span>':!ver?`<span class="lockbadge">${svg('lock')} Verified</span>`:'<span class="chip">Try it</span>'}</div><div class="sub tiny mt4">$6.49 a month for 6 months · $5.99 for 12 · 15% off with Gold or Holo</div></button>
@@ -998,6 +1154,7 @@ SCR.settings=()=>{
   <div class="label" style="margin:2px 4px 6px">TEST MODE</div><div class="card" style="border:1.5px dashed var(--acc)"><b>Test mode: switch tier</b><div class="sub small" style="margin:2px 0 10px">Pretend to be any band. Nothing is charged.</div>
    <div class="seg" style="flex-wrap:wrap;border-radius:18px" role="radiogroup" aria-label="Switch tier">${TIERS.map(x=>`<button class="${x.k===S.tier?'on':''}" style="flex:1 0 30%;border-radius:14px" role="radio" aria-checked="${x.k===S.tier}" data-a="setTier" data-v="${x.k}">${x.name}</button>`).join('')}</div>
    <div class="sub tiny mt8">Now: ${t.name} (${t.code}).</div>
+   <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><b>Test mode: my profile is a</b><div class="sub small" style="margin:2px 0 8px">Changes which body type set you pick from in Edit profile.</div><div class="seg" role="radiogroup" aria-label="My profile is a">${[['man','Man'],['woman','Woman']].map(([g,l])=>`<button class="${S.me.gender===g?'on':''}" role="radio" aria-checked="${S.me.gender===g}" data-a="setGender" data-v="${g}">${l}</button>`).join('')}</div>
    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><div class="row gap8" style="flex-wrap:wrap">
    <button class="btn sec sm" data-a="testLikes">Use up likes (24 of 25)</button><button class="btn sec sm" data-a="resetDeck">Bring people back</button><button class="btn sec sm" data-a="testNewDay">New day: refresh Showcase</button><button class="btn sec sm" data-a="testIncoming">Pretend Diego calls</button><button class="btn danger sm" data-a="resetAll">Reset all test data</button></div></div>
   <div class="center sub tiny mt16">Bangle test build · ${t.name} (${t.code})<br><button style="color:#D5283A;font-weight:700;padding:10px" data-a="logout">Log out</button></div></div>`};
@@ -1025,7 +1182,7 @@ function bindPanic(){
 
 /* --- how-to --- */
 SCR.howto=(a,q)=>{
- const steps=[['Get your band','Verify with ID for a one-time $1 and you get REAL. Free members start on GA.'],['Swipe and send a Front Row',INFO.frontrow.def+' '+INFO.showcase.def,['frontrow','showcase']],['Get seen',INFO.glow.def+' '+INFO.headliner.def,['glow','headliner']],['Chat safely','Nude images are blurred. A kind goodbye is in the chat menu, with a confirm and 5 seconds to undo. Safety tools are always free.'],['Show your band','Meeting someone out? Tap Show my band and they scan your code.'],['Changed your mind?',INFO.lastcall.def+' It is free for everyone, at the bottom of Likes.',['lastcall']]];
+ const steps=[['Get your band','Verify your ID once for $1 and get the REAL band. Everyone starts on the free GA band.'],['Swipe and send a Front Row',INFO.frontrow.def+' '+INFO.showcase.def,['frontrow','showcase']],['Get seen',INFO.glow.def+' '+INFO.headliner.def,['glow','headliner']],['Chat safely','Nude images are blurred. A kind goodbye is in the chat menu, with a confirm and 5 seconds to undo. Safety tools are always free.'],['Show your band','Meeting someone out? Tap Show my band and they scan your code.'],['Changed your mind?',INFO.lastcall.def+' It is free for everyone, at the bottom of Likes.',['lastcall']]];
  const done=q.first?'#/signup':'#/settings';
  return {tab:null,html:`<div class="pad" style="padding-top:20px"><div class="row"><span class="sp"></span><button class="tact" data-a="howtoDone" data-v="${done}" style="color:var(--sub);font-weight:600;padding:8px">Skip</button></div>
   <h1 class="mt8" style="font-size:28px">How Bangle works</h1><p class="sub mt4" style="margin-bottom:14px">Six quick things. About 45 seconds.</p>
@@ -1039,13 +1196,14 @@ SCR.ai=()=>{
  if(!S.ai) return {redirect:'#/shop?t=packs'};
  const ms=S.aiMsgs;
  return {tab:null,html:`<div id="chatpage"><div class="chead"><button class="ibtn" data-a="back" data-v="#/shop?t=packs" aria-label="Back">${svg('back')}</button><div class="who" style="flex:1"><span class="av sm" style="background:#101820;display:flex;align-items:center;justify-content:center;color:#6fe3ff;font-weight:900;font-size:12px">AI</span><div><b>Companion</b><div class="tiny sub">AI, not a person · 18+</div></div></div><button class="ibtn" data-a="aiOff" aria-label="Turn off AI Companion" title="Turn off">${svg('x')}</button></div>
-  <div id="msgs"><div class="sys">This is an AI. It can be wrong. Never explicit. Test build: canned replies only.</div>${ms.map(m=>m.f==='me'?`<div class="bub me">${esc(m.t)}</div>`:`<div class="ai-b">${esc(m.t)}</div>`).join('')||'<div class="ai-b">Hi Marc. I\'m your AI Companion. Want to practice a first message, or just talk about your day?</div>'}</div>
+  <div id="msgs"><div class="sys">This is an AI. It can be wrong. Never explicit. Test build: sample replies, not real AI yet.</div><div class="ai-b">Hi Marc. I'm your AI Companion. Want to practice a first message, or just talk about your day?</div>${ms.map(m=>m.f==='me'?`<div class="bub me">${esc(m.t)}</div>`:`<div class="ai-b">${esc(m.t)}</div>`).join('')}</div>
+  <div class="aiquick" id="aiquick"><button class="chip pick" data-a="aiQuick" data-v="day">Talk about my day</button><button class="chip pick" data-a="aiQuick" data-v="practice">Practice a first message</button></div>
   <div class="small center sub" style="padding:4px">In a rough place? <a href="tel:988" style="color:var(--acc-t);font-weight:700;display:inline-block;padding:10px 6px">Call or text 988</a></div>
   <form class="composer" data-form="ai"><input id="msgin" type="text" placeholder="Message your Companion" aria-label="Message your Companion" autocomplete="off"><button class="sendb" type="submit" aria-label="Send">${svg('send')}</button></form></div>`,after(){const m=$('#msgs'); if(m)m.scrollTop=m.scrollHeight;}};
 };
 
 /* ---------- router ---------- */
-let timers=[], stack=[], replacing=false, lastKey='';
+let timers=[], stack=[], replacing=false, lastKey='', navBack=false; const scrollMem={};
 const timer=(fn,ms)=>{ const id=setTimeout(fn,ms); timers.push(id); return id; };
 function parseHash(){
  let h=(location.hash||'').replace(/^#\/?/,''); const [path,qs]=h.split('?'); const parts=path.split('/').filter(Boolean).map(decodeURIComponent);
@@ -1072,7 +1230,9 @@ function render(){
  const fn=SCR[name]; if(!fn){ replaceHash('#/discover'); return; }
  const out=fn(r.args,r.q);
  if(out.redirect){ replaceHash(out.redirect); return; }
- const key=location.hash; const sc=key===lastKey?view.scrollTop:0; lastKey=key;
+ const key=location.hash; let sc=0;
+ if(key===lastKey) sc=view.scrollTop; else { if(lastKey) scrollMem[lastKey]=view.scrollTop; sc=navBack?(scrollMem[key]||0):0; }
+ lastKey=key; navBack=false;
  closeSheetNow();
  view.className=out.dark?'dark':''; view.innerHTML=out.html; view.scrollTop=sc;
  renderTabs(out.tab); applyAccent();
@@ -1082,7 +1242,7 @@ function render(){
 function updateStack(){
  const h=location.hash;
  if(replacing){ replacing=false; stack[stack.length-1]=h; if(stack.length>=2&&stack[stack.length-2]===h) stack.pop(); return; }
- if(stack.length>=2&&stack[stack.length-2]===h) stack.pop(); else stack.push(h);
+ if(stack.length>=2&&stack[stack.length-2]===h){ stack.pop(); navBack=true; } else stack.push(h);
 }
 window.addEventListener('hashchange',()=>{ updateStack(); render(); });
 window.addEventListener('resize',()=>{ if((document.activeElement||{}).id==='favq') liftFavSearch(); });
@@ -1109,7 +1269,7 @@ ACT.signedUp=()=>{ const c=($('#code')||{}).value||''; if(c.replace(/\D/g,'').le
 ACT.oauth=v=>{ S.signedUp=true; save(); toast('Signed in with '+v+' (pretend)'); replaceHash('#/verify'); };
 ACT.faceScan=()=>{ S._face=!S._face; render(); };
 ACT.verifyGo=()=>{ if(!S._face) return; go('#/verify?s=id'); };
-ACT.notNow=()=>openSheet(`<h2>Continue on Free (GA)?</h2><p class="sub" style="margin:4px 0 12px">You can verify any time. On Free you get:</p>${['25 likes a day','Age, distance and interested-in filters','Chat with anyone you match (free, either person can go first)','Safety tools, always free'].map(t=>`<div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>${t}</div>`).join('')}<button class="btn mt12" data-a="sheetgo" data-v="#/verify">Get Verified for $1</button><button class="btn sec mt8" data-a="contFree">Continue on Free (GA)</button>`);
+ACT.notNow=()=>openSheet(`<h2>Continue on Free (GA)?</h2><p class="sub" style="margin:4px 0 12px">You can verify any time. On Free you get:</p>${['25 likes a day','Age, distance, interested-in and looking-for filters','Chat with anyone you match (free, either person can go first)','Safety tools, always free'].map(t=>`<div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>${t}</div>`).join('')}<button class="btn mt12" data-a="sheetgo" data-v="#/verify">Get Verified for $1</button><button class="btn sec mt8" data-a="contFree">Continue on Free (GA)</button>`);
 ACT.contFree=()=>closeSheet(()=>replaceHash('#/discover'));
 ACT.howtoDone=v=>{ S.seenIntro=true; save(); const r=curRoute(); if(r.q.first) replaceHash(v); else ACT.back(v); };
 /* swipe */
@@ -1228,19 +1388,65 @@ ACT.setField=v=>{
  save(); vibe(6); render();
 };
 ACT.tag=t=>{ const a=S.me.interests, j=a.indexOf(t); if(j>=0) a.splice(j,1); else { if(a.length>=10){ toast('Your Top 10 is full. Remove one first.'); return; } a.push(t); } save(); render(); };
-ACT.addPrompt=()=>{ const used=S.me.prompts.map(p=>p[0]); const next=PROMPTS.find(x=>!used.includes(x))||PROMPTS[0]; S.me.prompts.push([next,'']); save(); render(); };
+ACT.addPrompt=()=>ACT.promptPick('w|new');
 ACT.wingman=()=>{ S.me.bio='ER nurse and single dad who runs on tacos, pancakes and bad puns. Looking for someone kind and funny, and up for a long walk after a good meal.'; save(); render(); toast('AI-written draft added. Edit it however you like.'); };
 /* statements */
 ACT.stShow=id=>{ const s=S.statements.find(x=>x.id===id); if(S.statements.filter(x=>x.state==='shown').length>=5){ toast('Up to 5 show on your profile. Hide one first.'); return; } s.state='shown'; save(); render(); };
 ACT.stHide=id=>{ S.statements.find(x=>x.id===id).state='hidden'; save(); render(); };
 ACT.stRemove=id=>{ const i=S.statements.findIndex(x=>x.id===id); const s=S.statements[i]; S.statements.splice(i,1); save(); render(); toast('Statement removed.',{action:'Undo',ms:4000,fn:()=>{ S.statements.splice(i,0,s); save(); render(); }}); };
 ACT.stReport=id=>{ S.statements.find(x=>x.id===id).state='hidden'; save(); render(); toast('Reported and hidden while we review.'); };
-ACT.stSend=()=>{ const t=(S._stmt||'').trim(); if(!t) return; S.statements.push({id:'s'+Date.now(),name:'Alex F.',v:true,when:'Joined with your link · just now',text:t,state:'pending'}); S._stmt=''; save(); replaceHash('#/statements'); setTimeout(()=>toast('Sent. It waits for approval.'),80); };
+ACT.stSend=()=>{ const t=(S._stmt||'').trim(); if(!t) return; S.statements.push({id:'s'+Date.now(),name:'Alex F.',v:true,rel:(S._stRel||'').trim(),when:'Joined with your link · just now',text:t,state:'pending'}); S._stmt=''; S._stRel=''; S._stRelOwn=false; save(); replaceHash('#/statements'); setTimeout(()=>toast('Sent. It waits for approval.'),80); };
+ACT.stRel=v=>{ S._stRel=v; S._stRelOwn=false; render(); };
+ACT.stRelOwn=()=>{ S._stRelOwn=true; if(REL_OPTS.includes(S._stRel)) S._stRel=''; render(); setTimeout(()=>{ const i=$('[data-in=stRelTxt]'); if(i) i.focus(); },30); };
+ACT.fakeShare=v=>toast(v==='copy'?'Link copied (pretend).':'Share sheet would open here (pretend).');
+ACT.fwNext=()=>go('#/friend-web?step=code');
+ACT.fwSubmit=()=>{ const c=($('#fwcode')||{}).value||''; if(c.replace(/\D/g,'').length<6){ toast('Enter the 6-digit code. Any 6 digits work here.'); return; }
+ S.statements.push({id:'s'+Date.now(),name:(S._fwName||'Friend').trim(),v:false,web:true,rel:(S._stRel||'').trim(),when:'Friend link · just now',text:(S._stmt||'').trim(),state:'pending'});
+ S._stmt=''; S._stRel=''; S._stRelOwn=false; S._fwName=''; S._fwPhone=''; save(); replaceHash('#/friend-web?step=done'); };
 /* filters */
 ACT.filtReset=()=>{ S.filt=clone(FILTER_DEFAULT); save(); render(); toast('Filters reset.'); };
 ACT.cycleMode=k=>{ const o=S.filt[k]; o.mode=o.mode==='deal'?'pref':'deal'; save(); render(); };
-ACT.interestedIn=v=>{ S.filt.interestedIn.vals=[v]; save(); render(); };
-ACT.filterLocked=()=>lockSheet('Every filter is free with Verified','Height, Kids, Looking for, Marriage, Smoking and more. Choose Preference or Dealbreaker for each. One time $1.');
+ACT.interestedIn=v=>{ S.filt.interestedIn.vals=[v]; const b=S.filt.f.body; if(b&&b.vals){ const ok=bodyFor(); b.vals=b.vals.filter(x=>ok.includes(x)); if(!b.vals.length) b.mode='any'; } save(); render(); };
+ACT.filterLocked=()=>openSheet(`<h2>Every filter is free with Verified</h2><p class="sub" style="margin:4px 0 14px">Height, Kids, Marriage, Smoking and more. Choose Preference or Dealbreaker for each. One time $1.</p><button class="btn" data-a="sheetgo" data-v="#/verify">Get Verified for $1</button>${dayOfferBtn('filters')}<button class="btn quiet mt8" data-a="sheetclose">Not now</button>`);
+/* day extras (pretend purchase) */
+ACT.dayBuy=k=>{ const d=DAY_X[k]; if(!d) return; const go2=()=>openSheet(`<h2>${d.name}</h2><p class="sub" style="margin:4px 0 10px"><b>${d.price}</b> · ${k==='likes'?'resets at midnight':'runs for 24 hours'}. It never puts you in front of anyone.</p><div class="banner">Test mode: nothing is charged.</div><button class="btn" data-a="dayDo" data-v="${k}">Buy for ${d.price} (test)</button><div class="verline">${VERIFY_LINE}</div><button class="btn sec mt8" data-a="sheetgo" data-v="#/verify">Get Verified for $1</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>`); if(sheetOpen) closeSheet(()=>setTimeout(go2,30)); else go2(); };
+ACT.dayDo=k=>{ const dp=S.dayPass||(S.dayPass={}); const today=new Date().toDateString();
+ if(k==='likes'){ if(dp.likesDay!==today){ dp.likesDay=today; dp.likes=0; } dp.likes+=25; } else dp[k]=Date.now()+864e5;
+ save(); vibe(15); closeSheet(()=>{ render(); setTimeout(()=>toast(k==='likes'?'25 more likes added for today (pretend).':DAY_X[k].name+' is on (pretend).'),80); }); };
+ACT.makePref=k=>{ if(k==='age'||k==='dist') S.filt[k].mode='pref'; else if(S.filt.f[k]) S.filt.f[k].mode='pref'; save(); vibe(8); render(); toast((k==='age'?'Age':k==='dist'?'Distance':FBY[k].label)+' is now a Preference.'); };
+ACT.fAny=k=>{ const c=S.filt.f[k]||(S.filt.f[k]=k==='height'?{mode:'any',min:H_MIN,max:H_MAX,vals:[]}:{mode:'any',vals:[]});
+ if(fActive(k,c)){ c.mode='any'; }
+ else { if(k==='height'){ if((c.min==null||c.min<=H_MIN)&&(c.max==null||c.max>=H_MAX)){ toast('Slide the ends first to pick a height range.'); return; } c.mode='pref'; }
+  else { if(!c.vals.length){ toast('Pick at least one answer first.'); return; } c.mode='pref'; } }
+ save(); vibe(6); render(); };
+ACT.fDeal=k=>{ const c=S.filt.f[k]||(S.filt.f[k]=k==='height'?{mode:'any',min:H_MIN,max:H_MAX,vals:[]}:{mode:'any',vals:[]});
+ if(c.mode==='deal'&&fActive(k,c)){ c.mode='pref'; }
+ else { const has=k==='height'?!((c.min==null||c.min<=H_MIN)&&(c.max==null||c.max>=H_MAX)):c.vals.length>0; if(!has){ toast(k==='height'?'Slide the ends first to pick a height range.':'Pick at least one answer first.'); return; } c.mode='deal'; }
+ save(); vibe(6); render(); };
+ACT.secToggle=key=>{ if(openSecs.has(key)) openSecs.delete(key); else openSecs.add(key); render(); };
+ACT.photoLike=id=>{ doLike(id); };
+ACT.ordMove=v=>{ const [k,d]=v.split('|'); const o=S.me.order, i=o.indexOf(k), j=i+(+d); if(i<0||j<0||j>=o.length) return; o.splice(i,1); o.splice(j,0,k); save(); vibe(6); render(); };
+ACT.setGender=g=>{ S.me.gender=g; if(S.me.f.body&&!bodySet(g).includes(S.me.f.body)) delete S.me.f.body; save(); render(); toast('Body type now uses the '+(g==='woman'?"women's":"men's")+' set.'); };
+ACT.clearField=k=>{ delete S.me.f[k]; save(); render(); };
+/* photo captions (item 17) */
+const CAPTION_STARTERS=['My happy place','Proof I can cook','Ask me about this','Best day of the year','Weekend mode','Dad duty','Off-duty mode','Still laughing about this'];
+ACT.capOpen=n=>{ S._capFor=n; const cur=(S.me.captions||{})[n]||''; S._capTxt=cur;
+ openSheet(`<h2>Photo caption</h2><p class="sub small" style="margin:0 0 10px">Optional. Pick a starter or write your own.</p><div class="chips">${CAPTION_STARTERS.map(c=>`<button class="chip pick${cur===c?' sel':''}" data-a="capSet" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+ <div class="field mt12"><label for="captxt">Write your own</label><input id="captxt" type="text" maxlength="60" data-in="capTxt" value="${esc(cur)}" placeholder="Say something about this photo"></div>
+ ${isPaid()?`<button class="btn sec sm" data-a="capWing">✨ Caption with Wingman</button><div class="tiny sub mt4">AI suggestion. You edit it. Nothing posts until you tap Save.</div>`:`<span class="lockbadge">${svg('lock')} Caption with Wingman is on Violet, Gold and Holo</span>`}
+ <button class="btn mt12" data-a="capSave">Save</button>${cur?`<button class="btn quiet mt8" data-a="capClear">Remove caption</button>`:`<button class="btn quiet mt8" data-a="sheetclose">Cancel</button>`}`); };
+ACT.capSet=c=>{ S._capTxt=c; const i=$('#captxt'); if(i) i.value=c; $$('#layer .sheet .chip').forEach(b=>b.classList.toggle('sel',b.dataset.v===c)); };
+ACT.capWing=()=>{ const sug=['Saturday pancakes, extra syrup','Sunday walk by the river','Happiest at a taco truck'][S.me.photos.indexOf(S._capFor)%3]||'Happiest at a taco truck'; ACT.capSet(sug); toast('Wingman suggestion added. Edit it how you like.'); };
+ACT.capSave=()=>{ const t=(S._capTxt||'').trim(); S.me.captions=S.me.captions||{}; if(t) S.me.captions[S._capFor]=t; else delete S.me.captions[S._capFor]; save(); closeSheet(()=>{ render(); setTimeout(()=>toast(t?'Caption saved.':'Caption removed.'),60); }); };
+ACT.capClear=()=>{ S._capTxt=''; ACT.capSave(); };
+/* prompt picker (item 16): written prompts (w|index or w|new) and the voice prompt (v) */
+ACT.promptPick=v=>{ S._pp=v; const voice=v==='v'; const cur=voice?(S.me.voice&&S.me.voice.prompt):(v.split('|')[1]!=='new'?(S.me.prompts[+v.split('|')[1]]||[])[0]:'');
+ const used=voice?[]:S.me.prompts.map(p=>p[0]).filter(x=>x!==cur);
+ openSheet(`<h2>${voice?'Pick a voice prompt':'Pick a prompt'}</h2><p class="sub small" style="margin:0 0 8px">${voice?'You record your answer, up to 30 seconds.':'You write your answer next.'}</p><div class="plist">${PROMPTS.map(x=>`<button class="ropt${x===cur?' on':''}" data-a="promptSet" data-v="${esc(x)}" ${used.includes(x)?'disabled':''}><span class="rad${x===cur?' on':''}"></span>${esc(x)}${used.includes(x)?' <span class="tiny sub">(already used)</span>':''}</button>`).join('')}</div>
+ <div class="field mt8"><label for="ownp">Write your own</label><input id="ownp" type="text" maxlength="60" data-in="ownPrompt" value="" placeholder="Like: The best taco in Detroit is"></div><button class="btn sec" data-a="promptOwn">Use my own prompt</button><button class="btn quiet mt8" data-a="sheetclose">Cancel</button>`); };
+function applyPrompt(x){ const v=S._pp; if(v==='v'){ S.me.voice={prompt:x,sec:(S.me.voice&&S.me.voice.sec)||12}; } else { const i=v.split('|')[1]; if(i==='new'){ if(S.me.prompts.length<3) S.me.prompts.push([x,'']); } else S.me.prompts[+i][0]=x; } save(); closeSheet(()=>{ render(); setTimeout(()=>toast(v==='v'?'Voice prompt set. The test build plays a sample.':'Prompt set. Now write your answer.'),60); }); }
+ACT.promptSet=x=>applyPrompt(x);
+ACT.promptOwn=()=>{ const t=(S._ownP||'').trim(); if(t.length<3){ toast('Type your own prompt first.'); return; } S._ownP=''; applyPrompt(t); };
 ACT.moreFilters=()=>{ S._moreF=!S._moreF; render(); };
 ACT.setMode=v=>{ const [k,m]=v.split('|'); const c=S.filt.f[k]||(S.filt.f[k]={mode:'any',vals:[]}); c.mode=m; if(m==='any') c.vals=[]; save(); render(); };
 ACT.filtOpt=v=>{ const i=v.indexOf('|'),k=v.slice(0,i),o=v.slice(i+1); const c=S.filt.f[k]||(S.filt.f[k]={mode:'any',vals:[]}); const j=c.vals.indexOf(o); if(j>=0) c.vals.splice(j,1); else c.vals.push(o); if(c.vals.length&&c.mode==='any') c.mode='pref'; if(!c.vals.length) c.mode='any'; save(); render(); };
@@ -1266,8 +1472,20 @@ ACT.aiOpen=()=>{
  openSheet(`<h2>AI Companion</h2><p class="sub" style="margin:4px 0 10px">An AI you can talk to. 18+, clearly labeled AI, never explicit. It never shows on your profile.</p><div class="banner">Test mode: nothing is charged. Replies are canned, not real AI.</div><button class="btn" data-a="aiStart">Start AI Companion (test)</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>`);
 };
 ACT.aiStart=()=>{ S.ai=true; save(); closeSheet(()=>go('#/ai')); };
-ACT.aiOff=()=>{ S.ai=false; save(); replaceHash('#/shop?t=packs'); setTimeout(()=>toast('AI Companion turned off.'),80); };
-const AI_REPLIES=['That sounds like a lot. Want to talk it through, or practice what you would say?','Nice. What do you want them to know about you in the first message?','I am an AI, so I can only guess, but that sounds kind. Try telling them that.','Want me to help you write something short and specific?'];
+ACT.aiQuick=v=>{ S.aiMode=v; S.aiStep=0; const inp=$('#msgin'); if(inp){ inp.value=v==='day'?'Talk about my day':'Practice a first message'; } sendAi(true); };
+ACT.aiOff=()=>{ S.ai=false; S.aiMsgs=[]; S.aiMode=''; S.aiStep=0; save(); replaceHash('#/shop?t=packs'); setTimeout(()=>toast('AI Companion turned off.'),80); };
+/* Test build: two scripted paths that match the two starting options, until the real AI is connected. */
+const AI_SCRIPT={
+ day:['Okay, tell me about your day. What was the best part, and what was the hardest part?','That sounds like a lot to carry. What would help you unwind tonight?','Makes sense. Want to keep talking, or turn some of this into something to tell a match?','I hear you. Anything else on your mind, or want to switch to practicing a first message?'],
+ practice:['Let\'s practice. Who is the message for? Tell me one thing from their profile that caught your eye.','Good pick. Now try a first line that asks about that one thing. Type it here and I\'ll react.','Nice. Short, specific, and it ends with a question. That gives them an easy way to reply. Want to try another version?','Try one that sounds more like you. Read it out loud. If you wouldn\'t say it in person, change it.']};
+function aiReply(t){
+ const x=t.toLowerCase();
+ if(/\b(wrong|no|nope|not what|huh|what\?|that's not|thats not)\b/.test(x)&&S.aiMsgs.length>1) return 'Sorry about that. In this test build I can only do two things: talk about your day, or practice a first message. Tap one below, or tell me which.';
+ if(/(first message|opener|practice|message|match|text (her|him|them)|say to)/.test(x)){ if(S.aiMode!=='practice'){ S.aiMode='practice'; S.aiStep=0; } }
+ else if(/(my day|day|work|shift|tired|week|today|stress|long)/.test(x)){ if(S.aiMode!=='day'){ S.aiMode='day'; S.aiStep=0; } }
+ if(!S.aiMode) return 'I can talk about your day, or help you practice a first message. Which one sounds good?';
+ const list=AI_SCRIPT[S.aiMode]; const r=list[Math.min(S.aiStep,list.length-1)]; S.aiStep++; return r;
+}
 ACT.pickAccent=k=>{ if(!isVer()){ lockSheet('The icon pack is free with Verified','Pick from 8 colors. It is never sold, just included with Verified and every paid band.'); return; } S.accent=k; save(); applyAccent(); vibe(10); render(); };
 /* settings / test */
 ACT.setTier=k=>{ S.tier=k; syncFounding(); if(WEEKLY_SO[k]) S.weeklyStandout=WEEKLY_SO[k]; if(k==='free') S.accent='violet'; if(k!=='free'&&!S.welcomed&&k==='verified'){} save(); render(); toast('Testing as '+tierObj(k).name+' ('+tierObj(k).code+')'); };
@@ -1293,7 +1511,7 @@ ACT.favToggle=v=>{
   const n=$('#favq'); if(n){ n.focus(); const val=n.value; n.setSelectionRange(val.length,val.length); }
  } else render();
 };
-ACT.addVoice=()=>{ S.me.voice={prompt:'The way to my heart',sec:12}; save(); render(); toast('Sample voice prompt added.'); };
+ACT.addVoice=()=>ACT.promptPick('v');
 ACT.clearVoice=()=>{ S.me.voice=null; save(); render(); };
 ACT.addPoll=()=>{ S.me.poll={q:'Best Saturday morning?',opts:['Pancakes with the kids','A long run, then coffee','Record store wander']}; save(); render(); };
 ACT.clearPoll=()=>{ S.me.poll=null; save(); render(); };
@@ -1327,8 +1545,9 @@ let _voiceTimer=null;
 ACT.playVoice=who=>{
  if(_voiceTimer){ clearInterval(_voiceTimer); _voiceTimer=null; }
  const v=who==='me'?S.me.voice:(P(who)||{}).voice; if(!v) return;
- const el=$('#vt-'+who); let left=v.sec;
- const tick=()=>{ if(el) el.textContent=' · '+left+'s'; if(left<=0){ if(el) el.textContent=''; clearInterval(_voiceTimer); _voiceTimer=null; } left--; };
+ const el=$('#vt-'+who), wv=$('#wv-'+who); let left=v.sec; $$('.wave.playing').forEach(w=>w.classList.remove('playing')); if(wv) wv.classList.add('playing');
+ const fmt=n=>'0:'+String(Math.max(0,n)).padStart(2,'0');
+ const tick=()=>{ if(el) el.textContent=fmt(left); if(left<=0){ if(el) el.textContent=fmt(v.sec); if(wv) wv.classList.remove('playing'); clearInterval(_voiceTimer); _voiceTimer=null; } left--; };
  tick(); _voiceTimer=setInterval(tick,1000);
  toast('Playing a stand-in voice clip');
 };
@@ -1348,15 +1567,23 @@ document.addEventListener('submit',e=>{
  if(f.dataset.form==='send') sendMsg(f.dataset.v);
  if(f.dataset.form==='ai') sendAi();
 });
-function sendAi(){
+function sendAi(fromQuick){
  const inp=$('#msgin'); const t=(inp.value||'').trim(); if(!t) return; S.aiMsgs.push({f:'me',t}); inp.value=''; save();
  const m=$('#msgs'); m.insertAdjacentHTML('beforeend',`<div class="bub me">${esc(t)}</div><div class="typing" id="aityp"><i></i><i></i><i></i></div>`); m.scrollTop=m.scrollHeight;
- setTimeout(()=>{ const r=AI_REPLIES[S.aiMsgs.length%AI_REPLIES.length]; S.aiMsgs.push({f:'ai',t:r}); save(); const ty=$('#aityp'); if(ty) ty.remove(); const mm=$('#msgs'); if(mm&&curRoute().name==='ai'){ mm.insertAdjacentHTML('beforeend',`<div class="ai-b">${esc(r)}</div>`); mm.scrollTop=mm.scrollHeight; } },1000);
+ const r=aiReply(t);
+ setTimeout(()=>{ S.aiMsgs.push({f:'ai',t:r}); save(); const ty=$('#aityp'); if(ty) ty.remove(); const mm=$('#msgs'); if(mm&&curRoute().name==='ai'){ mm.insertAdjacentHTML('beforeend',`<div class="ai-b">${esc(r)}</div>`); mm.scrollTop=mm.scrollHeight; } },1000);
 }
 document.addEventListener('input',e=>{
  const el=e.target.closest('[data-in]'); if(!el) return; const k=el.dataset.in, v=el.value;
  if(k==='phone'){ S.phone=v; save(); }
  else if(k==='age'){ const mn=$('#ageMin'),mx=$('#ageMax'); let a=+mn.value,b=+mx.value; if(a>b){ if(el===mn){ a=b; mn.value=a; } else { b=a; mx.value=b; } } S.filt.age.min=a;S.filt.age.max=b; $('#ageTxt').textContent=`${a} to ${b>=60?'60+':b}`; syncRanges(); save(); updateCount(); }
+ else if(k==='hrange'){ const mn=$('#hMin'),mx=$('#hMax'); let a=+mn.value,b=+mx.value; if(a>b){ if(el===mn){ a=b; mn.value=a; } else { b=a; mx.value=b; } } const c=S.filt.f.height||(S.filt.f.height={mode:'any',vals:[]}); c.min=a; c.max=b; if(c.mode==='any'&&fActive('height',{mode:'pref',min:a,max:b})) { c.mode='pref'; S._hModeFlip=true; } $('#hTxt').textContent=hRange(a,b); syncRanges(); save(); updateCount(); }
+ else if(k==='meHeight'){ const n=+v; S.me.f.height=hLabel(n); const t=$('#meHTxt'); if(t) t.textContent=hLabel(n); const fl=$('#mehfl'); if(fl) fl.style.width=((n-H_MIN)/(H_MAX-H_MIN)*100)+'%'; save(); }
+ else if(k==='capTxt'){ S._capTxt=v; $$('#layer .sheet .chip').forEach(b=>b.classList.toggle('sel',b.dataset.v===v)); }
+ else if(k==='ownPrompt'){ S._ownP=v; }
+ else if(k==='fwName'){ S._fwName=v; updFw(); }
+ else if(k==='fwPhone'){ S._fwPhone=v; updFw(); }
+ else if(k==='stRelTxt'){ S._stRel=v; updFw(); }
  else if(k==='dist'){ S.filt.dist.max=+v; $('#distTxt').textContent=+v>=100?'Anywhere':v+' mi'; syncRanges(); save(); updateCount(); }
  else if(k==='ftext'){ if(v.trim()) S.me.f[el.dataset.v]=v; else delete S.me.f[el.dataset.v]; save(); const [d,t]=secProgress(curRoute().args[0]); const pr=$('#prog'); if(pr) pr.textContent=d+' of '+t+' done'; }
  else if(k==='tq'){ S._tq=v; render(); const n=$('#tq'); if(n){ n.focus(); n.setSelectionRange(v.length,v.length); } }
@@ -1369,11 +1596,14 @@ document.addEventListener('input',e=>{
  else if(k==='favq'){ S._favq=v; S._favk=el.dataset.v; const hits=$('#favhits'); if(hits) hits.innerHTML=favResultsHTML(el.dataset.v,v); if((v||'').trim()) liftFavSearch(); }
  else if(k==='prompt'){ S.me.prompts[+el.dataset.v][1]=v; save(); }
  else if(k==='flag'){ const [t,i]=el.dataset.v.split('|'); S.me[t]=S.me[t]||[]; const arr=S.me[t]; arr[+i]=v; S.me[t]=arr.map(x=>x||'').filter((x,j,a)=>x.trim()||j<a.length); while(S.me[t].length&&!S.me[t][S.me[t].length-1].trim()) S.me[t].pop(); save(); }
- else if(k==='stmt'){ S._stmt=v; const b=$('#stsend'); if(b) b.disabled=!v.trim(); const c=$('#stcnt'); if(c) c.textContent=v.length; }
+ else if(k==='stmt'){ S._stmt=v; const b=$('#stsend'); if(b) b.disabled=!v.trim(); const c=$('#stcnt'); if(c) c.textContent=v.length; updFw(); }
  else if(k==='sonote'){ S._soNote=v; const b=$('#sosend'); if(b) b.disabled=!v.trim(); const c=$('#socnt'); if(c) c.textContent=v.length; }
  else if(k==='repText'){ rep.text=v; const b=$('#repsend'); if(b) b.disabled=!(rep.reason&&v.trim().length>2); }
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&sheetOpen) closeSheet(); });
+function updFw(){ const b=$('#fwnext'); if(!b) return; b.disabled=!((S._fwName||'').trim()&&(S._stRel||'').trim()&&(S._stmt||'').trim()&&(S._fwPhone||'').replace(/\D/g,'').length>=10); }
+/* height range: when the slider turns the filter on, refresh the Any / Dealbreaker boxes once you let go */
+document.addEventListener('change',e=>{ const el=e.target.closest('[data-in]'); if(!el) return; if(el.dataset.in==='hrange'&&S._hModeFlip){ S._hModeFlip=false; render(); } if(el.dataset.in==='meHeight') render(); });
 
 /* ---------- start ---------- */
 load();

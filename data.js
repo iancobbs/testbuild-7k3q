@@ -4,12 +4,23 @@ const SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio
 const LOVE = ['Words of affirmation','Physical touch','Quality time','Gifts','Acts of service','Emotional connection'];
 const KIDS = ['No kids and want them',"No kids and don't want them",'No kids and open to it','Have kids and want more','Have kids and done','Have kids and open to more'];
 const lc = s => s.charAt(0).toLowerCase()+s.slice(1);
+/* Height: one value per inch. 55 = under 4'8", 84 = 7'0" and up (Dec 6 2026: 1-inch steps). */
+const H_MIN=55, H_MAX=84;
+const hLabel=n=>n<=H_MIN?'Under 4\'8"':n>=H_MAX?'7\'0"+':Math.floor(n/12)+'\''+(n%12)+'"';
+const HEIGHTS=Array.from({length:H_MAX-H_MIN+1},(_,i)=>hLabel(H_MIN+i));
+const hInches=v=>{ if(v==null||v==='') return null; if(typeof v==='number') return v; const i=HEIGHTS.indexOf(v); return i>=0?H_MIN+i:null; };
+/* Body type (Dec 6 2026). The set follows who is being described: Curvy is women only, Dad bod is men only. */
+const BODY_W=['Skinny','Lean','Average','Toned','Fit','Muscular','Curvy','Chubby','Heavyset'];
+const BODY_M=['Skinny','Lean','Average','Toned','Fit','Muscular','Dad bod','Chubby','Heavyset'];
+const BODY_ALL=['Skinny','Lean','Average','Toned','Fit','Muscular','Curvy','Dad bod','Chubby','Heavyset'];
+const bodySet=g=>g==='woman'?BODY_W:g==='man'?BODY_M:BODY_ALL;
+const BODY_OLD={Slim:'Lean',Athletic:'Fit','A few extra pounds':'Chubby'};
 
 /* Field list = master-list-v2 section 16 (locked). sec = section. t='text' means free text. multi = multi pick on a profile. */
 const FIELDS = [
  // Basics
- {k:'height',sec:'basics',label:'Height',opts:['Under 5\'4"','5\'4" to 5\'8"','5\'8" to 6\'0"','Over 6\'0"']},
- {k:'body',sec:'basics',label:'Body type',opts:['Slim','Athletic','Average','Curvy','Muscular','A few extra pounds'],chip:v=>'Body: '+v},
+ {k:'height',sec:'basics',label:'Height',opts:HEIGHTS,slider:true,chip:v=>v},
+ {k:'body',sec:'basics',label:'Body type',opts:BODY_ALL,bySex:true,chip:v=>'Body type: '+lc(v)},
  {k:'eyes',sec:'basics',label:'Eye color',opts:['Brown','Blue','Green','Hazel','Gray'],chip:v=>v+' eyes'},
  {k:'hair',sec:'basics',label:'Hair color',opts:['Black','Brown','Blonde','Red','Gray','Other'],chip:v=>v+' hair'},
  {k:'tattoos',sec:'basics',label:'Tattoos',opts:['None','A few','Lots'],chip:v=>v==='None'?'No tattoos':v+' tattoos'},
@@ -29,11 +40,11 @@ const FIELDS = [
  {k:'relocate',sec:'relationship',label:'Would relocate',opts:['Yes','Maybe','No',"Can't"],chip:v=>({Yes:'Open to relocating',Maybe:'Maybe open to relocating',No:'Prefers not to relocate',"Can't":"Can't relocate"})[v]},
  {k:'longDistance',sec:'relationship',label:'Long distance',opts:['Open to it','Not open'],chip:v=>v==='Not open'?'Not open to long distance':'Open to long distance'},
  // Lifestyle
- {k:'drinking',sec:'lifestyle',label:'Drinking',opts:['Never','Socially','Often','Sober'],chip:v=>({Never:'Never drinks',Socially:'Drinks socially',Often:'Drinks often',Sober:'Sober'})[v]},
- {k:'smoking',sec:'lifestyle',label:'Smoking',opts:['Never','Socially','Regularly','Trying to quit'],chip:v=>({Never:'Never smokes',Socially:'Smokes socially',Regularly:'Smokes regularly','Trying to quit':'Trying to quit smoking'})[v]},
- {k:'marijuana',sec:'lifestyle',label:'Marijuana',opts:['Never','Socially','Regularly','Trying to quit'],chip:v=>'Marijuana: '+lc(v)},
- {k:'vaping',sec:'lifestyle',label:'Vaping',opts:['Never','Socially','Regularly','Trying to quit'],chip:v=>'Vaping: '+lc(v)},
- {k:'drugs',sec:'lifestyle',label:'Other drugs',opts:['Never','Sometimes','Yes'],chip:v=>'Other drugs: '+lc(v)},
+ {k:'drinking',sec:'lifestyle',label:'Drinking',opts:['Never','No','Socially','Often','Sober'],chip:v=>({Never:'Never drinks',No:"Doesn't drink anymore",Socially:'Drinks socially',Often:'Drinks often',Sober:'Sober'})[v]},
+ {k:'smoking',sec:'lifestyle',label:'Smoking',opts:['Never','No','Socially','Regularly','Trying to quit'],chip:v=>({Never:'Never smokes',No:"Doesn't smoke anymore",Socially:'Smokes socially',Regularly:'Smokes regularly','Trying to quit':'Trying to quit smoking'})[v]},
+ {k:'marijuana',sec:'lifestyle',label:'Marijuana',opts:['Never','No','Socially','Regularly','Trying to quit'],chip:v=>'Marijuana: '+(v==='No'?'not anymore':lc(v))},
+ {k:'vaping',sec:'lifestyle',label:'Vaping',opts:['Never','No','Socially','Regularly','Trying to quit'],chip:v=>'Vaping: '+(v==='No'?'not anymore':lc(v))},
+ {k:'drugs',sec:'lifestyle',label:'Other drugs',opts:['Never','No','Sometimes','Yes'],chip:v=>'Other drugs: '+(v==='No'?'not anymore':lc(v))},
  {k:'workout',sec:'lifestyle',label:'Workout',opts:['Never','Sometimes','Often','Every day'],chip:v=>'Works out: '+lc(v)},
  {k:'diet',sec:'lifestyle',label:'Diet',opts:['No restrictions','Vegetarian','Vegan','Pescatarian','Halal','Kosher','Keto','Other'],chip:v=>'Diet: '+lc(v)},
  {k:'sleep',sec:'lifestyle',label:'Sleep',opts:['Early bird','Night owl','It depends'],chip:v=>v},
@@ -41,7 +52,7 @@ const FIELDS = [
  {k:'weekends',sec:'lifestyle',label:'Weekends',opts:['Out and about','Home and chill','A mix'],chip:v=>'Weekends: '+lc(v)},
  {k:'travel',sec:'lifestyle',label:'Travel',opts:['Rarely','A few trips a year','Always on the go'],chip:v=>'Travel: '+lc(v)},
  {k:'cooking',sec:'lifestyle',label:'Cooking',opts:["Don't cook",'Can get by','Love to cook'],chip:v=>'Cooking: '+lc(v)},
- {k:'phone',sec:'lifestyle',label:'Phone habits',opts:['Always on it','Check it sometimes','Barely touch it'],chip:v=>'Phone: '+lc(v)},
+ {k:'phone',sec:'lifestyle',label:'Phone habits',opts:['Barely touch it','Check it sometimes','Always on it'],chip:v=>'Phone: '+lc(v)},
  {k:'workSchedule',sec:'lifestyle',label:'Work schedule',opts:['9 to 5','Shift work','Nights','It varies'],chip:v=>({'9 to 5':'Works 9 to 5','Shift work':'Works shift work',Nights:'Works nights','It varies':'Work schedule varies'})[v]},
  {k:'money',sec:'lifestyle',label:'Money style',opts:['Saver','Balanced','Spender'],chip:v=>v+' with money'},
  // Family
@@ -49,7 +60,7 @@ const FIELDS = [
  {k:'living',sec:'family',label:'Living situation',opts:['Alone','With roommates','With parents or relatives','With my kids full-time','With my kids part-time'],chip:v=>v==='Alone'?'Lives alone':'Lives '+lc(v)},
  {k:'pets',sec:'family',label:'Pets',opts:['Dog','Cat','Other','None'],chip:v=>v==='None'?'No pets':'Has a '+(v==='Other'?'pet':lc(v))},
  {k:'petAllergy',sec:'family',label:'Pet allergies',opts:['Yes','No'],chip:v=>v==='Yes'?'Allergic to pets':'No pet allergies'},
- {k:'closeness',sec:'family',label:'Family closeness',opts:['Very','Somewhat','Not close'],chip:v=>v==='Not close'?'Not close with family':v+' close with family'},
+ {k:'closeness',sec:'family',label:'Family closeness',opts:['Not close','Somewhat','Very'],chip:v=>v==='Not close'?'Not close with family':v+' close with family'},
  {k:'siblings',sec:'family',label:'Siblings',opts:['Only child','Oldest','Middle','Youngest','Twin'],chip:v=>v==='Only child'?v:v==='Twin'?'A twin':v+' sibling'},
  {k:'caregiver',sec:'family',label:'Caregiver',opts:['Caring for a parent','Caring for another family member','Helping out sometimes'],chip:v=>v},
  {k:'babyTl',sec:'family',label:'Baby timeline',opts:TL,showIf:p=>['No kids and want them','No kids and open to it','Have kids and want more','Have kids and open to more'].includes(p.kids),chip:v=>({'Within 1 year':'Baby within 1 year','1–3 years':'Baby in 1–3 years','3–5 years':'Baby in 3–5 years',Someday:'Baby someday','No rush':'Baby, no rush'})[v]},
@@ -58,7 +69,7 @@ const FIELDS = [
  {k:'languages',sec:'background',label:'Languages',opts:['English','Spanish','Arabic','French','Hindi','Mandarin','Japanese','Polish','Other'],multi:true,chip:v=>'Speaks '+v},
  {k:'ethnicity',sec:'background',label:'Ethnicity',opts:['Black','East Asian','Hispanic or Latino','Middle Eastern','South Asian','White','Mixed','Other'],multi:true,chip:v=>v},
  {k:'religion',sec:'background',label:'Religion',opts:['Christian (general)','Catholic','Baptist','Methodist','Pentecostal','Non-denominational','Orthodox','Lutheran','Presbyterian','Apostolic',"Jehovah's Witness",'Latter-day Saint','Muslim','Jewish','Hindu','Buddhist','Sikh','Spiritual','Agnostic','Atheist','Other'],chip:v=>v},
- {k:'howReligious',sec:'background',label:'How religious',opts:['Very','Somewhat','Not really'],chip:v=>v==='Not really'?'Not really religious':v+' religious'},
+ {k:'howReligious',sec:'background',label:'How religious',opts:['Not really','Somewhat','Very'],chip:v=>v==='Not really'?'Not really religious':v+' religious'},
  {k:'politics',sec:'background',label:'Politics',opts:['Liberal','Moderate','Conservative','Not political','Other'],chip:v=>'Politics: '+lc(v)},
 ];
 const FBY = Object.fromEntries(FIELDS.map(f=>[f.k,f]));
@@ -96,54 +107,54 @@ const PEOPLE = [
  {id:'maya',no:3,name:'Maya',age:29,nick:'May',gender:'woman',dist:2,city:'Detroit',tier:'violet',verified:true,reply:true,online:true,likesYou:true,
   bio:'Dog mom, vinyl collector, and a very good tour guide for Detroit tacos.',interests:['Hiking','Vinyl','Dog Mom','Tacos','Coffee'],
   job:'UX designer',
-  f:{height:'5\'4" to 5\'8"',body:'Athletic',looking:'Long-term',marriage:'Interested',marriageTl:'1–3 years',relocate:'Maybe',longDistance:'Not open',kids:'No kids and want them',babyTl:'1–3 years',money:'Spender',workSchedule:'9 to 5',education:"Bachelor's degree",smoking:'Never',drinking:'Socially',religion:'Spiritual',politics:'Liberal',hair:'Brown',eyes:'Brown',pets:'Dog'},
+  f:{height:hLabel(66),body:'Fit',looking:'Long-term',marriage:'Interested',marriageTl:'1–3 years',relocate:'Maybe',longDistance:'Not open',kids:'No kids and want them',babyTl:'1–3 years',money:'Spender',workSchedule:'9 to 5',education:"Bachelor's degree",smoking:'Never',drinking:'Socially',religion:'Spiritual',politics:'Liberal',hair:'Brown',eyes:'Brown',pets:'Dog'},
   prompts:[['My ideal Sunday','Farmers market, a long dog walk, then a record on the turntable.'],['A perfect first date','Tacos somewhere loud, then ice cream somewhere quiet.']],
   plan:'A home with a yard, a dog or two, and someone who laughs at my puns.',green:['Kind to waiters','Good listener','Texts back'],red:['Rude to staff','Never plans','Always late'],
-  friends:[{n:'Chloe R.',v:true,t:'Maya is the friend who remembers your coffee order and your mom\'s birthday.'}]},
+  friends:[{n:'Chloe R.',v:true,rel:'Best friend',t:'Maya is the friend who remembers your coffee order and your mom\'s birthday.'},{n:'Gracey',web:true,rel:'Coworker',t:'Maya will plan the whole trip, pack snacks for everyone, and still let you pick the music.'}]},
  {id:'jess',no:5,name:'Jess',age:27,nick:'',gender:'woman',dist:6,city:'Ferndale',tier:'violet',verified:true,reply:true,online:false,likesYou:true,
   bio:'Nurse by day, bad karaoke by night. Looking for a partner in crime.',interests:['Karaoke','Concerts','Brunch','Running'],job:'Nurse',
-  f:{height:'Under 5\'4"',body:'Slim',looking:'Long-term, open to short',marriage:'Unsure',relocate:'Yes',longDistance:'Open to it',kids:'No kids and open to it',money:'Balanced',workSchedule:'Shift work',education:"Bachelor's degree",smoking:'Never',drinking:'Socially',politics:'Moderate'},
+  f:{height:hLabel(62),body:'Lean',looking:'Long-term, open to short',marriage:'Unsure',relocate:'Yes',longDistance:'Open to it',kids:'No kids and open to it',money:'Balanced',workSchedule:'Shift work',education:"Bachelor's degree",smoking:'Never',drinking:'Socially',politics:'Moderate'},
   prompts:[['I geek out about','True crime podcasts and the perfect iced latte.']],plan:'Travel a lot, then settle somewhere with good brunch.',green:['Funny','Honest'],red:['Flaky'],friends:[]},
  {id:'priya',no:11,name:'Priya',age:31,nick:'',gender:'woman',dist:8,city:'Royal Oak',tier:'verified',verified:true,reply:true,online:true,likesYou:true,standout:'4am shift photo made me laugh. Coffee that isn\'t from a vending machine?',
   bio:'ER doc who cooks way too much food for one person.',interests:['Cooking','Podcasts','Yoga','Hiking'],job:'Emergency physician',
-  f:{height:'5\'4" to 5\'8"',body:'Average',looking:'Long-term',marriage:'Interested',marriageTl:'3–5 years',relocate:'Maybe',longDistance:'Not open',kids:'Have kids and want more',babyTl:'1–3 years',money:'Spender',workSchedule:'Shift work',education:'Doctorate',smoking:'Never',drinking:'Never',religion:'Hindu',howReligious:'Somewhat',politics:'Liberal'},
+  f:{height:hLabel(65),body:'Average',looking:'Long-term',marriage:'Interested',marriageTl:'3–5 years',relocate:'Maybe',longDistance:'Not open',kids:'Have kids and want more',babyTl:'1–3 years',money:'Spender',workSchedule:'Shift work',education:'Doctorate',smoking:'Never',drinking:'Never',religion:'Hindu',howReligious:'Somewhat',politics:'Liberal'},
   prompts:[['The way to my heart','Bring snacks to the night shift. Instant yes.']],plan:'A busy kitchen, a full table, and weekends off.',green:['Early riser','Loves to cook','Kind'],red:['Smokers'],friends:[]},
  {id:'dana',no:8,name:'Dana',age:30,nick:'',gender:'woman',dist:4,city:'Detroit',tier:'verified',verified:true,reply:true,online:true,likesYou:true,
   bio:'Teacher, plant person, and a very competitive board game player.',interests:['Board Games','Gardening','Thrifting','Dancing'],job:'High school teacher',
-  f:{height:'5\'4" to 5\'8"',body:'Curvy',looking:'Long-term',marriage:'Interested',marriageTl:'1–3 years',relocate:'No',longDistance:'Not open',kids:'No kids and want them',babyTl:'Someday',money:'Saver',workSchedule:'9 to 5',education:"Master's degree",smoking:'Never',drinking:'Socially',religion:'Baptist',howReligious:'Somewhat',politics:'Moderate'},
+  f:{height:hLabel(67),body:'Curvy',looking:'Long-term',marriage:'Interested',marriageTl:'1–3 years',relocate:'No',longDistance:'Not open',kids:'No kids and want them',babyTl:'Someday',money:'Saver',workSchedule:'9 to 5',education:"Master's degree",smoking:'Never',drinking:'Socially',religion:'Baptist',howReligious:'Somewhat',politics:'Moderate'},
   prompts:[['Together we could','Win every game night and still be friends after.']],plan:'Teach, garden, and raise a couple of kids a few blocks from my mom.',green:['Patient','Loyal','Funny'],red:['Gamers who rage'],friends:[]},
  {id:'hannah',no:52,name:'Hannah',age:33,nick:'',gender:'woman',dist:12,city:'Ann Arbor',tier:'free',verified:false,reply:false,online:false,likesYou:false,
   bio:'Grad student, amateur baker, always has a book in her bag.',interests:['Baking','Reading','Camping'],job:'Researcher',
-  f:{height:'5\'8" to 6\'0"',body:'Average',looking:'Long-term',marriage:'Unsure',relocate:'Yes',longDistance:'Open to it',kids:'No kids and open to it',money:'Balanced',workSchedule:'It varies',education:"Master's degree",smoking:'Socially',drinking:'Socially',politics:'Liberal'},
+  f:{height:hLabel(69),body:'Average',looking:'Long-term',marriage:'Unsure',relocate:'Yes',longDistance:'Open to it',kids:'No kids and open to it',money:'Balanced',workSchedule:'It varies',education:"Master's degree",smoking:'Socially',drinking:'Socially',politics:'Liberal'},
   prompts:[['I geek out about','Sourdough starters. I have named mine.']],plan:'Finish my degree, open a tiny bakery.',green:['Curious'],red:['Cruel humor'],friends:[]},
  {id:'rhea',no:22,name:'Rhea',age:35,nick:'',gender:'woman',dist:19,city:'Troy',tier:'gold',verified:true,reply:true,online:false,likesYou:false,
   bio:'Product manager who runs 10Ks and eats dessert first.',interests:['Running','Pickleball','Coffee','Travel'],job:'Product manager',
-  f:{height:'Under 5\'4"',body:'Athletic',looking:'Long-term',marriage:'Interested',marriageTl:'Within 1 year',relocate:'No',longDistance:'Not open',kids:'Have kids and want more',babyTl:'1–3 years',money:'Saver',workSchedule:'9 to 5',education:"Bachelor's degree",smoking:'Never',drinking:'Socially',politics:'Moderate'},
+  f:{height:hLabel(63),body:'Toned',looking:'Long-term',marriage:'Interested',marriageTl:'Within 1 year',relocate:'No',longDistance:'Not open',kids:'Have kids and want more',babyTl:'1–3 years',money:'Saver',workSchedule:'9 to 5',education:"Bachelor's degree",smoking:'Never',drinking:'Socially',politics:'Moderate'},
   prompts:[['A perfect first date','A morning walk, good coffee, no phones.']],plan:'Run the Detroit Marathon with someone cheering at the finish.',green:['Punctual','Kind','Active'],red:['Negativity'],friends:[]},
  {id:'nia',no:31,name:'Nia',age:38,nick:'',gender:'woman',dist:22,city:'Dearborn',tier:'verified',verified:true,reply:true,online:true,likesYou:false,
   bio:'Single mom, great cook, always planning the next family trip.',interests:['Road Trips','Cooking','Live Music','Volunteering'],job:'Dental hygienist',
-  f:{height:'5\'4" to 5\'8"',body:'Curvy',looking:'Long-term',marriage:'Interested',marriageTl:'Someday',relocate:'No',longDistance:'Not open',kids:'Have kids and open to more',babyTl:'No rush',money:'Spender',workSchedule:'9 to 5',education:'Some college',smoking:'Never',drinking:'Often',politics:'Not political'},
+  f:{height:hLabel(65),body:'Curvy',looking:'Long-term',marriage:'Interested',marriageTl:'Someday',relocate:'No',longDistance:'Not open',kids:'Have kids and open to more',babyTl:'No rush',money:'Spender',workSchedule:'9 to 5',education:'Some college',smoking:'Never',drinking:'Often',politics:'Not political'},
   prompts:[['My ideal Sunday','Pancakes with my kids, long call with my sister, nap.']],plan:'A full house on holidays and someone to share the dishes.',green:['Warm','Dependable'],red:['Judgmental'],friends:[]},
  // Men
  {id:'diego',no:2,name:'Diego',age:32,nick:'',gender:'man',dist:3,city:'Detroit',tier:'gold',verified:true,reply:true,online:true,likesYou:false,
   bio:'First responder. Taco critic. Three doubles, usually.',interests:['Tacos','Basketball','Fishing'],job:'Firefighter',
-  f:{height:'5\'8" to 6\'0"',body:'Athletic',looking:'Long-term',marriage:'Interested',marriageTl:'1–3 years',relocate:'Maybe',longDistance:'Not open',kids:'Have kids and want more',babyTl:'1–3 years',money:'Balanced',workSchedule:'Shift work',education:'Trade school',smoking:'Never',drinking:'Socially',politics:'Moderate'},
+  f:{height:hLabel(71),body:'Fit',looking:'Long-term',marriage:'Interested',marriageTl:'1–3 years',relocate:'Maybe',longDistance:'Not open',kids:'Have kids and want more',babyTl:'1–3 years',money:'Balanced',workSchedule:'Shift work',education:'Trade school',smoking:'Never',drinking:'Socially',politics:'Moderate'},
   prompts:[['A perfect first date','Tacos on a patio. Somewhere public and bright.']],plan:'A house with a porch and a big dinner table.',green:['Loyal','Funny','Reliable'],red:['Flakes'],friends:[]},
  {id:'kenji',no:4,name:'Kenji',age:30,nick:'',gender:'man',dist:5,city:'Detroit',tier:'verified',verified:true,reply:true,online:false,likesYou:true,
   bio:'Paramedic. Climbs rocks, makes ramen, loves a quiet night in.',interests:['Ramen','Climbing','Video Games'],job:'Paramedic',
-  f:{height:'5\'4" to 5\'8"',body:'Slim',looking:'Long-term',marriage:'Unsure',relocate:'Yes',longDistance:'Open to it',kids:'No kids and open to it',money:'Saver',workSchedule:'Shift work',education:"Associate's degree",smoking:'Never',drinking:'Socially',politics:'Liberal'},
+  f:{height:hLabel(68),body:'Lean',looking:'Long-term',marriage:'Unsure',relocate:'Yes',longDistance:'Open to it',kids:'No kids and open to it',money:'Saver',workSchedule:'Shift work',education:"Associate's degree",smoking:'Never',drinking:'Socially',politics:'Liberal'},
   prompts:[['I geek out about','Ramen broth. Fourteen hours of simmering.']],plan:'See Japan with someone who likes good noodles.',green:['Curious','Calm'],red:['Rude'],friends:[]},
  {id:'theo',no:15,name:'Theo',age:35,nick:'',gender:'man',dist:7,city:'Ferndale',tier:'verified',verified:true,reply:true,online:true,likesYou:true,standout:'Single dad here too. Pancake Saturdays are non-negotiable. You in?',
   bio:'Single dad, middle-school teacher, pancake enthusiast.',interests:['Pancakes','Board Games','Camping'],job:'Teacher',
-  f:{height:'5\'8" to 6\'0"',body:'Average',looking:'Long-term',marriage:'Interested',marriageTl:'1–3 years',relocate:'No',longDistance:'Not open',kids:'Have kids and done',money:'Saver',workSchedule:'9 to 5',education:"Master's degree",smoking:'Never',drinking:'Socially',politics:'Moderate'},
+  f:{height:hLabel(72),body:'Average',looking:'Long-term',marriage:'Interested',marriageTl:'1–3 years',relocate:'No',longDistance:'Not open',kids:'Have kids and done',money:'Saver',workSchedule:'9 to 5',education:"Master's degree",smoking:'Never',drinking:'Socially',politics:'Moderate'},
   prompts:[['My ideal Sunday','Pancakes with the kids, then Lego until dinner.']],plan:'A calm home and a partner who likes loud kids.',green:['Patient','Silly'],red:['Cruelty'],friends:[]},
  {id:'leo',no:45,name:'Leo',age:36,nick:'',gender:'man',dist:15,city:'Southfield',tier:'free',verified:false,reply:false,online:false,likesYou:false,
   bio:'Contractor. Weekend griller. Dad jokes included.',interests:['BBQ','Woodworking'],job:'Contractor',
-  f:{height:'Over 6\'0"',body:'Muscular',looking:'Casual',marriage:'Not interested',relocate:'Maybe',longDistance:'Open to it',kids:'No kids and open to it',money:'Spender',workSchedule:'It varies',education:'High school',smoking:'Socially',drinking:'Often',politics:'Conservative'},
+  f:{height:hLabel(75),body:'Dad bod',looking:'Casual',marriage:'Not interested',relocate:'Maybe',longDistance:'Open to it',kids:'No kids and open to it',money:'Spender',workSchedule:'It varies',education:'High school',smoking:'Socially',drinking:'Often',politics:'Conservative'},
   prompts:[['The way to my heart','Ribs and a slow Saturday.']],plan:'Build a cabin up north.',green:['Easygoing'],red:['Drama'],friends:[]},
  {id:'andre',no:18,name:'Andre',age:31,nick:'',gender:'man',dist:9,city:'Detroit',tier:'holo',verified:true,reply:true,online:true,likesYou:false,
   bio:'Software engineer, gym rat, sneaker nerd with a soft spot for dogs.',interests:['Weightlifting','Sneakers','Dog Dad','Hip-Hop'],job:'Software engineer',
-  f:{height:'5\'8" to 6\'0"',body:'Muscular',looking:'Long-term',marriage:'Interested',marriageTl:'3–5 years',relocate:'Yes',longDistance:'Open to it',kids:'No kids and want them',babyTl:'3–5 years',money:'Balanced',workSchedule:'9 to 5',education:"Bachelor's degree",smoking:'Never',drinking:'Socially',politics:'Liberal'},
+  f:{height:hLabel(70),body:'Muscular',looking:'Long-term',marriage:'Interested',marriageTl:'3–5 years',relocate:'Yes',longDistance:'Open to it',kids:'No kids and want them',babyTl:'3–5 years',money:'Balanced',workSchedule:'9 to 5',education:"Bachelor's degree",smoking:'Never',drinking:'Socially',politics:'Liberal'},
   prompts:[['I geek out about','Mechanical keyboards and leg day.']],plan:'Buy a house, adopt a second dog.',green:['Driven','Kind'],red:['Lateness'],friends:[]},
 ];
 
@@ -166,9 +177,11 @@ const PEOPLE = [
 })();
 
 const ME_DEFAULT = {
-  name:'Marcus',age:33,nick:'Marc',city:'Detroit',no:1,
+  name:'Marcus',age:33,nick:'Marc',city:'Detroit',no:1,gender:'man',
+  captions:{marcus:'Proof I can cook','marcus-b':'My happy place'},
+  order:['prompts','voice','poll','dates','flags','favs','plan','friends'],
   photos:['marcus','marcus-b'],
-  f:{height:'5\'8" to 6\'0"',body:'Athletic',eyes:'Brown',hair:'Black',tattoos:'None',job:'ER nurse',hometown:'Detroit',
+  f:{height:hLabel(71),body:'Fit',eyes:'Brown',hair:'Black',tattoos:'None',job:'ER nurse',hometown:'Detroit',
      status:'Single',looking:'Long-term',marriage:'Interested',marriageTl:'1–3 years',relocate:'Yes',longDistance:'Not open',
      drinking:'Socially',smoking:'Never',workout:'Often',diet:'No restrictions',cooking:'Love to cook',workSchedule:'Shift work',money:'Saver',
      kids:'Have kids and want more',babyTl:'1–3 years',living:'With my kids full-time',pets:'Dog',closeness:'Very',
@@ -193,8 +206,8 @@ const FILTER_DEFAULT = {
   interestedIn:{vals:['Women']},
   likely:false, verifiedOnly:false,
   f:{
-   height:{mode:'pref',vals:['5\'4" to 5\'8"','5\'8" to 6\'0"']},
-   body:{mode:'pref',vals:['Athletic','Average']},
+   height:{mode:'pref',min:64,max:72,vals:[]},
+   body:{mode:'pref',vals:['Fit','Toned','Average']},
    looking:{mode:'deal',vals:['Long-term']},
    marriage:{mode:'pref',vals:['Interested']},
    marriageTl:{mode:'pref',vals:['Within 1 year','1–3 years']},
@@ -1190,7 +1203,14 @@ const POLL_SEEDS={
  jess:{q:'Best Friday night?',opts:['Karaoke','A concert','A quiet kitchen']},
  rhea:{q:'Saturday morning?',opts:['A long run','Pancakes in bed','Farmers market']}
 };
+const CAPTION_SEEDS={
+ maya:['My happy place','Ask me about this'],jess:['Proof I can cook','Best day of the year'],priya:['Ask me about this','My happy place'],
+ dana:['Weekend mode','My happy place'],diego:['Proof I can cook','Off-duty mode'],kenji:['My happy place','Ask me about this'],theo:['Dad duty','Weekend mode']
+};
+/* Fake poll results so the test build can show bars after you vote (stand-ins, not real votes). */
+const POLL_VOTES={maya:[14,9,6],jess:[11,7,12],rhea:[8,10,5],me:[12,7,4]};
 PEOPLE.forEach(p=>{
+ p.captions=CAPTION_SEEDS[p.id]||[];
  p.favs=Object.assign(emptyFavs(), FAV_SEEDS[p.id]||{});
  p.causes=CAUSE_SEEDS[p.id]||[];
  p.dateIdeas=DATE_SEEDS[p.id]|| (p.date?[p.date]:[]);

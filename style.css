@@ -547,3 +547,172 @@ button.pollopt{cursor:pointer}
 .btn.gold{background:linear-gradient(135deg,#E9B949,#C8922A);color:#2A1A00}
 .lcx{position:absolute;top:4px;right:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--sub);border-radius:50%}
 .lcx svg{width:18px;height:18px}
+
+/* ================= 05b (Dec 10 2026): 05a fix list ================= */
+/* item 1 + edge-to-edge: keep bottom buttons above the phone's navigation bar */
+.match{padding-bottom:calc(24px + var(--safe))}
+.bandshow{padding-bottom:calc(28px + var(--safe))}
+.call{padding-bottom:calc(28px + var(--safe))}
+.profbar{padding-bottom:calc(14px + var(--safe))}
+.intro .sk{bottom:calc(36px + var(--safe))}
+#view>.webpage{min-height:100%}
+.webpage .pad:last-child{padding-bottom:calc(24px + var(--safe))}
+/* item 5: slider handles sit centered on the line */
+.rng .tr,.rng .fl{top:14.5px}
+.rng input::-webkit-slider-thumb{margin-top:4px}
+.rng input::-webkit-slider-runnable-track{height:34px}
+.rng.single input{left:-8px}
+/* item 11: Done always visible at the bottom of filter screens */
+.showbar{z-index:5}
+.showbar .hiders{margin-bottom:8px}
+/* item 13: no-matches helper */
+.hider{display:flex;align-items:center;gap:10px;background:#FFF4E5;border:1px solid #F6D9A8;color:#5B3B00;border-radius:14px;padding:10px 12px;margin:0 0 8px;font-size:13.5px;text-align:left}
+.hider span{flex:1}
+.hider .btn.sm{background:#fff;color:#5B3B00;border:1.5px solid #E8BE73;box-shadow:none;white-space:nowrap;min-height:36px;padding:0 12px;font-size:13px}
+.empty .hiders{margin:12px 0 0}
+/* item 7: Any / Dealbreaker boxes under the choices */
+.fmodes .li .s{font-weight:400}
+/* Free day extras (Dec 8 2026) */
+.dayx{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}
+.dayx span{flex:1;min-width:0}
+.dayx b{display:block;font-size:14.5px}
+.dayx i{display:block;font-style:normal;font-size:12px;color:var(--sub);margin-top:2px}
+.dayx em{font-style:normal;font-weight:800;color:var(--acc-t);font-size:15px}
+.dayx.on{border-color:#BFE8D4;background:var(--green-bg)}
+.dayx.on em{color:var(--green)}
+.unlock+.dayx{margin-top:-4px}
+.verline{font-size:12.5px;color:var(--sub);text-align:center;margin:10px 0 0}
+/* item 2: AI quick picks */
+.aiquick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:6px 12px 2px}
+/* item 15: poll editor */
+.pollk2{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin-bottom:4px}
+.fcard input.pollqin{border:0;border-bottom:2px solid var(--acc);border-radius:0;padding:8px 2px;font-weight:800;font-size:18px;background:transparent}
+.pollopti{display:flex;align-items:center;gap:8px;margin-top:6px}
+.pollopti .pnum{width:26px;height:26px;border-radius:50%;background:var(--acc-soft);color:var(--acc-t);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+/* item 16: prompt picker */
+.ppick{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--acc-soft);color:var(--acc-t);border-radius:12px;padding:9px 12px;margin-bottom:6px;font-weight:700}
+.ppick span{flex:1}
+.ppick em{font-style:normal;font-size:12px;font-weight:700;text-decoration:underline}
+.plist .ropt[disabled]{opacity:.5}
+/* item 17: photo captions */
+.photos button.ph{padding:0;border:0;overflow:hidden}
+.photos .phcap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.7));color:#fff;font-size:9.5px;font-weight:700;line-height:1.15;padding:10px 4px 4px;text-align:left;max-height:3.4em;overflow:hidden}
+.photos .phcap.add{background:rgba(0,0,0,.35);padding:3px 4px;text-align:center;font-weight:600}
+/* item 18: friend link + web page */
+.flink{font-weight:800;font-size:17px;color:var(--acc-t);margin-top:6px;word-break:break-all}
+.webpage{background:#fff;min-height:100%}
+.webbar{display:flex;align-items:center;gap:6px;justify-content:center;font-size:12.5px;color:var(--sub);background:var(--card2);padding:8px 12px;margin:8px 12px 0;border-radius:999px}
+.webbar svg{width:13px;height:13px}
+.tchip.webf{background:#FFF1D6;color:#7A4B00}
+/* item 19: profile order */
+.ordm .grip{color:#B9B4CF;font-size:13px;letter-spacing:-2px;width:14px}
+.ordm .ibtn{width:36px;height:36px}
+.ordm .ibtn[disabled]{opacity:.25}
+.ordl{opacity:.75}
+
+/* ---------- item 21: profile visual refresh. Every section gets its own look. ---------- */
+.psec{margin-bottom:14px}
+.sech{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sech h2{font-size:17px;font-weight:800;color:var(--ink)}
+.sechi{width:28px;height:28px;border-radius:9px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none;color:var(--ink)}
+.sechi svg{width:16px;height:16px}
+.sech.plain .sechi{background:transparent;width:auto}
+.morebtn{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-weight:700;font-size:13px;color:var(--acc-t);padding:6px 2px}
+.morebtn svg{width:15px;height:15px}
+/* About me: big, plain text, no box */
+.aboutc{padding:4px 4px 2px}
+.aboutc .aboutt{margin:0;font-size:19px;line-height:1.4;font-weight:600;letter-spacing:-.1px}
+/* Basics: clean icon list with thin dividers, no box */
+.basicsc{padding:0 4px}
+.ilist .irow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ilist .irow:last-child{border-bottom:0}
+.irow .ii{width:22px;color:var(--sub);display:flex;flex:none}
+.irow .ii svg{width:20px;height:20px}
+.irow .il{color:var(--sub);font-size:13px;width:84px;flex:none}
+.irow .iv{font-weight:700;font-size:15px}
+/* Background: two-column fact tiles */
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.btile .ii{color:var(--acc-t);display:flex}
+.btile .ii svg{width:18px;height:18px}
+.btile .il{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sub);margin-top:4px}
+.btile b{font-size:14px;line-height:1.25}
+/* Lifestyle and Family pills each get a small icon, in their own color */
+.ipill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:7px 12px 7px 9px;border-radius:999px;line-height:1.15}
+.ipill i{font-style:normal;font-size:14px}
+.lifec .ipill{background:#EAF7F1;color:#145C40}
+.famc{background:#FFF7F0}
+.famc .ipill{background:#fff;color:#7A3A12;border:1px solid #F5D9C4}
+/* Interests: emoji, light outline, different from traits */
+.intc{padding:0 4px}
+.tpill{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;padding:7px 13px 7px 10px;border-radius:999px;border:1.5px solid var(--acc-soft2);color:var(--ink);background:transparent}
+.tpill i{font-style:normal}
+/* Prompts: quote cards with a big quote mark */
+.qcard{position:relative;background:#fff;border-radius:20px;padding:18px 18px 18px 18px;box-shadow:var(--shadow);overflow:hidden}
+.qcard .qm{position:absolute;right:12px;top:8px;width:54px;height:54px;color:var(--acc-soft2)}
+.qcard .qm svg{width:54px;height:54px}
+.qcard .qq{font-size:13px;font-weight:700;color:var(--sub);position:relative}
+.qcard .qa{font-size:22px;font-weight:800;line-height:1.25;margin-top:6px;letter-spacing:-.3px;position:relative}
+/* Voice prompt: waveform */
+.vcard{background:linear-gradient(135deg,#1c1233,#2b1457);color:#fff;border-radius:20px;padding:14px 16px}
+.vcard .vq{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.vcard .vq svg{width:18px;height:18px;color:#c9b4ff;flex:none}
+.vplay{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;color:#fff}
+.vplay .vbtn{width:40px;height:40px;border-radius:50%;background:#fff;color:#2b1457;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.wave{flex:1;display:flex;align-items:center;gap:3px;height:28px}
+.wave i{flex:1;max-width:5px;border-radius:3px;background:rgba(255,255,255,.55)}
+.wave.playing i{background:#fff;animation:wv .7s ease-in-out infinite alternate}
+@keyframes wv{from{transform:scaleY(.35)}to{transform:scaleY(1.1)}}
+.vplay .vt{font-size:12.5px;font-weight:700;opacity:.85;font-variant-numeric:tabular-nums}
+/* Poll: tappable answer bubbles with results */
+.pollc{background:#fff;border-radius:20px;padding:14px 14px 12px;box-shadow:var(--shadow)}
+.pollk{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc-t)}
+.pollq2{font-size:18px;font-weight:800;margin:4px 0 8px}
+.pbub{position:relative;display:flex;align-items:center;width:100%;text-align:left;margin-top:8px;padding:11px 14px;border-radius:999px;background:var(--card2);overflow:hidden;font-weight:700;min-height:44px}
+.pbub .pbfill{position:absolute;left:0;top:0;bottom:0;background:var(--acc-soft2);transition:width .5s ease}
+.pbub .pbt{position:relative;flex:1}
+.pbub .pbp{position:relative;font-size:13px;color:var(--acc-t)}
+.pbub.on{box-shadow:inset 0 0 0 2px var(--acc)}
+.pbub.on .pbfill{background:var(--acc-glow)}
+/* Date ideas */
+.dcard{background:#fff;border-radius:18px;padding:14px;border:1.5px dashed #D9D2F0}
+.dlist{list-style:none;margin:0;padding:0}
+.dlist li{padding:8px 0 8px 22px;position:relative;font-size:15px;font-weight:600;border-top:1px solid var(--line)}
+.dlist li:first-child{border-top:0}
+.dlist li:before{content:'';position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+/* Green and red flags as colored chips */
+.flh{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin:2px 0 6px}
+.flh.g{color:#16794F}.flh.r{color:#C2263A;margin-top:12px}
+.fchip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px}
+.fchip svg{width:13px;height:13px}
+.fchip.g{background:#E3F6EE;color:#16794F}
+.fchip.r{background:#FDE7EA;color:#C2263A}
+/* My Favorites: smaller tiles on the profile */
+.favsm .favtile{width:68px}
+.favsm .favart{width:68px;height:68px;border-radius:10px}
+.favsm .favcat-h{font-size:12px}
+/* 5-year plan */
+.planc{border-left:4px solid var(--acc);background:linear-gradient(90deg,var(--acc-soft),transparent);border-radius:4px 16px 16px 4px;padding:12px 14px}
+.planc .plank{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc-t)}
+.planc p{margin:4px 0 0;font-size:16px;line-height:1.4;font-weight:600}
+/* From friends: handwritten note cards, signed at the bottom */
+.note{position:relative;background:#FFF9DB;background-image:repeating-linear-gradient(180deg,transparent 0 25px,rgba(170,140,60,.18) 25px 26px);border-radius:6px;padding:16px 16px 12px;margin:0 6px 14px;box-shadow:0 6px 14px rgba(90,70,20,.14);transform:rotate(-.6deg)}
+.note.alt{transform:rotate(.6deg);background-color:#EEF6FF;background-image:repeating-linear-gradient(180deg,transparent 0 25px,rgba(70,110,170,.16) 25px 26px)}
+.note:before{content:'';position:absolute;top:-8px;left:50%;width:56px;height:16px;margin-left:-28px;background:rgba(255,255,255,.65);box-shadow:0 1px 2px rgba(0,0,0,.08);transform:rotate(-2deg)}
+.notet{font-size:15.5px;line-height:26px}
+.notesig{font-family:'Caveat','Segoe Print','Bradley Hand','Comic Sans MS','Dancing Script',cursive;font-size:21px;font-weight:600;text-align:right;margin-top:6px;color:#3a3150}
+.notelab{text-align:right;margin-top:4px}
+/* photos spread between sections (item 20) */
+.pphoto{position:relative;margin:0 0 14px;border-radius:20px;overflow:hidden;background:#ddd;box-shadow:var(--shadow)}
+.pphoto .pimg{width:100%;aspect-ratio:4/5;background-size:cover;background-position:center 20%}
+.pphoto .pimg.sample{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--acc-soft2),#fff);color:var(--acc-t)}
+.pphoto .pimg.sample svg{width:40px;height:40px}
+.pphoto figcaption{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 80px);background:rgba(255,255,255,.92);color:var(--ink);font-weight:700;font-size:14px;padding:7px 12px;border-radius:14px}
+.pphoto .plike{position:absolute;right:12px;bottom:12px;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--acc-t);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.pphoto .plike svg{width:22px;height:22px}
+.bandc{padding-bottom:10px}
+/* item 11: on short filter screens Done sits at the bottom too, not mid-screen */
+.fdetail{display:flex;flex-direction:column;min-height:calc(100% - 60px)}
+.fdetail>.showbar{margin-top:auto}
+.webback{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--sub);margin:8px 14px 0;padding:4px 2px}
+.webback svg{width:14px;height:14px}
