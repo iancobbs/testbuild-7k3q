@@ -425,7 +425,7 @@ SCR.verify=(a,q)=>{
 /* --- discover --- */
 const cardHTML=(p,e,i)=>{
  const pi=photoIdx[p.id]||0;
- return `<div class="pcard" data-id="${p.id}" data-i="${i}" style="${i===0?'':`transform:translateY(${i*10}px) scale(${1-i*.04});`}z-index:${10-i}">
+ return `<div class="pcard" data-id="${p.id}" data-i="${i}" style="z-index:${10-i}">
  <div class="ph" style="${bgPhoto(p,pi)}"></div><div class="shade"></div>
  <div class="bars">${[0,1,2].map(k=>`<i class="${k===pi?'on':''}"></i>`).join('')}</div>
  ${fbPhotoP(p.id)}
