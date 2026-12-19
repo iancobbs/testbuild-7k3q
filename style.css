@@ -307,7 +307,6 @@ h2{font-size:17px;font-weight:700;margin:0}
 /* explore */
 .xcard{border-radius:20px;overflow:hidden;background:#fff;box-shadow:var(--shadow);margin-bottom:14px}
 .xcard .ban{height:110px;display:flex;align-items:center;justify-content:center;position:relative;gap:6px}
-.xcard .soon{position:absolute;top:10px;left:10px;background:#fff;color:var(--ink);font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:4px 8px;border-radius:999px}
 .xcard .ban .av{width:50px;height:50px;border:2.5px solid #fff}
 .xcard .bd{padding:12px 14px 14px}
 .xcard .bd b{font-size:19px}
@@ -716,3 +715,56 @@ button.pollopt{cursor:pointer}
 .fdetail>.showbar{margin-top:auto}
 .webback{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--sub);margin:8px 14px 0;padding:4px 2px}
 .webback svg{width:14px;height:14px}
+
+/* ---------- Style 3 Body-Type Visual Picker (Dec 18, 2026) ---------- */
+.bt-seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
+.bt-seg button{border:0;background:transparent;color:var(--sub);font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer;min-height:30px}
+.bt-seg button.on{background:var(--acc);color:#fff}
+.bt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.bt-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:8px 4px 8px;cursor:pointer;transition:border-color .12s,box-shadow .12s,background .12s;-webkit-tap-highlight-color:transparent;min-height:146px}
+.bt-card:active{transform:scale(.98)}
+.bt-card.sel{border-color:var(--acc);background:var(--acc-soft);box-shadow:0 0 0 2px var(--acc),0 4px 12px rgba(108,60,233,.16)}
+.bt-img{height:112px;width:auto;max-width:100%;object-fit:contain;display:block;margin:0 auto 5px;pointer-events:none}
+.bt-lbl{font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.15;text-align:center}
+.bt-card.sel .bt-lbl{color:var(--acc-t)}
+.bt-chk{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(108,60,233,.35)}
+.bt-chk svg{width:12px;height:12px}
+
+/* ---------- Neutral Account Card & Official Steady Hand ID Sign-in Sheet ---------- */
+@font-face{font-family:"Fredoka SHA";src:url("assets/shid/Fredoka-SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"Fredoka SHA";src:url("assets/shid/Fredoka-Medium.ttf") format("truetype");font-weight:500;font-display:swap}
+:root{--shid-face-top:#2BB3C6;--shid-face-bottom:#1C9AAE;--shid-lip:#0E6F80;--shid-text:#FFFFFF;--shid-text-shadow:rgba(8,80,94,.45)}
+.acct-card{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:10px;box-shadow:0 2px 8px rgba(24,18,43,.04)}
+.acct-av{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:#F1EFF7;color:#524A68;border:1px solid var(--line)}
+.acct-av svg{width:22px;height:22px}
+.acct-meta{flex:1;min-width:0}
+.acct-title{font-size:15.5px;font-weight:800;color:var(--ink);line-height:1.2}
+.acct-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--sub)}
+.acct-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#EFEFF4;color:#4E4A60}
+.acct-pill.in{background:#E8F7EE;color:#177245}
+.acct-btn{flex:none;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:14px;font-weight:700;padding:0 16px;min-height:40px;border-radius:12px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.acct-btn:active{background:#F3F1F8}
+
+.auth-stack{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.auth-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;padding:0 16px;border-radius:16px;font-size:16px;font-weight:700;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent;transition:transform .06s ease-out}
+.auth-btn:active{transform:translateY(1px)}
+.auth-btn-apple{background:#000;color:#fff;border:0}
+.auth-btn-google{background:#fff;color:#1F1F1F;border:1.5px solid #DADCE0}
+.auth-btn svg{width:20px;height:20px;flex:none}
+/* Official Steady Hand ID button (unmodified from steady-hand-id/kit/web/steady-hand-id.css) */
+.shid-btn{
+  -webkit-appearance:none;appearance:none;border:0;cursor:pointer;
+  position:relative;display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;height:44px;margin:0 0 4px;padding:0 12px;box-sizing:border-box;
+  border-radius:16px;
+  background:linear-gradient(var(--shid-face-top),var(--shid-face-bottom));
+  box-shadow:0 4px 0 var(--shid-lip);
+  color:var(--shid-text);font:600 clamp(16px,5.2cqi,19px)/1 "Fredoka SHA","Fredoka",system-ui,sans-serif;letter-spacing:0;
+  text-shadow:0 1.5px 0 var(--shid-text-shadow);white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation;
+  transition:transform .06s ease-out,box-shadow .06s ease-out;
+}
+.shid-btn__icon{width:34px;height:34px;display:block;flex:none;pointer-events:none}
+.shid-btn:active,.shid-btn.is-pressed{transform:translateY(3px);box-shadow:0 1px 0 var(--shid-lip)}
+.shid-btn:focus-visible{outline:3px solid #7FD3E6;outline-offset:3px}
+.auth-guest{display:block;width:100%;text-align:center;margin-top:8px;padding:12px 8px;color:var(--sub);font-size:14.5px;font-weight:700;background:none;border:0;cursor:pointer}
