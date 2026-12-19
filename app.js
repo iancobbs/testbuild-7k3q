@@ -557,7 +557,7 @@ SCR.explore=()=>{
   {k:'events',t:'Events',d:'Wrist Stamp nights near you. Bar events are 21+.',bg:'linear-gradient(135deg,#120a26,#2b1457)',stamp:true},
   {k:'group',t:'Group hangouts',d:'3 to 6 people, one plan, a chat just for the group.',bg:'linear-gradient(135deg,#B9C7FF,#D9B5FF)',av:['dana','jess','leo','andre','nia']}];
  return {tab:'explore',html:discoverShell('x')+`</div>`.replace('</div>','')+`<div style="padding:4px 16px 20px;overflow:visible"><h1>Explore</h1><p class="sub mt4" style="margin-bottom:14px">More ways to meet people.</p>
-  ${cards.map(c=>`<div class="xcard"><div class="ban" style="background:${c.bg}">${c.stamp?`<img src="img/wrist-stamp.png" alt="Wrist Stamp" style="height:84px">`:c.av.map(a=>`<span class="av" style="background-image:url(img/${a}.jpg)"></span>`).join('')}</div>
+  ${cards.map(c=>`<div class="xcard"${c.k==='events'?' data-a="explorePreview" data-v="events"':''}><div class="ban" style="background:${c.bg}">${c.stamp?`<img src="img/wrist-stamp.png" alt="Wrist Stamp" style="height:84px">`:c.av.map(a=>`<span class="av" style="background-image:url(img/${a}.jpg)"></span>`).join('')}</div>
    <div class="bd"><b>${c.t}</b><div class="sub small" style="margin:2px 0 10px">${c.d}</div><div class="row gap8" style="flex-wrap:wrap">${S.notify[c.k]?`<span class="notified">${svg('check','style="width:16px;height:16px" stroke-width="3"')} You're in</span> <button class="btn quiet sm" data-a="notify" data-v="${c.k}" style="display:inline-flex;width:auto">Undo</button>`:`<button class="btn sm" data-a="notify" data-v="${c.k}" style="width:auto;display:inline-flex">${svg('plus','style="width:16px;height:16px"')} Count me in</button>`}<button class="btn sec sm" data-a="explorePreview" data-v="${c.k}" style="width:auto;display:inline-flex">Preview</button></div></div></div>`).join('')}
   <p class="center sub small">Tap Count me in on what you'd use most.<br>It helps us see what people near you want.</p></div></div>`};
 };
@@ -1429,7 +1429,7 @@ const EXPLORE_PREVIEW={
  double:{t:'Double dates',d:'You and a friend match with another pair. All four of you chat in one group chat and plan something together.',pts:['Pick a friend to team up with','Match with another pair of friends','One group chat for all four of you']},
  events:{t:'Events',d:'Wrist Stamp nights near you. See who is going, then meet in person.',pts:['Browse nights happening near you','See which members are going','Bar events are 21+']},
  group:{t:'Group hangouts',d:'3 to 6 people, one plan, like bowling, trivia or a hike, with a chat just for the group.',pts:['Join a small group with one plan','A chat just for that group','Easy way to meet new people']}};
-ACT.explorePreview=k=>{ const x=EXPLORE_PREVIEW[k]; if(!x) return; openSheet(`<h2>${x.t}</h2><p class="sub" style="margin:4px 0 12px">${x.d}</p><div class="list">${x.pts.map(t=>`<div class="li"><span style="color:var(--acc-t);display:inline-flex">${svg('check','style="width:18px;height:18px" stroke-width="3"')}</span><span class="t">${t}</span></div>`).join('')}</div>${S.notify[k]?`<button class="btn sec mt12" data-a="sheetclose">You're in</button>`:`<button class="btn mt12" data-a="exploreCountIn" data-v="${k}">Count me in</button>`}<button class="btn quiet mt8" data-a="sheetclose">Close</button>`); };
+ACT.explorePreview=k=>{ if(k==='events'){ go('#/events'); return; } const x=EXPLORE_PREVIEW[k]; if(!x) return; openSheet(`<h2>${x.t}</h2><p class="sub" style="margin:4px 0 12px">${x.d}</p><div class="list">${x.pts.map(t=>`<div class="li"><span style="color:var(--acc-t);display:inline-flex">${svg('check','style="width:18px;height:18px" stroke-width="3"')}</span><span class="t">${t}</span></div>`).join('')}</div>${S.notify[k]?`<button class="btn sec mt12" data-a="sheetclose">You're in</button>`:`<button class="btn mt12" data-a="exploreCountIn" data-v="${k}">Count me in</button>`}<button class="btn quiet mt8" data-a="sheetclose">Close</button>`); };
 ACT.exploreCountIn=k=>{ if(!S.notify[k]) S.notify[k]=true; save(); closeSheet(()=>{ render(); setTimeout(()=>toast("You're counted in. Thanks for letting us know."),80); }); };
 /* edit */
 ACT.addPhoto=()=>{ if(S.me.photos.length>=9) return; S.me.photos.push('sample'+(S.me.photos.length+1)); save(); render(); toast('Sample photo added.'); };
@@ -1633,6 +1633,61 @@ ACT.playVoice=who=>{
  tick(); _voiceTimer=setInterval(tick,1000);
  toast('Playing a stand-in voice clip');
 };
+
+
+/* ===== Dec 18 2026: Events check-in + post-event connect preview ===== */
+const EVENTS=[
+ {id:'wsfri',tab:'up',t:'Wrist Stamp Friday Night (21+)',short:'Tonight',when:'Fri, Dec 18 · 8 PM',place:'Batch Brewing, Corktown',tag:'Wrist Stamp night · 21+',bg:'linear-gradient(135deg,#120a26,#4F0BC4)',stamp:true,d:'A hosted 21+ Wrist Stamp night with music, drink specials and a room full of singles. Check in at the door to connect with people you meet there.',going:['maya','diego','priya','kenji','dana','theo']},
+ {id:'game',tab:'up',t:'Singles Game Night',short:'Saturday',when:'Sat, Dec 19 · 7 PM',place:'Board game café, Midtown',tag:'Themed night',bg:'linear-gradient(135deg,#FFC9A0,#FF9CC0)',d:'Board games, trivia rounds and easy icebreakers. Teams get shuffled every round, so you meet lots of new people.',going:['jess','leo','hannah','andre']},
+ {id:'ddn',tab:'up',t:'Double Date Night',short:'Sunday',when:'Sun, Dec 20 · 6 PM',place:'Trivia bar, Royal Oak',tag:'Themed night · bring a friend',bg:'linear-gradient(135deg,#B9C7FF,#D9B5FF)',d:'Come with a friend and meet other pairs over team trivia. Great if meeting someone feels easier with a friend along.',going:['rhea','nia','kenji','diego']},
+ {id:'mixer',tab:'past',t:'Wrist Stamp Holiday Mixer (21+)',short:'Last Saturday',when:'Sat, Dec 12 · 8 PM',place:'Event hall, Eastern Market',tag:'Wrist Stamp night · 21+',bg:'linear-gradient(135deg,#2b1457,#6C3CE9)',stamp:true,d:'Thanks for coming out! You can still connect with people who checked in here for a few more days.',going:['priya','andre','maya','leo','rhea','jess']},
+ {id:'trivia',tab:'past',t:'Singles Trivia Night',short:'Last Thursday',when:'Thu, Dec 10 · 7 PM',place:'Brewery taproom, Ferndale',tag:'Themed night',bg:'linear-gradient(135deg,#FFD58A,#FFA27A)',d:'Teams, trivia and prizes. Connect with people who checked in here before the window closes.',going:['dana','theo','hannah','nia']}
+];
+const EV=id=>EVENTS.find(e=>e.id===id);
+const evS=()=>{ if(!S.events||typeof S.events!=='object') S.events={}; const e=S.events; e.interested=e.interested||{}; e.checked=e.checked||{}; e.tab=e.tab||'up'; e.city=e.city||'Detroit'; return e; };
+const evGoing=e=>e.going.filter(id=>!S.blocked.includes(id)).length+(evS().checked[e.id]?1:0);
+const evHeart=e=>{ const on=!!evS().interested[e.id]; return '<button class="evheart'+(on?' on':'')+'" data-a="evInterest" data-v="'+e.id+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove from Interested':'Save to Interested')+'">'+svg('heart',on?'fill="currentColor"':'')+'</button>'; };
+const evCard=e=>{ const s=evS(), past=e.tab==='past', me=!!s.checked[e.id];
+ return '<div class="evcard" data-a="evOpen" data-v="'+e.id+'" role="button" tabindex="0" aria-label="Open '+esc(e.t)+'">'
+  +'<div class="evban" style="background:'+e.bg+'">'+(e.stamp?'<img src="img/wrist-stamp.png" alt="Wrist Stamp">':'<span class="evavs">'+e.going.slice(0,3).map(a=>'<i style="background-image:url(img/'+a+'.jpg)"></i>').join('')+'</span>')+'<span class="evday">'+esc(e.short)+'</span></div>'
+  +'<div class="evbd"><div class="evtag">'+esc(e.tag)+'</div><b>'+esc(e.t)+'</b>'
+  +'<div class="evmeta">'+svg('clock')+'<span>'+esc(e.when)+'</span></div>'
+  +'<div class="evmeta">'+svg('pin')+'<span>'+esc(e.place)+'</span></div>'
+  +'<div class="evfoot"><span class="evcount">'+(past||me?'Checked in':"Who's going")+' · '+evGoing(e)+'</span>'+(me?'<span class="evme">'+svg('check','stroke-width="3"')+' You checked in</span>':'')+'</div></div>'
+  +evHeart(e)+'</div>'; };
+SCR.events=()=>{ const s=evS(); const list=EVENTS.filter(e=>e.tab===s.tab); const nInt=EVENTS.filter(e=>s.interested[e.id]).length;
+ const shown=s.onlyInt?list.filter(e=>s.interested[e.id]):list;
+ return {tab:'explore',html:topbar('Events','#/explore','<span class="sp"></span>')+'<div class="pad" style="padding-top:0">'
+  +'<div class="evtop"><button class="evcity" data-a="evCity" aria-label="Change city">'+svg('pin')+'<span>'+esc(s.city)+'</span>'+svg('down')+'</button>'
+  +'<button class="chip '+(s.onlyInt?'sel':'n')+' evint" data-a="evOnlyInt" aria-pressed="'+!!s.onlyInt+'">'+svg('heart',(s.onlyInt?'fill="currentColor" ':'')+'style="width:14px;height:14px"')+'Interested · '+nInt+'</button></div>'
+  +'<div class="seg mt8" role="tablist"><button class="'+(s.tab==='up'?'on':'')+'" data-a="evTab" data-v="up" role="tab">Upcoming</button><button class="'+(s.tab==='past'?'on':'')+'" data-a="evTab" data-v="past" role="tab">Attended</button></div>'
+  +'<p class="sub small" style="margin:10px 2px 12px">'+(s.tab==='up'?'Hosted Wrist Stamp and themed nights near you. Tap the heart to save one.':'Events from past nights. Connect with people who checked in for a few days after.')+'</p>'
+  +(shown.length?shown.map(evCard).join(''):'<div class="card center sub">No saved events here yet. Tap the heart on an event to add it to Interested.</div>')
+  +'<div class="evnote">'+svg('shield')+'<span>Check-in is always your choice. Nothing is tracked automatically, and you can hide yourself or leave anytime. This is separate from Out Tonight and from your safety check-in.</span></div>'
+  +'<p class="center sub tiny" style="margin-top:10px">Preview with sample events and sample people.</p></div>'}; };
+SCR.event=a=>{ const e=EV(a[0]); if(!e) return {redirect:'#/events'}; const s=evS(); const past=e.tab==='past'; const me=!!s.checked[e.id];
+ const ids=e.going.filter(id=>!S.blocked.includes(id));
+ const tile=(id,you)=>{ const p=you?null:P(id); const name=you?S.me.name:p.name, age=you?S.me.age:p.age; const img=you?'img/'+(S.me.photos[0]||'marcus')+'.jpg':p.photo;
+  return '<div class="evp'+(you?' you':'')+'"'+(you?'':' data-a="go" data-v="#/profile/'+id+'" role="button" tabindex="0"')+'><div class="evph" style="background-image:url('+img+')">'+(you?'<span class="evyou">You</span>':((past||me)?'<span class="evck">Checked in</span>':''))+'</div><div class="evpn"><b>'+esc(name)+', '+age+'</b>'+(you?'':vb())+'</div></div>'; };
+ const ci=past||me;
+ return {tab:'explore',html:topbar('Event','#/events','<span class="sp"></span>'+evHeart(e).replace('class="evheart','class="evheart top'))+'<div class="evhero" style="background:'+e.bg+'">'+(e.stamp?'<img src="img/wrist-stamp.png" alt="Wrist Stamp">':'<span class="evavs big">'+e.going.slice(0,3).map(x=>'<i style="background-image:url(img/'+x+'.jpg)"></i>').join('')+'</span>')+'</div>'
+  +'<div class="pad evdetail"><div class="evtag">'+esc(e.tag)+(past?' · Attended':'')+'</div><h1 style="font-size:24px">'+esc(e.t)+'</h1>'
+  +'<div class="evmeta mt8">'+svg('clock')+'<span>'+esc(e.when)+'</span></div><div class="evmeta">'+svg('pin')+'<span>'+esc(e.place)+', '+esc(s.city)+'</span></div>'
+  +'<p class="mt8" style="line-height:1.45">'+esc(e.d)+'</p>'
+  +'<div class="row" style="align-items:baseline;justify-content:space-between;margin:18px 0 10px"><h2 style="font-size:18px">'+(ci?"Checked in / Who's going":"Who's going / Checked in")+'</h2><span class="sub small">'+(ids.length+(me?1:0))+' '+(ci?'checked in':'going')+'</span></div>'
+  +'<div class="evgrid">'+(me?tile(null,true):'')+ids.map(id=>tile(id)).join('')+'</div>'
+  +'<p class="sub tiny" style="margin-top:10px">'+(past?'Connect window: a few days after the event. Tap someone to see their profile.':'Only people who tap Check in now at the venue appear as checked in. Tap someone to see their profile.')+'</p>'
+  +'</div>'
+  +'<div class="evbar"><div class="evbarin"><div class="evbt"><b>'+(me?(past?'You checked in at this event':"You're checked in ✓"):(past?'Were you there?':'Check in at the venue'))+'</b><span>'+(me?'Only people who checked in can see you here. Tap Checked in ✓ to undo.':(past?'Check in here in this preview to test the Attended view.':'Tap only when you are there. Never automatic.'))+'</span></div>'
+  +(me?'<button class="btn evdone" data-a="evCheckOut" data-v="'+e.id+'">Checked in ✓</button>':'<button class="btn" data-a="evCheckIn" data-v="'+e.id+'">Check in now</button>')+'</div></div>'}; };
+ACT.evOpen=id=>{ const e=EV(id); if(e) go('#/event/'+id); };
+ACT.evTab=v=>{ evS().tab=v; save(); render(); };
+ACT.evInterest=(v,el,e)=>{ if(e) e.stopPropagation(); const s=evS(); if(s.interested[v]) delete s.interested[v]; else s.interested[v]=true; save(); render(); toast(s.interested[v]?'Saved to Interested':'Removed from Interested'); };
+ACT.evOnlyInt=()=>{ const s=evS(); s.onlyInt=!s.onlyInt; save(); render(); };
+ACT.evCity=()=>{ openSheet('<h2>Choose a city</h2><p class="sub" style="margin:4px 0 12px">See hosted events in another city.</p><div class="list">'+['Detroit','Ann Arbor','Grand Rapids'].map(c=>'<button class="li" data-a="evSetCity" data-v="'+c+'" style="width:100%;text-align:left"><span class="t">'+c+'</span>'+(evS().city===c?'<span style="color:var(--acc-t);display:inline-flex">'+svg('check','style="width:18px;height:18px" stroke-width="3"')+'</span>':'')+'</button>').join('')+'</div><button class="btn quiet mt8" data-a="sheetclose">Close</button>'); };
+ACT.evSetCity=c=>{ evS().city=c; save(); closeSheet(()=>render()); };
+ACT.evCheckIn=id=>{ const s=evS(); s.checked[id]=true; save(); render(); vibe([30,40,60]); toast('Checked in ✓ You now show under Checked in.'); };
+ACT.evCheckOut=id=>{ const s=evS(); delete s.checked[id]; save(); render(); toast("Check-in removed. You're hidden from Checked in."); };
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
