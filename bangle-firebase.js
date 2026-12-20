@@ -2,8 +2,9 @@
  * Bangle backend client (Phase 3): shared Steady Hand ID sign-in + Bangle data.
  *
  * - Accounts: the SHARED Steady Hand ID Firebase project (steady-hand-id). Never a separate project.
- * - Bangle data: a separate named Firestore database "bangle" in that same project, so dating data
- *   stays isolated from every other Steady Hand Apps app/game and their rules are never touched.
+ * - Bangle data: the free (default) Firestore database in that same project, under strictly isolated
+ *   bangle_* collections (Dec 20 2026, Ian OK to stay $0). The Steady Hand ID rules there are unchanged;
+ *   Bangle rules were appended with bangle*-prefixed helpers. (A separate "bangle" database needs billing.)
  * - Demo fallback: if Firebase can't be reached or isn't set up for this site yet, every call
  *   returns { ok:false, demo:true, ... } instead of throwing, so the test build keeps working
  *   in its current demo mode.
@@ -41,7 +42,7 @@ export const STEADY_HAND_CONFIG = {
   messagingSenderId: "469939755100",
   appId: "1:469939755100:web:f75fcf5eea20d5c3946e99",
 };
-export const BANGLE_DATABASE_ID = "bangle";
+export const BANGLE_DATABASE_ID = "(default)";
 export const APP_ID = "bangle";
 
 let app, auth, sharedDb, db;
@@ -103,7 +104,7 @@ function withTimeout(p, ms) {
  */
 async function init(opts = {}) {
   if (opts.forceDemo) { mode = "demo"; demoReason = "demo mode requested"; return state(); }
-  // Live switch: stays off until the isolated "bangle" database and its rules are created (needs OK first).
+  // Live switch: ON since Dec 20 2026 (v=25). Bangle data is in the (default) database under bangle_* collections.
   // While off, no network calls are made at all, so the test build stays quiet and in demo mode.
   const flag = (typeof globalThis !== "undefined" && globalThis.BANGLE_LIVE_BACKEND);
   if (!opts.emulators && !(opts.live === true || flag === true)) { mode = "demo"; demoReason = "live backend not switched on yet"; return state(); }
@@ -111,7 +112,8 @@ async function init(opts = {}) {
     app = getApps().find((a) => a.name === "steady-hand-id") || initializeApp(STEADY_HAND_CONFIG, "steady-hand-id");
     auth = getAuth(app);
     sharedDb = getFirestore(app);                          // shared Steady Hand ID data (users/{uid}, playerNumbers)
-    db = getFirestore(app, opts.databaseId || BANGLE_DATABASE_ID); // isolated Bangle data
+    { const dbId = opts.databaseId || BANGLE_DATABASE_ID;
+      db = dbId === "(default)" ? getFirestore(app) : getFirestore(app, dbId); } // Bangle data (bangle_* collections)
     if (opts.emulators) {                                  // local testing only
       connectAuthEmulator(auth, opts.emulators.auth, { disableWarnings: true });
       connectFirestoreEmulator(sharedDb, opts.emulators.host, opts.emulators.port);
@@ -123,7 +125,9 @@ async function init(opts = {}) {
     if (auth.currentUser) await withTimeout(ensureSharedProfile(auth.currentUser), opts.timeoutMs || 8000);
     // Probe the Bangle database with one plain REST request (no SDK streams, so no aborted-request noise).
     // A missing database answers 404 -> demo mode. An existing database answers 403/200 -> live.
-    if (!opts.emulators && typeof fetch === "function") {
+    // The (default) database always exists, and a signed-out probe there is refused (403), which the browser logs as an error.
+    // So only probe when a separate named database is used.
+    if (!opts.emulators && typeof fetch === "function" && (opts.databaseId || BANGLE_DATABASE_ID) !== "(default)") {
       const dbId = opts.databaseId || BANGLE_DATABASE_ID;
       try {
         const res = await withTimeout(fetch("https://firestore.googleapis.com/v1/projects/" + STEADY_HAND_CONFIG.projectId + "/databases/" + dbId + "/documents/bangle_profiles/probe"), opts.timeoutMs || 8000);
@@ -194,11 +198,26 @@ async function linkOrSignIn(providerObj, credential) {
     if (c === "auth/credential-already-in-use" || c === "auth/email-already-in-use") {
       return { ok: false, existingAccount: true, credential: e.credential || (credential || null), ...friendly(e) };
     }
+    const setup = signInSetupMessage(c, providerObj && providerObj.providerId);
+    if (setup) return { ok: false, demo: false, code: c, message: setup };
     if (c === "auth/operation-not-allowed" || c === "auth/unauthorized-domain") return demo(friendly(e).message, { code: c });
     return fail(e);
   }
 }
 
+// Plain-English notes when a sign-in option isn't switched on for this site yet (Dec 20 2026).
+const EMAIL_WORKS = "Steady Hand ID email/password works right now!";
+function signInSetupMessage(code, providerId) {
+  if (code === "auth/unauthorized-domain") {
+    const who = providerId === "apple.com" ? "Apple" : "Google";
+    return who + " sign-in on this test link needs iancobbs.github.io added in Firebase Authorized domains — " + EMAIL_WORKS;
+  }
+  if (code === "auth/operation-not-allowed") {
+    const who = providerId === "apple.com" ? "Apple" : providerId === "google.com" ? "Google" : providerId === "phone" ? "Phone" : "This";
+    return who + " sign-in switches on once enabled in Firebase Auth — " + EMAIL_WORKS;
+  }
+  return null;
+}
 async function signInWithGoogle() {
   if (mode !== "live") return demo();
   return linkOrSignIn(new GoogleAuthProvider(), null);
@@ -277,7 +296,7 @@ async function continueAsGuest() {
 }
 async function signOut() {
   if (mode !== "live") return demo();
-  try { await fbSignOut(auth); await signInAnonymously(auth); await ensureSharedProfile(auth.currentUser); emit(); return { ok: true }; }
+  try { await fbSignOut(auth); emit(); return { ok: true }; }   // no guest account afterwards (front-door sign-in, no guests)
   catch (e) { return fail(e); }
 }
 
@@ -340,10 +359,8 @@ async function deleteMyAccount(reauth) {
       }
     } catch (e) {}
     await deleteUser(u);
-    await signInAnonymously(auth);
-    await ensureSharedProfile(auth.currentUser);
-    emit();
-    return { ok: true, newGuestUid: auth.currentUser.uid };
+    emit();   // no new guest account afterwards
+    return { ok: true };
   } catch (e) {
     if (e && e.code === "auth/requires-recent-login") return { ok: false, needsReauth: true, ...friendly(e) };
     return fail(e);
@@ -662,6 +679,8 @@ async function startPhoneSignIn(phoneNumber, recaptchaContainerId, opts = {}) {
   } catch (e) {
     clearPhoneVerifier();
     const c = e && e.code;
+    const setup = signInSetupMessage(c, "phone");
+    if (setup) return { ok: false, demo: false, code: c, message: setup };
     if (c === "auth/operation-not-allowed" || c === "auth/unauthorized-domain") return demo(friendly(e).message, { code: c });
     return fail(e);
   }
