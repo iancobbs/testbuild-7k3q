@@ -1799,7 +1799,7 @@ function breakLeftText(){
 function backOnText(){ const d=new Date(acctStatus().breakUntil); return d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})+' at '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }
 function statusBanner(where){
  const a=acctStatus(); if(a.status==='active') return '';
- if(a.status==='break') return '<div class="acct-status brk '+where+'" role="status"><span class="as-ic" aria-hidden="true">☕</span><span class="as-t"><b>On a break</b><span>'+esc(breakLeftText())+' · hidden from Discover. Matches and chats stay.'+(a.awayNote?' Your matches see: “'+esc(a.awayNote)+'”':'')+'</span></span><button type="button" class="as-btn" data-a="endBreak">End break now</button></div>';
+ if(a.status==='break') return '<div class="acct-status brk '+where+'" role="status"><span class="as-ic" aria-hidden="true">☕</span><span class="as-t"><b>On a break · '+esc(breakLeftText())+'</b><span>Hidden from Discover. Matches and chats stay.'+(a.awayNote?' Your matches see: “'+esc(a.awayNote)+'”':'')+'</span></span><button type="button" class="as-btn" data-a="endBreak">End break now</button></div>';
  return '<div class="acct-status pau '+where+'" role="status"><span class="as-ic" aria-hidden="true">⏸</span><span class="as-t"><b>Account paused</b><span>Hidden from Discover until you unpause. Matches and chats stay.'+(a.pausePaidBand?' Paid band billing pause requested.':'')+'</span></span><button type="button" class="as-btn" data-a="unpauseAccount">Unpause account</button></div>';
 }
 function accountActionsHTML(){
