@@ -134,6 +134,7 @@ function migrate(){
  const b=S.filt.f.body; if(b&&Array.isArray(b.vals)){ b.vals=[...new Set(b.vals.map(v=>BODY_OLD[v]||v))].filter(v=>BODY_ALL.includes(v)); if(!b.vals.length) b.mode='any'; }
  if(!m.captions||typeof m.captions!=='object') m.captions={};
  if(!Array.isArray(m.order)) m.order=ORDER_KEYS.slice();
+ if(f.politics&&!FBY.politics.opts.includes(f.politics)) delete f.politics;
  m.order=m.order.filter(k=>ORDER_KEYS.includes(k)); ORDER_KEYS.forEach(k=>{ if(!m.order.includes(k)) m.order.push(k); });
  (S.statements||[]).forEach(st=>{ if(!st.rel&&['Best friend','Friend','Family','Coworker','Roommate'].includes(st.when)) st.rel=st.when; });
  if(!S.dayPass) S.dayPass={likesDay:'',likes:0,wly:0,filters:0};
@@ -608,6 +609,14 @@ function pollBlock(p,isMe){
   return isMe?`<div class="pbub res">${inner}</div>`:`<button class="pbub${showRes?' res':''}${on?' on':''}" data-a="pollVote" data-v="${key}|${i}" aria-pressed="${on}">${inner}</button>`;
  }).join('')}<div class="tiny sub mt4">${isMe?'Sample results. In the real app you see real picks.':voted==null?'Tap an answer to see what others picked.':'Sample results, just on this phone.'}</div></section>`;
 }
+/* Politics visibility (Ian, Dec 19 2026): "Visible on profile" toggle; "Prefer not to say" never shows. */
+const polShown=()=>!!S.me.f.politics && S.me.f.politics!=='Prefer not to say' && S.me.politicsVisible!==false;
+function polExtra(){
+ const v=S.me.f.politics, on=polShown();
+ const other=v==='Other'?`<div class="pol-other"><label class="tiny sub" for="polOther">Write your own (optional)</label><input type="text" id="polOther" maxlength="40" placeholder="Write your own" value="${esc(S.me.politicsOther||'')}" data-in="polOther" aria-label="Write your own politics"></div>`:'';
+ const note=!v?'Pick an answer above to show it.':v==='Prefer not to say'?'"Prefer not to say" always stays private.':on?'Shown in Background on your profile.':'Hidden. Only you can see it.';
+ return `${other}<div class="pol-vis"><span class="t"><b>Visible on profile</b><span class="s">${note}</span></span>${tog(on,'polVis','','','Visible on profile')}</div>`;
+}
 function profileBody(p,isMe){
  const f=isMe?S.me.f:p.f, id=isMe?'me':p.id, matched=!isMe&&S.matches.includes(p.id);
  const K=k=>secKey(p,isMe,k);
@@ -621,7 +630,7 @@ function profileBody(p,isMe){
  L.about=bio?`<section class="psec aboutc"><div class="sech plain"><h2>About ${isMe?'me':esc(p.name)}</h2></div><p class="aboutt">${esc(bio)}</p></section>`:'';
  const rows=BASIC_ROWS.map(([k,ic,lab])=>{ const v=rowVal(f,k); return v?`<div class="irow"><span class="ii">${svg(ic)}</span><span class="il">${lab}</span><span class="iv">${esc(v)}</span></div>`:''; }).filter(Boolean);
  L.basics=rows.length?`<section class="psec basicsc">${sech(svg('person'),'Basics','plain')}<div class="ilist">${take(rows,K('basics'),4).join('')}</div>${moreBtn(K('basics'),rows.length,4)}</section>`:'';
- const tiles=BG_TILES.map(([k,ic,lab])=>{ const v=rowVal(f,k); return v?`<div class="btile"><span class="ii">${svg(ic)}</span><span class="il">${lab}</span><b>${esc(v)}</b></div>`:''; }).filter(Boolean);
+ const tiles=BG_TILES.map(([k,ic,lab])=>{ let v=rowVal(f,k); if(k==='politics'){ if(isMe&&!polShown()) v=''; else if(v==='Prefer not to say') v=''; else if(v==='Other'){ const c=isMe?S.me.politicsOther:(f.politicsOther||''); if(c&&String(c).trim()) v=String(c).trim(); } } return v?`<div class="btile"><span class="ii">${svg(ic)}</span><span class="il">${lab}</span><b>${esc(v)}</b></div>`:''; }).filter(Boolean);
  L.background=tiles.length?`<section class="psec bgc">${sech(svg('globe'),'Background','plain')}<div class="bgrid">${take(tiles,K('bg'),4).join('')}</div>${moreBtn(K('bg'),tiles.length,4)}</section>`:'';
  const life=pillsFor(f,KEYGROUPS['Lifestyle']), fam=pillsFor(f,KEYGROUPS['Family and future']);
  const pill=x=>`<span class="ipill"><i>${x.ic}</i>${esc(x.t)}</span>`;
@@ -943,7 +952,7 @@ function fieldCard(f){
  }
  if(f.t) return `<div class="fcard"><div class="fl">${esc(f.label)}</div><input type="text" value="${esc(v||'')}" placeholder="${esc(f.ph||'')}" maxlength="60" data-in="ftext" data-v="${f.k}" aria-label="${esc(f.label)}"></div>`;
  const sel=Array.isArray(v)?v:(v?[v]:[]);
- return `<div class="fcard"><div class="fl">${esc(f.label)}${f.multi?'<span class="hint">pick any</span>':''}${f.k==='marriageTl'||f.k==='babyTl'?'<span class="hint">pick one</span>':''}</div><div class="chips">${f.opts.map(o=>`<button class="chip pick${sel.includes(o)?' sel':''}" role="${f.multi?'checkbox':'radio'}" aria-checked="${sel.includes(o)}" data-a="setField" data-v="${f.k}|${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
+ return `<div class="fcard"><div class="fl">${esc(f.label)}${f.multi?'<span class="hint">pick any</span>':''}${f.k==='marriageTl'||f.k==='babyTl'?'<span class="hint">pick one</span>':''}</div><div class="chips">${f.opts.map(o=>`<button class="chip pick${sel.includes(o)?' sel':''}" role="${f.multi?'checkbox':'radio'}" aria-checked="${sel.includes(o)}" data-a="setField" data-v="${f.k}|${esc(o)}">${esc(o)}</button>`).join('')}</div>${f.k==='politics'?polExtra():''}</div>`;
 }
 function interestsBody(){
  const sel=S.me.interests, q=(S._tq||'').toLowerCase();
@@ -1438,12 +1447,14 @@ ACT.setField=v=>{
  const i=v.indexOf('|'), k=v.slice(0,i), o=v.slice(i+1), f=FBY[k]; const cur=S.me.f[k];
  if(f.multi){ const a=Array.isArray(cur)?cur.slice():[]; const j=a.indexOf(o); if(j>=0) a.splice(j,1); else a.push(o); if(a.length) S.me.f[k]=a; else delete S.me.f[k]; }
  else { if(cur===o) delete S.me.f[k]; else S.me.f[k]=o; }
+ if(k==='politics'){ const now=S.me.f.politics; if(!now){ delete S.me.politicsVisible; delete S.me.politicsUserHid; } else if(now==='Prefer not to say') S.me.politicsVisible=false; else S.me.politicsVisible=!S.me.politicsUserHid; }
  FIELDS.filter(x=>x.showIf).forEach(x=>{ if(!x.showIf(S.me.f)) delete S.me.f[x.k]; });
  save(); vibe(6); render();
 };
 ACT.tag=t=>{ const a=S.me.interests, j=a.indexOf(t); if(j>=0) a.splice(j,1); else { if(a.length>=10){ toast('Your Top 10 is full. Remove one first.'); return; } a.push(t); } save(); render(); };
 ACT.addPrompt=()=>ACT.promptPick('w|new');
 ACT.wingman=()=>{ S.me.bio='ER nurse and single dad who runs on tacos, pancakes and bad puns. Looking for someone kind and funny, and up for a long walk after a good meal.'; save(); render(); toast('AI-written draft added. Edit it however you like.'); };
+ACT.polVis=()=>{ if(!S.me.f.politics||S.me.f.politics==='Prefer not to say'){ toast(!S.me.f.politics?'Pick a Politics answer first.':'"Prefer not to say" always stays private.'); return; } const on=polShown(); S.me.politicsVisible=!on; S.me.politicsUserHid=on; save(); vibe(6); render(); };
 /* statements */
 ACT.stShow=id=>{ const s=S.statements.find(x=>x.id===id); if(S.statements.filter(x=>x.state==='shown').length>=5){ toast('Up to 5 show on your profile. Hide one first.'); return; } s.state='shown'; save(); render(); };
 ACT.stHide=id=>{ S.statements.find(x=>x.id===id).state='hidden'; save(); render(); };
@@ -1509,7 +1520,7 @@ ACT.confirmDeleteAccount=()=>{
 };
 
 ACT.setGender=g=>{ S.me.gender=g; if(S.me.f.body&&!bodySet(g).includes(S.me.f.body)) delete S.me.f.body; save(); render(); toast('Body type now uses the '+(g==='woman'?"women's":"men's")+' set.'); };
-ACT.clearField=k=>{ delete S.me.f[k]; save(); render(); };
+ACT.clearField=k=>{ delete S.me.f[k]; if(k==='politics'){ delete S.me.politicsVisible; delete S.me.politicsUserHid; } save(); render(); };
 /* photo captions (item 17) */
 const CAPTION_STARTERS=['My happy place','Proof I can cook','Ask me about this','Best day of the year','Weekend mode','Dad duty','Off-duty mode','Still laughing about this'];
 ACT.capOpen=n=>{ S._capFor=n; const cur=(S.me.captions||{})[n]||''; S._capTxt=cur;
@@ -1722,6 +1733,7 @@ document.addEventListener('input',e=>{
  else if(k==='fwPhone'){ S._fwPhone=v; updFw(); }
  else if(k==='stRelTxt'){ S._stRel=v; updFw(); }
  else if(k==='dist'){ S.filt.dist.max=+v; $('#distTxt').textContent=+v>=100?'Anywhere':v+' mi'; syncRanges(); save(); updateCount(); }
+ else if(k==='polOther'){ const t=v.trim(); if(t) S.me.politicsOther=t; else delete S.me.politicsOther; save(); }
  else if(k==='ftext'){ if(v.trim()) S.me.f[el.dataset.v]=v; else delete S.me.f[el.dataset.v]; save(); const [d,t]=secProgress(curRoute().args[0]); const pr=$('#prog'); if(pr) pr.textContent=d+' of '+t+' done'; }
  else if(k==='tq'){ S._tq=v; render(); const n=$('#tq'); if(n){ n.focus(); n.setSelectionRange(v.length,v.length); } }
  else if(k==='bio'){ S.me.bio=v; save(); }

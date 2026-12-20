@@ -820,3 +820,11 @@ button.pollopt{cursor:pointer}
 .evbar .btn{width:auto;flex:none;min-height:46px;padding:0 18px;font-size:15px}
 .evbar .btn.evdone{background:#0E9F5A;box-shadow:0 8px 22px rgba(14,159,90,.3)}
 #app:has(.evbar) ~ #layer .toast{bottom:calc(var(--tabh) + 92px + var(--safe))}
+
+/* Politics: write-your-own + Visible on profile (Dec 19 2026) */
+.pol-other{margin-top:10px}
+.pol-other label{display:block;margin:0 2px 5px;font-weight:600}
+.pol-vis{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.pol-vis .t{flex:1;min-width:0}
+.pol-vis .t b{display:block;font-size:14px}
+.pol-vis .t .s{display:block;font-size:12px;color:var(--sub);font-weight:500;margin-top:2px}

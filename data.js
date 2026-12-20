@@ -70,7 +70,7 @@ const FIELDS = [
  {k:'ethnicity',sec:'background',label:'Ethnicity',opts:['Black','East Asian','Hispanic or Latino','Middle Eastern','South Asian','White','Mixed','Other'],multi:true,chip:v=>v},
  {k:'religion',sec:'background',label:'Religion',opts:['Christian (general)','Catholic','Baptist','Methodist','Pentecostal','Non-denominational','Orthodox','Lutheran','Presbyterian','Apostolic',"Jehovah's Witness",'Latter-day Saint','Muslim','Jewish','Hindu','Buddhist','Sikh','Spiritual','Agnostic','Atheist','Other'],chip:v=>v},
  {k:'howReligious',sec:'background',label:'How religious',opts:['Not really','Somewhat','Very'],chip:v=>v==='Not really'?'Not really religious':v+' religious'},
- {k:'politics',sec:'background',label:'Politics',opts:['Liberal','Moderate','Conservative','Not political','Other'],chip:v=>'Politics: '+lc(v)},
+ {k:'politics',sec:'background',label:'Politics',opts:['Progressive', 'Liberal', 'Moderate', 'Conservative', 'Libertarian', 'Independent', 'Mixed views', 'Not political', 'Other', 'Prefer not to say'],chip:v=>'Politics: '+lc(v)},
 ];
 const FBY = Object.fromEntries(FIELDS.map(f=>[f.k,f]));
 const SECTIONS = [
