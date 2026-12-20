@@ -147,7 +147,7 @@ function migrate(){
  (S.statements||[]).forEach(st=>{ if(!st.rel&&['Best friend','Friend','Family','Coworker','Roommate'].includes(st.when)) st.rel=st.when; });
  if(!S.dayPass) S.dayPass={likesDay:'',likes:0,wly:0,filters:0};
 }
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} try{ if(typeof scheduleLiveSync==='function') scheduleLiveSync(); }catch(e){} }
 const rank=()=>TIER_RANK[S.tier]||0;
 const isVer=()=>rank()>=1;
 const isPaid=()=>rank()>=2;
@@ -1515,7 +1515,7 @@ function syncAccountFromBackend(){
 async function refreshIdNum(){
  try{ const n=BB()&&await BB().getIdNumber(); if(n){ S.account.idNum=n; save(); render(); } }catch(e){}
 }
-window.addEventListener('bangle-backend-ready',()=>{ if(syncAccountFromBackend()){ save(); render(); refreshIdNum(); } });
+window.addEventListener('bangle-backend-ready',()=>{ if(syncAccountFromBackend()){ save(); render(); refreshIdNum(); } pullLiveState(); });
 
 const emailFormHtml=(mode)=>'<div class="shid-email" style="margin-top:12px;text-align:left">'
  +'<div class="field"><label for="shidEmail">Email</label><input id="shidEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>'
@@ -1812,6 +1812,75 @@ function accountActionsHTML(){
   +'</div>';
 }
 const bbCall=(fn,...args)=>{ try{ const B=window.BangleBackend; if(B&&typeof B[fn]==='function') Promise.resolve(B[fn](...args)).catch(()=>{}); }catch(e){} };
+/* Dec 20 2026: live sync (ready for the separate "bangle" database).
+   Only runs when the live backend is on AND a real (non-guest) account is signed in.
+   Otherwise the app keeps its local state exactly as before (preview / offline / demo). */
+const bbSignedIn=()=>{ try{ const B=BB(); return !!(B&&B.state&&B.state.mode==='live'&&B.state.uid&&!B.state.isGuest); }catch(e){ return false; } };
+const bbSync={timer:null,lastProfile:'',lastStatus:'',busy:false,pending:false,pulledFor:null,lastError:''};
+function liveProfileDoc(){
+ const m=S.me||{}, f={...(m.f||{})};
+ const co={...(m.customOther||{})}; if(m.politicsOther&&!co.politics) co.politics=m.politicsOther;
+ const doc={
+  displayName:String(m.name||'Member').slice(0,40), age:Math.round(+m.age||0), adultConfirmed:true,
+  gender:String(m.gender||''), interestedIn:[...((S.filt&&S.filt.interestedIn&&S.filt.interestedIn.vals)||[])].slice(0,10),
+  city:String(m.city||'').slice(0,80), bio:String(m.bio||'').slice(0,1000),
+  photos:(m.photos||[]).slice(0,9).map(String), photoCount:Math.min(9,(m.photos||[]).length),
+  fields:{...f, nick:m.nick||'', captions:m.captions||{}, order:m.order||[], plan:m.plan||'', dateIdeas:m.dateIdeas||[], favs:m.favs||{}, causes:m.causes||[], voice:m.voice||null, poll:m.poll||null},
+  customOther:co, politicsVisible:typeof polShown==='function'?!!polShown():S.me.politicsVisible!==false,
+  prompts:(m.prompts||[]).slice(0,6).map(p=>Array.isArray(p)?(p[0]+' | '+p[1]):String(p)),
+  interests:(m.interests||[]).slice(0,10).map(String),
+  greenFlags:(m.green||[]).filter(Boolean).slice(0,3).map(String), redFlags:(m.red||[]).filter(Boolean).slice(0,3).map(String),
+  showOnlineNow:!!S.showOnline, showFoundingBadge:S.showFounding!==false, incognito:!!S.incognito,
+ };
+ return JSON.parse(JSON.stringify(doc));
+}
+async function pushLiveProfile(force){
+ if(!bbSignedIn()) return;
+ const d=liveProfileDoc(); if(!(d.age>=21)) return;
+ const sig=JSON.stringify(d); if(!force&&sig===bbSync.lastProfile) return;
+ try{ const r=await BB().saveProfile(d); if(r&&r.ok){ bbSync.lastProfile=sig; bbSync.lastError=''; } else bbSync.lastError=(r&&(r.message||r.reason))||'profile not saved'; }
+ catch(e){ bbSync.lastError=String(e&&e.message||e); }
+}
+async function pushLiveStatus(){
+ if(!bbSignedIn()) return;
+ const a=acctStatus(); const sig=JSON.stringify([a.status,a.breakUntil,a.awayNote,a.breakLen,!!a.pausePaidBand]);
+ if(sig===bbSync.lastStatus) return;
+ bbSync.lastStatus=sig;
+ try{
+  await pushLiveProfile(false);
+  let r;
+  if(a.status==='break') r=await BB().startBreak(BREAK_LEN[a.breakLen]?a.breakLen:'24h',a.awayNote||'');
+  else if(a.status==='paused') r=await BB().pauseAccount({pausePaidBand:!!a.pausePaidBand});
+  else { const cur=await BB().getAccountStatus(); const cs=cur&&cur.status&&cur.status.accountStatus; r=cs==='break'?await BB().endBreak():cs==='paused'?await BB().unpauseAccount():{ok:true}; }
+  if(r&&!r.ok&&!r.demo) bbSync.lastError=r.message||'status not saved';
+ }catch(e){ bbSync.lastError=String(e&&e.message||e); }
+}
+async function pullLiveState(){
+ if(!bbSignedIn()) return;
+ const uid=BB().state.uid; if(bbSync.pulledFor===uid) return; bbSync.pulledFor=uid;
+ try{
+  const lp=await BB().loadProfile(uid);
+  if(lp&&lp.ok&&!lp.profile){ await pushLiveProfile(true); }
+  else if(lp&&lp.ok&&lp.profile){ bbSync.lastProfile=JSON.stringify(liveProfileDoc()); }
+  const st=await BB().getAccountStatus();
+  if(st&&st.ok&&st.status){
+   const s=st.status, a=acctStatus();
+   if(lp&&lp.profile){
+    if(s.accountStatus==='break'){ const len=a.breakLen&&BREAK_LEN[a.breakLen]?a.breakLen:'24h'; S.acctStatus={status:'break',breakLen:len,breakUntil:s.breakUntil||Date.now(),awayNote:s.breakAwayNote||'',pausedAt:0,pausePaidBand:false}; }
+    else if(s.accountStatus==='paused'){ S.acctStatus={status:'paused',breakLen:'',breakUntil:0,awayNote:'',pausedAt:s.pausedAt||Date.now(),pausePaidBand:!!s.pausePaidBand}; }
+    else { S.acctStatus={status:'active',breakLen:'',breakUntil:0,awayNote:'',pausedAt:0,pausePaidBand:false}; }
+    save(); render();
+   }
+   const b=acctStatus(); bbSync.lastStatus=JSON.stringify([b.status,b.breakUntil,b.awayNote,b.breakLen,!!b.pausePaidBand]);
+  }
+ }catch(e){ bbSync.lastError=String(e&&e.message||e); }
+}
+function scheduleLiveSync(){
+ if(!bbSignedIn()) return;
+ clearTimeout(bbSync.timer);
+ bbSync.timer=setTimeout(async()=>{ if(bbSync.busy){ bbSync.pending=true; return; } bbSync.busy=true; try{ await pushLiveProfile(false); await pushLiveStatus(); } finally{ bbSync.busy=false; if(bbSync.pending){ bbSync.pending=false; scheduleLiveSync(); } } },1200);
+}
+
 
 /* Take a break sheet */
 let BRK={len:'24h',note:''};
@@ -2134,5 +2203,5 @@ load();
 applyAccent();
 stack=[location.hash||''];
 render();
-window.__bangle={get state(){return S;},INFO,WEEKLY_SO,save,render,go,dbg(){return PEOPLE.map(p=>{const e=evalP(p);return [p.id,e.score,e.pref,e.deal,e.hidden?'H':'']})}};
+window.__bangle={liveSync:bbSync,liveSignedIn:bbSignedIn,liveProfileDoc,get state(){return S;},INFO,WEEKLY_SO,save,render,go,dbg(){return PEOPLE.map(p=>{const e=evalP(p);return [p.id,e.score,e.pref,e.deal,e.hidden?'H':'']})}};
 })();
