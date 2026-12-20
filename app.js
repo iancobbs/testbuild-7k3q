@@ -99,7 +99,7 @@ const defState=()=>({
  unread:{kenji:1},closed:['nia','leo','andre'],blocked:[],reports:[],
  bal:{standouts:0,boosts:0,spotlights:0,openers:0},weeklyStandout:1,foundingTier:'',showFounding:true,so:{day:'',sig:'',ids:[]},soAct:{},adFree:false,adFreeDays:0,
  notify:{outTonight:false,double:false,events:false,group:false},
- account:{signedIn:false,provider:'',idNum:482193},
+ account:{signedIn:true,provider:'Phone number',idNum:482193,linked:['Phone number'],everSignedIn:false},
  statements:[
   {id:'s1',name:'Jordan P.',v:true,rel:'Best friend',when:'Joined with your link · 2 days ago',text:'Best dad I know. He\'ll talk your ear off about tacos, then quietly fix whatever you were stressing about.',state:'pending'},
   {id:'s2',name:'Keisha W.',v:true,rel:'Friend',when:'Friend',text:'Marc is the friend who shows up with soup when you\'re sick. Fair warning: he will bring up pancakes within five minutes.',state:'shown'},
@@ -118,7 +118,14 @@ function deepMerge(base,over){
  for(const k of Object.keys(over)){ out[k]= (k in base && base[k] && typeof base[k]==='object' && !Array.isArray(base[k]) && typeof over[k]==='object' && over[k]!==null && !Array.isArray(over[k])) ? deepMerge(base[k],over[k]) : over[k]; }
  return out;
 }
-function load(){ try{ const j=JSON.parse(localStorage.getItem(KEY)); S=j?deepMerge(defState(),j):defState(); }catch(e){ S=defState(); } meFavs(); migrate(); if(S.signedUp) syncFounding(); }
+function load(){ try{ const j=JSON.parse(localStorage.getItem(KEY)); S=j?deepMerge(defState(),j):defState(); }catch(e){ S=defState(); } meFavs(); migrate(); migrateFrontDoor(); if(S.signedUp) syncFounding(); }
+/* Dec 19 2026: sign-in is the front door. Older test-build saves that already finished sign-up become signed in with their phone number. */
+function migrateFrontDoor(){
+ const a=S.account=S.account||{};
+ if(!Array.isArray(a.linked)) a.linked=a.signedIn&&a.provider?[a.provider]:[];
+ if(S.signedUp&&!a.everSignedIn){ a.signedIn=true; a.provider=a.provider||'Phone number'; if(!a.linked.length) a.linked=[a.provider]; a.everSignedIn=true; }
+ if(S.signedUp&&!a.signedIn){ S.signedUp=false; }
+ }
 /* 05b: move answers saved by older test builds onto the new height, body type and order fields */
 const ORDER_KEYS=['prompts','voice','poll','dates','flags','favs','plan','friends'];
 const ORDER_NAMES={prompts:'Prompts',voice:'Voice prompt',poll:'Pick the best one (poll)',dates:'Date ideas',flags:'Green and red flags',favs:'My Favorites',plan:'My 5-year plan',friends:'From friends'};
@@ -395,28 +402,7 @@ function authStackHtml(actionName){
  </div>`;
 }
 
-SCR.signup=(a,q)=>{
- if(q.step==='code') return {tab:null,html:`<div class="pad" style="padding-top:8px"><button class="ibtn" data-a="back" data-v="#/signup" aria-label="Back">${svg('back')}</button>
-  <h1 class="mt12">Enter your code</h1><p class="sub mt8">We texted a 6-digit code to ${esc(S.phone)}.</p>
-  <div class="field mt16"><label for="code">6-digit code</label><input id="code" inputmode="numeric" maxlength="6" value="123456" autocomplete="one-time-code"></div>
-  <p class="small sub">Test build: any code works. No text is really sent.</p>
-  <button class="btn mt16" data-a="signedUp">Continue</button></div>`};
- return {tab:null,html:`<div class="pad" style="padding-top:36px">
-  <img src="${accIcon()}" width="64" height="64" style="border-radius:18px;box-shadow:var(--shadow)" alt="">
-  <div class="sub mt24" style="font-size:17px">Welcome to</div>
-  <div class="brand" style="font-size:52px;line-height:1;margin-top:2px">Bangle</div>
-  <div class="sub mt8">Meet real people near you.</div>
-  <div class="label g mt24" style="font-size:10.5px">PHONE NUMBER</div>
-  <div class="field mt4" style="display:flex;gap:10px;align-items:center;padding:6px 14px"><b>US +1</b><input id="phone" type="tel" inputmode="tel" data-in="phone" value="${esc(S.phone)}" aria-label="Phone number" style="padding:8px 0"></div>
-  <button class="btn mt12" data-a="phoneNext">Text me a code</button>
-  <div class="center sub small" style="margin:14px 0">or</div>
-  ${authStackHtml('oauth')}
-  <div class="card mt16" style="padding:12px 14px"><b>Good to know</b>
-   <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>You must be 18 or older.</div>
-   <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Safety tools are free for everyone.</div>
-   <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Verify next to unlock the full app.</div></div>
-  <p class="center tiny sub">By continuing you agree to the Terms and Privacy Policy.</p></div>`};
-};
+SCR.signup=(a,q)=>({tab:null,html:frontSignInHtml(q)});
 
 SCR.verify=(a,q)=>{
  const s=q.s;
@@ -1204,17 +1190,17 @@ SCR.icons=()=>{
 SCR.settings=()=>{
  const t=tierObj();
  return {tab:null,html:`${topbar('Settings','#/me')}<div class="pad" style="padding-top:0">
-  <div class="label g" style="margin:2px 4px 6px">HELP</div><div class="list"><button class="li" style="background:var(--acc-soft)" data-a="go" data-v="#/intro/1?r=1"><span class="t">Replay intro / how-to<span class="s">Watch the logo screens and the quick tour again</span></span>${svg('undo','style="width:20px;color:var(--acc-t)"')}</button></div>
+  <div class="label g" style="margin:2px 4px 6px">HELP</div><div class="list"><button class="li" style="background:var(--acc-soft)" data-a="go" data-v="#/intro/1?r=1"><span class="t">Replay intro / how-to<span class="s">Watch the logo screens, the quick tour and the Sign in screen again</span></span>${svg('undo','style="width:20px;color:var(--acc-t)"')}</button></div>
   <div class="label g" style="margin:2px 4px 6px">ACCOUNT</div>
   <div class="acct-card" role="region" aria-label="Account">
    <span class="acct-av" aria-hidden="true">${svg('person')}</span>
    <div class="acct-meta">
     <div class="acct-title">Account</div>
-    <div class="acct-sub"><span>ID #${S.account.idNum}</span><span class="acct-pill${S.account.signedIn?' in':''}">${S.account.signedIn?'Signed in':'Guest'}</span></div>
+    <div class="acct-sub"><span>ID #${S.account.idNum}</span><span class="acct-pill${S.account.signedIn?' in':''}">${S.account.signedIn?'Signed in · '+esc(S.account.provider||'Account'):'Signed out'}</span></div>
    </div>
-   ${S.account.signedIn?`<button type="button" class="acct-btn" data-a="openAccountManage">Manage</button>`:`<button type="button" class="acct-btn" data-a="openSignIn">Sign in</button>`}
+   <button type="button" class="acct-btn" data-a="openAccountManage">Manage</button>
   </div>
-  <div class="list"><div class="li"><span class="t">Phone number</span><span class="v">${esc(S.phone)}</span></div><button class="li" data-a="openRedeem"><span class="t">Redeem code<span class="s">Enter a coupon code or a subscriber perk code</span></span>${svg('chev','class="chev"')}</button><button class="li" data-a="go" data-v="#/shop"><span class="t">My band</span><span class="v">${t.code}</span>${svg('chev','class="chev"')}</button></div>
+  <div class="list"><div class="li"><span class="t">Phone number</span><span class="v">${esc(S.phone)}</span></div><button class="li" data-a="openRedeem"><span class="t">Redeem code<span class="s">Enter a coupon code or a subscriber perk code</span></span>${svg('chev','class="chev"')}</button><button class="li" data-a="previewSignIn"><span class="t">Preview sign-in screen<span class="s">See the Sign in screen people get when they open Bangle</span></span>${svg('chev','class="chev"')}</button><button class="li" data-a="go" data-v="#/shop"><span class="t">My band</span><span class="v">${t.code}</span>${svg('chev','class="chev"')}</button></div>
   <div class="label g" style="margin:2px 4px 6px">PRIVACY</div><div class="list">
    <div class="li"><span class="t">Incognito<span class="s">Only people you like can see you</span></span>${tog(isVer()&&S.incognito,'tgl','incognito',!isVer(),'Incognito')}</div>
    <div class="li"><span class="t">QR code on my band<span class="s">Off turns it into a plain download link</span></span>${tog(S.qrBand,'tgl','qrBand',false,'QR code on my band')}</div>
@@ -1230,7 +1216,7 @@ SCR.settings=()=>{
    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><b>Test mode: my profile is a</b><div class="sub small" style="margin:2px 0 8px">Changes which body type set you pick from in Edit profile.</div><div class="seg" role="radiogroup" aria-label="My profile is a">${[['man','Man'],['woman','Woman']].map(([g,l])=>`<button class="${S.me.gender===g?'on':''}" role="radio" aria-checked="${S.me.gender===g}" data-a="setGender" data-v="${g}">${l}</button>`).join('')}</div>
    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><div class="row gap8" style="flex-wrap:wrap">
    <button class="btn sec sm" data-a="testLikes">Use up likes (24 of 25)</button><button class="btn sec sm" data-a="resetDeck">Bring people back</button><button class="btn sec sm" data-a="testNewDay">New day: refresh Showcase</button><button class="btn sec sm" data-a="testIncoming">Pretend Diego calls</button><button class="btn danger sm" data-a="resetAll">Reset all test data</button></div></div>
-  <div class="center sub tiny mt16">Bangle test build · ${t.name} (${t.code})<br><button style="color:#D5283A;font-weight:700;padding:10px" data-a="logout">Log out</button></div></div>`};
+  <div class="center sub tiny mt16">Bangle test build · ${t.name} (${t.code})<br><button style="color:#D5283A;font-weight:700;padding:10px" data-a="signOutAccount">Sign out</button></div></div>`};
 };
 SCR.blocked=()=>{ const l=S.blocked.map(P).filter(Boolean); return {tab:null,html:`${topbar('Blocked people','#/settings')}<div class="pad" style="padding-top:0">${l.length?`<div class="list">${l.map(p=>`<div class="li"><span class="av sm" style="${avStyle(p)}"></span><span class="t">${esc(p.name)}, ${p.age}</span><button class="btn sec sm" data-a="unblock" data-v="${p.id}">Unblock</button></div>`).join('')}</div>`:'<div class="empty"><div class="em">🛡️</div><h2>No one blocked</h2><p>People you block can\'t see or contact you.</p></div>'}</div>`}; };
 
@@ -1297,9 +1283,9 @@ function render(){
  timers.forEach(clearTimeout); timers=[];
  const view=$('#view'); const r=parseHash(); let name=r.name;
  if(!name){ replaceHash(!S.seenIntro?'#/intro/1':!S.signedUp?'#/signup':'#/discover'); return; }
- const open=['intro','howto','signup','verify'];
+ const open=['intro','howto','signup'];
  if(!S.signedUp&&!open.includes(name)){ replaceHash('#/signup'); return; }
- if(S.signedUp&&name==='signup'&&!r.q.step&&false){ }
+ if(S.signedUp&&S.account.signedIn&&name==='signup'&&!r.q.preview){ replaceHash('#/discover'); return; }
  const fn=SCR[name]; if(!fn){ replaceHash('#/discover'); return; }
  const out=fn(r.args,r.q);
  if(out.redirect){ replaceHash(out.redirect); return; }
@@ -1340,12 +1326,12 @@ ACT.tgl=k=>{
 /* sign-up */
 ACT.phoneNext=()=>{ const d=(S.phone||'').replace(/\D/g,''); if(d.length<10){ toast('Enter a 10-digit phone number.'); return; } go('#/signup?step=code'); };
 ACT.signedUp=()=>{ const c=($('#code')||{}).value||''; if(c.replace(/\D/g,'').length<6){ toast('Enter the 6-digit code. Any 6 digits work here.'); return; } S.signedUp=true; save(); replaceHash('#/verify'); };
-ACT.oauth=v=>{ S.signedUp=true; save(); toast('Signed in with '+v+' (pretend)'); replaceHash('#/verify'); };
+ACT.oauth=v=>{ S.signedUp=true; S.account={...S.account,signedIn:true,provider:v,everSignedIn:true}; save(); toast('Signed in with '+v+' (pretend)'); replaceHash('#/verify'); };
 ACT.faceScan=()=>{ S._face=!S._face; render(); };
 ACT.verifyGo=()=>{ if(!S._face) return; go('#/verify?s=id'); };
 ACT.notNow=()=>openSheet(`<h2>Continue on Free (GA)?</h2><p class="sub" style="margin:4px 0 12px">You can verify any time. On Free you get:</p>${['25 likes a day','Age, distance, interested-in and looking-for filters','Chat with anyone you match (free, either person can go first)','Safety tools, always free'].map(t=>`<div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>${t}</div>`).join('')}<button class="btn mt12" data-a="sheetgo" data-v="#/verify">Get Verified for $1</button><button class="btn sec mt8" data-a="contFree">Continue on Free (GA)</button>`);
 ACT.contFree=()=>closeSheet(()=>replaceHash('#/discover'));
-ACT.howtoDone=v=>{ S.seenIntro=true; save(); const r=curRoute(); if(r.q.first) replaceHash(v); else ACT.back(v); };
+ACT.howtoDone=v=>{ S.seenIntro=true; save(); const r=curRoute(); if(r.q.first) replaceHash(v); else if(S.signedUp&&S.account.signedIn) replaceHash('#/signup?preview=1'); else replaceHash('#/signup'); };
 /* swipe */
 ACT.swipeBtn=d=>{ if(deck().length) commitSwipe(d); };
 ACT.undo=()=>{
@@ -1515,7 +1501,7 @@ ACT.btFiltSex=sex=>{ S._btFiltSex=sex; render(); };
 /* ---------- Phase 3: real sign-in through the shared Steady Hand ID backend, with demo fallback ---------- */
 const BB=()=>window.BangleBackend;
 const bbLive=()=>!!(BB()&&BB().state&&BB().state.mode==='live');
-const PROV_NAME={'google.com':'Google','apple.com':'Apple','password':'Steady Hand ID'};
+const PROV_NAME={'google.com':'Google','apple.com':'Apple','password':'Steady Hand ID','phone':'Phone number'};
 function syncAccountFromBackend(){
  const b=BB(); if(!b||!b.state||b.state.mode!=='live') return false;
  const st=b.state;
@@ -1534,29 +1520,189 @@ const emailFormHtml=(mode)=>'<div class="shid-email" style="margin-top:12px;text
  +'<div id="shidErr" class="small" role="alert" style="color:#D5283A;min-height:18px;margin-top:6px"></div>'
  +(mode==='create'
   ?'<button type="button" class="btn mt8" data-a="shidCreate">Create account</button><button type="button" class="btn quiet mt8" data-a="shidEmailForm" data-v="signin">I already have an account</button>'
+  :mode==='link'?'<button type="button" class="btn mt8" data-a="connectShid">Connect Steady Hand ID</button>'
   :'<button type="button" class="btn mt8" data-a="shidSignIn">Sign in</button><button type="button" class="btn sec mt8" data-a="shidEmailForm" data-v="create">Create a Steady Hand ID</button><button type="button" class="btn quiet mt8" data-a="shidReset">Forgot password?</button>')
  +'</div>';
-const signInSheetHtml=(extra='')=>'<h2>Sign in</h2><p class="sub small" style="margin:4px 0 4px">Keep your Bangle profile, band, and settings across devices.</p>'+authStackHtml('signInProvider')+(extra||'')+'<button type="button" class="auth-guest" data-a="sheetclose">Continue as guest</button>';
+/* ---------- Dec 19 2026: front-door Sign in screen (Ian) ----------
+   Sign in is the first thing after the intro logos and how-to. Four equal ways in:
+   Continue with phone number (phone + 6-digit text code), Apple, Google, Steady Hand ID.
+   No guest dating: there is no "Continue as guest". Settings -> Account is for Connected accounts. */
+const PROV_IDS={'Phone number':'phone','Apple':'apple.com','Google':'google.com','Steady Hand ID':'password'};
+const PHONE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>';
+const SI={panel:null,step:'number',num:'',emailMode:'signin',link:null,confirm:null,busy:false};
+const siPreview=()=>!!curRoute().q.preview && S.signedUp && S.account.signedIn;
+function fmtPhone(v){
+ let d=String(v||'').replace(/\D/g,'');
+ if(d.length===11&&d[0]==='1') d=d.slice(1);
+ d=d.slice(0,10);
+ if(d.length<4) return d;
+ if(d.length<7) return '('+d.slice(0,3)+') '+d.slice(3);
+ return '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);
+}
+const linkedList=()=>{ const a=S.account; if(!Array.isArray(a.linked)) a.linked=a.signedIn&&a.provider?[a.provider]:[]; return a.linked; };
 
-ACT.openSignIn=()=>{ openSheet(signInSheetHtml()); };
-ACT.shidEmailForm=mode=>{ openSheet(signInSheetHtml(emailFormHtml(mode==='create'?'create':'signin'))); };
+function signInStackHtml(){
+ return `<div class="auth-stack">
+  <button type="button" class="auth-btn auth-btn-phone${SI.panel==='phone'?' on':''}" data-a="phoneOpen" aria-expanded="${SI.panel==='phone'}">${PHONE_SVG}<span>Continue with phone number</span></button>
+  ${SI.panel==='phone'?phonePanelHtml('signin'):''}
+  <button type="button" class="auth-btn auth-btn-apple" data-a="signInProvider" data-v="Apple">${APPLE_SVG}<span>Sign in with Apple</span></button>
+  <button type="button" class="auth-btn auth-btn-google" data-a="signInProvider" data-v="Google">${GOOGLE_SVG}<span>Sign in with Google</span></button>
+  <button type="button" class="shid-btn" data-a="signInProvider" data-v="Steady Hand ID"><img class="shid-btn__icon" src="assets/shid/sha-id-hand-white.svg" alt="" aria-hidden="true"><span>Sign in with Steady Hand ID</span></button>
+  ${SI.panel==='email'?emailFormHtml(SI.emailMode):''}
+ </div>`;
+}
+function phonePanelHtml(ctx){
+ const link=ctx==='link';
+ const demoNote=bbLive()?'':`<p class="small sub phone-demo">Demo: text codes switch on once live accounts are connected. For now, any 6-digit code works here, and no text is sent.</p>`;
+ const err='<div id="phoneErr" class="small" role="alert" style="color:#D5283A;min-height:18px;margin-top:2px"></div><div id="phoneRecaptcha"></div>';
+ if(SI.step==='code') return `<div class="phone-flow" id="phoneFlow">
+  <p class="small" style="margin:0 0 8px"><b>${link?'Connect your phone number':'Enter your code'}</b></p>
+  <p class="small sub" style="margin:0 0 8px">We texted a 6-digit code to ${esc(SI.num)}.</p>
+  <div class="field"><label for="phoneCode">6-digit code</label><input id="phoneCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></div>
+  ${err}
+  <button type="button" class="btn" data-a="phoneVerify">${link?'Verify &amp; connect':'Verify &amp; sign in'}</button>
+  <div class="phone-links"><button type="button" data-a="phoneChange">Change number</button><span aria-hidden="true">·</span><button type="button" data-a="phoneResend">Resend code</button></div>
+  ${demoNote}
+ </div>`;
+ return `<div class="phone-flow" id="phoneFlow">
+  <p class="small" style="margin:0 0 8px"><b>${link?'Connect your phone number':'Sign in with your phone number'}</b></p>
+  <div class="field" style="display:flex;gap:10px;align-items:center;padding:6px 14px"><b>US +1</b><input id="phoneSignNum" type="tel" inputmode="tel" autocomplete="tel" data-in="phoneSign" placeholder="(313) 555-0142" value="${esc(SI.num)}" aria-label="Phone number" style="padding:8px 0"></div>
+  ${err}
+  <button type="button" class="btn" data-a="phoneSend">Send 6-digit code</button>
+  ${demoNote}
+ </div>`;
+}
+function frontSignInHtml(q){
+ const preview=!!q.preview && S.signedUp && S.account.signedIn;
+ return `<div class="pad signin-front" style="padding-top:${preview?'8':'36'}px">
+  ${preview?`<div class="row"><button class="ibtn" data-a="previewDone" aria-label="Back to Settings">${svg('back')}</button><span class="sp"></span><span class="acct-pill">Preview</span></div>`:''}
+  <img src="${accIcon()}" width="64" height="64" style="border-radius:18px;box-shadow:var(--shadow)${preview?';margin-top:10px':''}" alt="">
+  <div class="sub mt24" style="font-size:17px">Welcome to</div>
+  <div class="brand" style="font-size:52px;line-height:1;margin-top:2px">Bangle</div>
+  <div class="sub mt8">Meet real people near you. Sign in to get started.</div>
+  ${signInStackHtml()}
+  <div class="card mt16" style="padding:12px 14px"><b>Good to know</b>
+   <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>You must be 18 or older.</div>
+   <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Safety tools are free for everyone.</div>
+   <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Verify next to unlock the full app.</div></div>
+  <p class="center tiny sub">By continuing you agree to the Terms and Privacy Policy.</p>
+  ${preview?`<button type="button" class="btn sec mt8" data-a="previewDone">Back to Settings</button>`:''}
+ </div>`;
+}
+function rerenderSignIn(){ const y=$('#view').scrollTop; render(); $('#view').scrollTop=y; }
+const phoneErr=msg=>{ const e=$('#phoneErr'); if(e) e.textContent=msg||''; };
+
+/* where to go after signing in from the front door */
+function enterAfterSignIn(label,demo){
+ const firstTime=!S.account.everSignedIn;
+ S.account={...S.account,signedIn:true,provider:label,everSignedIn:true};
+ const L=linkedList(); if(!L.includes(label)) L.push(label);
+ S.signedUp=true; SI.panel=null; SI.step='number'; SI.confirm=null;
+ save();
+ const to=firstTime?'#/verify':'#/discover';
+ replaceHash(to);
+ setTimeout(()=>toast('Signed in with '+label+(demo?' (demo). Real sign-in switches on once this test site is approved for live accounts.':'.')),120);
+}
+
+ACT.previewSignIn=()=>{ SI.panel=null; SI.step='number'; go('#/signup?preview=1'); };
+ACT.previewDone=()=>{ SI.panel=null; SI.step='number'; replaceHash('#/settings'); };
+ACT.phoneOpen=()=>{ if(SI.panel==='phone'){ SI.panel=null; } else { SI.panel='phone'; if(SI.step!=='code') SI.step='number'; } rerenderSignIn(); if(SI.panel==='phone'){ const f=$('#phoneSignNum')||$('#phoneCode'); if(f) setTimeout(()=>f.focus(),60); } };
+
+ACT.phoneSend=async()=>{
+ const raw=(($('#phoneSignNum')||{}).value||SI.num||'');
+ const d=raw.replace(/\D/g,'');
+ if(!(d.length===10||(d.length===11&&d[0]==='1'))){ phoneErr('Enter a 10-digit phone number.'); return; }
+ SI.num=fmtPhone(raw);
+ const link=SI.link==='Phone number';
+ if(bbLive()){
+  phoneErr('');
+  const r=await BB().startPhoneSignIn(SI.num,'phoneRecaptcha',{link});
+  if(!r.ok){ if(r.demo){ phoneErr('Text-code sign-in is not switched on for this test site yet.'); return; } phoneErr(r.message); return; }
+  SI.confirm=r.confirmationResult;
+ }
+ SI.step='code';
+ if(link){ openConnectedSheet(); } else rerenderSignIn();
+ const f=$('#phoneCode'); if(f) setTimeout(()=>f.focus(),80);
+};
+ACT.phoneChange=()=>{ SI.step='number'; SI.confirm=null; if(SI.link==='Phone number') openConnectedSheet(); else rerenderSignIn(); };
+ACT.phoneResend=async()=>{
+ if(bbLive()){ const r=await BB().startPhoneSignIn(SI.num,'phoneRecaptcha',{link:SI.link==='Phone number'}); if(!r.ok){ phoneErr(r.message||'Could not resend the code.'); return; } SI.confirm=r.confirmationResult; toast('New code sent to '+SI.num+'.'); return; }
+ toast('Demo: no text is sent. Any 6-digit code works.');
+};
+ACT.phoneVerify=async()=>{
+ const c=((($('#phoneCode')||{}).value)||'').replace(/\D/g,'');
+ if(c.length!==6){ phoneErr('Enter the 6-digit code.'); return; }
+ const link=SI.link==='Phone number';
+ if(bbLive()){
+  const r=await BB().confirmPhoneCode(SI.confirm,c,{link});
+  if(!r.ok){ if(r.existingAccount){ handleAuthResult(r,'Phone number'); return; } phoneErr(r.message||'That code did not work.'); return; }
+ }
+ if(link){
+  SI.link=null; SI.panel=null; SI.step='number';
+  if(!linkedList().includes('Phone number')) linkedList().push('Phone number');
+  S.phone=SI.num; save();
+  openConnectedSheet(); setTimeout(()=>toast('Phone number connected'+(bbLive()?'':' (demo)')+'.'),80);
+  return;
+ }
+ S.phone=SI.num;
+ enterAfterSignIn('Phone number',!bbLive());
+};
+
+/* ---------- Connected accounts (Settings -> Account -> Manage) ---------- */
+function connectedSheetHtml(){
+ const L=linkedList();
+ const rows=['Phone number','Apple','Google','Steady Hand ID'].map(m=>{
+  const on=L.includes(m);
+  const detail=m==='Phone number'&&on&&S.phone?`<span class="s">${esc(S.phone)}</span>`:'';
+  return `<div class="li conn-row"><span class="conn-ic" aria-hidden="true">${m==='Apple'?APPLE_SVG:m==='Google'?GOOGLE_SVG:m==='Phone number'?PHONE_SVG:`<img src="assets/shid/sha-id-hand-white.svg" alt="" style="width:24px;height:24px;background:#1FA7B8;border-radius:7px;padding:2px">`}</span><span class="t">${m}${detail}</span>${on?`<span class="acct-pill in">Connected</span>`:`<button type="button" class="acct-btn" data-a="connectMethod" data-v="${m}">Connect</button>`}</div>`;
+ }).join('');
+ const phoneLink=SI.link==='Phone number'&&SI.panel==='phone'?phonePanelHtml('link'):'';
+ const emailLink=SI.link==='Steady Hand ID'?emailFormHtml('link'):'';
+ return '<h2>Connected accounts</h2><p class="sub small" style="margin:4px 0 10px">Sign-in methods connected to your Bangle account. Connect another so you can always get back in.</p>'
+  +'<div class="list"><div class="li"><span class="t">Account ID</span><span class="v">ID #'+S.account.idNum+'</span></div><div class="li"><span class="t">Status</span><span class="v">Signed in · '+esc(S.account.provider||'Account')+'</span></div></div>'
+  +'<div class="label g" style="margin:12px 4px 6px">SIGN-IN METHODS</div><div class="list conn-list">'+rows+'</div>'
+  +phoneLink+emailLink
+  +'<button type="button" class="btn sec mt12" data-a="signOutAccount">Sign out</button><button type="button" class="btn mt8" style="background:#D5283A;color:#fff" data-a="askDeleteAccount">Delete my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Close</button>';
+}
+function openConnectedSheet(){ openSheet(connectedSheetHtml()); }
+ACT.connectMethod=async m=>{
+ if(linkedList().includes(m)) return;
+ if(m==='Phone number'){ SI.link='Phone number'; SI.panel='phone'; SI.step='number'; SI.num=''; openConnectedSheet(); return; }
+ if(m==='Steady Hand ID'){ SI.link='Steady Hand ID'; SI.panel=null; openConnectedSheet(); return; }
+ if(bbLive()){
+  const r=m==='Apple'?await BB().signInWithApple():await BB().signInWithGoogle();
+  if(!(r&&r.ok)){ toast((r&&r.message)||('Could not connect '+m+'.')); return; }
+ }
+ linkedList().push(m); save();
+ openConnectedSheet(); setTimeout(()=>toast(m+' connected'+(bbLive()?'':' (demo)')+'.'),80);
+};
+ACT.connectShid=()=>{
+ const {email,pass}=shidVals();
+ if(!email||pass.length<6){ shidErr('Enter your email and a password with at least 6 characters.'); return; }
+ SI.link=null;
+ if(!linkedList().includes('Steady Hand ID')) linkedList().push('Steady Hand ID');
+ save(); openConnectedSheet(); setTimeout(()=>toast('Steady Hand ID connected'+(bbLive()?'':' (demo)')+'.'),80);
+};
+
+ACT.shidEmailForm=mode=>{ if(SI.link==='Steady Hand ID'){ openConnectedSheet(); return; } SI.emailMode=mode==='create'?'create':'signin'; SI.panel='email'; rerenderSignIn(); };
 const shidErr=msg=>{ const e=$('#shidErr'); if(e) e.textContent=msg||''; };
 const shidVals=()=>({email:(($('#shidEmail')||{}).value||'').trim(),pass:(($('#shidPass')||{}).value||'')});
 
 function finishSignIn(providerLabel){
- syncAccountFromBackend(); save();
- closeSheet(()=>{ render(); refreshIdNum(); setTimeout(()=>toast('Signed in with '+providerLabel+'.'),80); });
+ syncAccountFromBackend();
+ enterAfterSignIn(providerLabel,false);
+ refreshIdNum();
 }
 function handleAuthResult(r,providerLabel){
  if(r&&r.ok){ finishSignIn(providerLabel); return; }
  if(r&&r.existingAccount){
   window._bbPending=r;
-  openSheet('<h2>This sign-in already has an account</h2><p class="sub small" style="margin:6px 0 14px">Switch to it? Anything saved only as a guest on this device will be replaced.</p><button type="button" class="btn" data-a="shidSwitch" data-v="'+esc(providerLabel)+'">Switch to my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Stay a guest</button>');
+  openSheet('<h2>This sign-in already has an account</h2><p class="sub small" style="margin:6px 0 14px">Switch to it? Your Bangle profile on that account will open.</p><button type="button" class="btn" data-a="shidSwitch" data-v="'+esc(providerLabel)+'">Switch to my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Cancel</button>');
   return;
  }
- if(r&&r.demo){ toast(providerLabel+' sign-in is not switched on for this test site yet. You are still in demo mode.'); return; }
+ if(r&&r.demo){ toast(providerLabel+' sign-in is not switched on for this test site yet.'); return; }
  const msg=(r&&r.message)||'Something went wrong. Please try again.';
- if($('#shidErr')) shidErr(msg); else toast(msg);
+ if($('#shidErr')) shidErr(msg); else if($('#phoneErr')) phoneErr(msg); else toast(msg);
 }
 ACT.shidSwitch=async label=>{
  const p=window._bbPending||{}; window._bbPending=null;
@@ -1568,13 +1714,8 @@ ACT.shidSwitch=async label=>{
 };
 
 ACT.signInProvider=async prov=>{
- if(prov==='Steady Hand ID'){ ACT.shidEmailForm('signin'); return; }
- if(!bbLive()){
-  S.account={...S.account,signedIn:true,provider:prov};
-  save();
-  closeSheet(()=>{ render(); setTimeout(()=>toast('Signed in with '+prov+' (demo). Real sign-in switches on once this test site is approved for live accounts.'),80); });
-  return;
- }
+ if(prov==='Steady Hand ID'){ SI.panel=SI.panel==='email'?null:'email'; SI.emailMode='signin'; rerenderSignIn(); return; }
+ if(!bbLive()){ enterAfterSignIn(prov,true); return; }
  toast('Opening '+prov+'...');
  const r=prov==='Apple'?await BB().signInWithApple():await BB().signInWithGoogle();
  handleAuthResult(r,prov);
@@ -1582,12 +1723,7 @@ ACT.signInProvider=async prov=>{
 ACT.shidSignIn=async()=>{
  const {email,pass}=shidVals();
  if(!email||!pass){ shidErr('Enter your email and password.'); return; }
- if(!bbLive()){
-  S.account={...S.account,signedIn:true,provider:'Steady Hand ID'};
-  save();
-  closeSheet(()=>{ render(); setTimeout(()=>toast('Signed in with Steady Hand ID (demo). Real sign-in switches on once this test site is approved for live accounts.'),80); });
-  return;
- }
+ if(!bbLive()){ enterAfterSignIn('Steady Hand ID',true); return; }
  shidErr('');
  const r=await BB().signInWithSteadyHandEmail(email,pass);
  if(r.existingAccount) r.password=pass;
@@ -1608,18 +1744,18 @@ ACT.shidReset=async()=>{
  shidErr(r.ok?'Check your email for a reset link.':r.message);
 };
 
-ACT.openAccountManage=()=>{
- openSheet('<h2>Account</h2><div class="list mt12"><div class="li"><span class="t">Account ID</span><span class="v">ID #'+S.account.idNum+'</span></div><div class="li"><span class="t">Status</span><span class="v">Signed in · '+esc(S.account.provider||'Account')+'</span></div></div><button type="button" class="btn sec mt12" data-a="signOutAccount">Sign out</button><button type="button" class="btn mt8" style="background:#D5283A;color:#fff" data-a="askDeleteAccount">Delete my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Close</button>');
-};
+ACT.openAccountManage=()=>{ SI.link=null; if(SI.panel==='phone') SI.panel=null; SI.step='number'; openConnectedSheet(); };
 ACT.signOutAccount=async()=>{
  if(bbLive()&&S.account.live){ await BB().signOut(); }
- S.account={...S.account,signedIn:false,provider:'',live:false};
+ S.account={...S.account,signedIn:false,provider:'',live:false,linked:[]};
+ S.signedUp=false; SI.panel=null; SI.step='number'; SI.link=null;
  save();
- closeSheet(()=>{ render(); setTimeout(()=>toast('Signed out. You are browsing as a guest.'),80); });
+ const goGate=()=>{ replaceHash('#/signup'); setTimeout(()=>toast('Signed out.'),80); };
+ if(sheetOpen) closeSheet(goGate); else goGate();
 };
 ACT.askDeleteAccount=()=>{
  const live=bbLive()&&S.account.live;
- openSheet('<h2>Delete my account?</h2><p class="sub small" style="margin:6px 0 14px">This removes your Bangle profile, matches, chats, and account ID.'+(live?'':' In this test build, it resets your demo account back to a fresh guest ID.')+'</p><button type="button" class="btn" style="background:#D5283A;color:#fff" data-a="confirmDeleteAccount">Yes, delete my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Cancel</button>');
+ openSheet('<h2>Delete my account?</h2><p class="sub small" style="margin:6px 0 14px">This removes your Bangle profile, matches, chats, and account ID.'+(live?'':' In this test build, it resets your demo account and takes you back to the Sign in screen.')+'</p><button type="button" class="btn" style="background:#D5283A;color:#fff" data-a="confirmDeleteAccount">Yes, delete my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Cancel</button>');
 };
 ACT.confirmDeleteAccount=async()=>{
  if(bbLive()&&S.account.live){
@@ -1627,9 +1763,10 @@ ACT.confirmDeleteAccount=async()=>{
   if(r.needsReauth){ closeSheet(()=>toast('For safety, please sign in again, then delete your account.')); return; }
   if(!r.ok){ closeSheet(()=>toast(r.message||'Could not delete the account. Please try again.')); return; }
  }
- S.account={signedIn:false,provider:'',live:false,idNum:Math.floor(100000+Math.random()*900000)};
+ S.account={signedIn:false,provider:'',live:false,linked:[],everSignedIn:false,idNum:Math.floor(100000+Math.random()*900000)};
+ S.signedUp=false;
  save();
- closeSheet(()=>{ render(); refreshIdNum(); setTimeout(()=>toast('Account deleted. Fresh guest ID created.'),80); });
+ closeSheet(()=>{ replaceHash('#/signup'); setTimeout(()=>toast('Account deleted.'),80); });
 };
 
 /* Settings: Redeem code (first-party code redemption) */
@@ -1712,7 +1849,7 @@ ACT.setTier=k=>{ S.tier=k; syncFounding(); if(WEEKLY_SO[k]) S.weeklyStandout=WEE
 ACT.testLikes=()=>{ S.likesToday=24; save(); toast('Likes set to 24 of 25. One more like hits the Free limit.'); };
 ACT.resetAll=()=>openSheet(`<h2>Reset all test data?</h2><p class="sub" style="margin:4px 0 14px">This clears everything saved on this phone for the test build, including your profile edits, and starts over from the logo screens.</p><button class="btn danger" data-a="resetAllDo">Reset everything</button><button class="btn quiet mt8" data-a="sheetclose">Cancel</button>`);
 ACT.resetAllDo=()=>{ try{localStorage.removeItem(KEY);}catch(e){} location.href=location.pathname; };
-ACT.logout=()=>{ S.signedUp=false; save(); replaceHash('#/signup'); };
+ACT.logout=()=>ACT.signOutAccount();
 ACT.shareDate=()=>{ S.shownDateShared=!S.shownDateShared; save(); render(); if(S.shownDateShared) toast('Shared with Dana R. (pretend). Nothing was sent.'); };
 ACT.addTrusted=()=>{ if(S.trusted.length>=6){ toast('That is plenty for a test.'); return; } const n=['Priya K.','Marcus L.','Jo B.'][S.trusted.length%3]; S.trusted.push({n,r:'Friend'}); save(); render(); toast('Added '+n+' (sample)'); };
 
@@ -1851,6 +1988,7 @@ function sendAi(fromQuick){
 document.addEventListener('input',e=>{
  const el=e.target.closest('[data-in]'); if(!el) return; const k=el.dataset.in, v=el.value;
  if(k==='phone'){ S.phone=v; save(); }
+ else if(k==='phoneSign'){ const f=fmtPhone(v); el.value=f; SI.num=f; }
  else if(k==='age'){ const mn=$('#ageMin'),mx=$('#ageMax'); let a=+mn.value,b=+mx.value; if(a>b){ if(el===mn){ a=b; mn.value=a; } else { b=a; mx.value=b; } } S.filt.age.min=a;S.filt.age.max=b; $('#ageTxt').textContent=`${a} to ${b>=60?'60+':b}`; syncRanges(); save(); updateCount(); }
  else if(k==='hrange'){ const mn=$('#hMin'),mx=$('#hMax'); let a=+mn.value,b=+mx.value; if(a>b){ if(el===mn){ a=b; mn.value=a; } else { b=a; mx.value=b; } } const c=S.filt.f.height||(S.filt.f.height={mode:'any',vals:[]}); c.min=a; c.max=b; if(c.mode==='any'&&fActive('height',{mode:'pref',min:a,max:b})) { c.mode='pref'; S._hModeFlip=true; } $('#hTxt').textContent=hRange(a,b); syncRanges(); save(); updateCount(); }
  else if(k==='meHeight'){ const n=+v; S.me.f.height=hLabel(n); const t=$('#meHTxt'); if(t) t.textContent=hLabel(n); const fl=$('#mehfl'); if(fl) fl.style.width=((n-H_MIN)/(H_MAX-H_MIN)*100)+'%'; save(); }

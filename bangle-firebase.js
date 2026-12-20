@@ -23,6 +23,7 @@ import {
   signInWithPopup, linkWithPopup, linkWithCredential, signInWithCredential,
   EmailAuthProvider, GoogleAuthProvider, OAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup,
   signOut as fbSignOut, deleteUser, sendPasswordResetEmail,
+  RecaptchaVerifier, signInWithPhoneNumber, linkWithPhoneNumber, PhoneAuthProvider, linkWithCredential as linkPhoneCredential,
 } from "firebase/auth";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp,
@@ -80,6 +81,11 @@ function friendly(e) {
     "auth/unauthorized-domain": "This website isn't approved for sign-in yet.",
     "auth/requires-recent-login": "For safety, please sign in again, then retry.",
     "auth/network-request-failed": "No connection. Please try again.",
+    "auth/invalid-phone-number": "Please enter a valid phone number.",
+    "auth/missing-phone-number": "Please enter your phone number.",
+    "auth/invalid-verification-code": "That code doesn't match. Check the text and try again.",
+    "auth/captcha-check-failed": "The safety check didn't pass. Please try again.",
+    "auth/quota-exceeded": "Text codes are busy right now. Try another sign-in option.",
     "auth/too-many-requests": "Too many tries. Please wait a bit and try again.",
     "permission-denied": "That isn't allowed.",
   };
@@ -620,6 +626,82 @@ async function redeemPromoCode(rawCode) {
   }
 }
 
+// ---- phone number + 6-digit text code sign-in (Dec 19 2026) ----
+// Step 1: startPhoneSignIn(phoneNumber, recaptchaContainerId) sends the text code.
+// Step 2: confirmPhoneCode(confirmationResult, code) checks the 6-digit code.
+// Pass { link: true } in step 1 to connect a phone number to the account you are already signed in with.
+// In demo mode both return { ok:false, demo:true } and make no network calls.
+let phoneVerifier = null;
+function normalizePhone(raw) {
+  const s = String(raw || "").trim();
+  const d = s.replace(/\D/g, "");
+  if (s.startsWith("+") && d.length >= 8 && d.length <= 15) return "+" + d;
+  if (d.length === 10) return "+1" + d;                 // US number without country code
+  if (d.length === 11 && d[0] === "1") return "+" + d;
+  return null;
+}
+function clearPhoneVerifier() {
+  if (phoneVerifier) { try { phoneVerifier.clear(); } catch (e) {} phoneVerifier = null; }
+}
+async function startPhoneSignIn(phoneNumber, recaptchaContainerId, opts = {}) {
+  if (mode !== "live") return demo("Text-code sign-in switches on once live accounts are connected.", { phone: true });
+  const e164 = normalizePhone(phoneNumber);
+  if (!e164) return { ok: false, demo: false, message: "Enter a 10-digit phone number." };
+  try {
+    clearPhoneVerifier();
+    const id = recaptchaContainerId || "phoneRecaptcha";
+    phoneVerifier = new RecaptchaVerifier(auth, id, { size: "invisible" });
+    const u = auth.currentUser;
+    const linking = opts.link === true && u && !u.isAnonymous;
+    const confirmationResult = (linking || (u && u.isAnonymous))
+      ? await linkWithPhoneNumber(u, e164, phoneVerifier)
+      : await signInWithPhoneNumber(auth, e164, phoneVerifier);
+    return { ok: true, confirmationResult, phoneNumber: e164, linking };
+  } catch (e) {
+    clearPhoneVerifier();
+    const c = e && e.code;
+    if (c === "auth/operation-not-allowed" || c === "auth/unauthorized-domain") return demo(friendly(e).message, { code: c });
+    return fail(e);
+  }
+}
+async function confirmPhoneCode(confirmationResult, code, opts = {}) {
+  if (mode !== "live") return demo("Text-code sign-in switches on once live accounts are connected.", { phone: true });
+  const c = String(code || "").replace(/\D/g, "");
+  if (c.length !== 6) return { ok: false, demo: false, message: "Enter the 6-digit code." };
+  if (!confirmationResult) return { ok: false, demo: false, message: "Send a new code first." };
+  try {
+    let user;
+    if (typeof confirmationResult.confirm === "function") {
+      const res = await confirmationResult.confirm(c);
+      user = res.user;
+    } else if (confirmationResult.verificationId && auth.currentUser) {
+      const cred = PhoneAuthProvider.credential(confirmationResult.verificationId, c);
+      const res = await linkPhoneCredential(auth.currentUser, cred);
+      user = res.user;
+    } else {
+      return { ok: false, demo: false, message: "Send a new code first." };
+    }
+    clearPhoneVerifier();
+    await ensureSharedProfile(user);
+    emit();
+    return { ok: true, uid: user.uid };
+  } catch (e) {
+    const k = e && e.code;
+    if (k === "auth/credential-already-in-use" || k === "auth/provider-already-linked" || k === "auth/account-exists-with-different-credential") {
+      if (opts.link) return { ok: false, demo: false, message: "That phone number is already connected to another account.", code: k };
+      return { ok: false, existingAccount: true, credential: (e.credential || null), ...friendly(e) };
+    }
+    if (k === "auth/invalid-verification-code") return { ok: false, demo: false, message: "That code doesn't match. Check the text and try again.", code: k };
+    if (k === "auth/code-expired") return { ok: false, demo: false, message: "That code expired. Tap Resend code.", code: k };
+    return fail(e);
+  }
+}
+function linkedSignInMethods() {
+  const u = auth && auth.currentUser;
+  if (mode !== "live" || !u || u.isAnonymous) return [];
+  return (u.providerData || []).map((p) => p.providerId);
+}
+
 export const BangleBackend = {
   init, subscribe, get state() { return state(); },
   get auth() { return auth; }, get db() { return db; },
@@ -627,6 +709,7 @@ export const BangleBackend = {
   signInWithGoogle, signInWithApple, signInWithGoogleToken, signInWithAppleToken, switchToExistingAccount,
   signInWithSteadyHandEmail, signInExistingEmail, createSteadyHandAccount, resetPassword,
   continueAsGuest, signOut, deleteMyAccount,
+  startPhoneSignIn, confirmPhoneCode, normalizePhone, linkedSignInMethods,
   saveProfile, loadProfile, savePrivate, loadPrivate, queryDiscoverFeed,
   recordSwipeAndCheckMatch, subscribeMatches, subscribeMessages, sendChatMessage, markRead, unmatch,
   blockUser, unblockUser, submitReport,

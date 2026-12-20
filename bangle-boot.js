@@ -2,7 +2,7 @@
 // If anything fails to load, the app simply stays in its current demo mode.
 (async () => {
   try {
-    const mod = await import("./bangle-firebase.js?v=21");
+    const mod = await import("./bangle-firebase.js?v=22");
     const BB = mod.BangleBackend;
     window.BangleBackend = BB;
     // Don't create a guest account just for opening the page; reuse a saved session if there is one.
