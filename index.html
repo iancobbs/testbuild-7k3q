@@ -10,7 +10,10 @@
 <link rel="icon" href="img/icon-violet.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icon-violet.png">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
+<script type="importmap">
+{"imports":{"firebase/app":"./vendor/firebase/firebase-app.js","firebase/auth":"./vendor/firebase/firebase-auth.js","firebase/firestore":"./vendor/firebase/firebase-firestore.js"}}
+</script>
 </head>
 <body>
 <div id="app">
@@ -20,7 +23,8 @@
 </div>
 <div id="layer"></div>
 <noscript>This test build needs JavaScript.</noscript>
-<script src="data.js?v=20"></script>
-<script src="app.js?v=20"></script>
+<script src="data.js?v=21"></script>
+<script src="app.js?v=21"></script>
+<script type="module" src="bangle-boot.js?v=21"></script>
 </body>
 </html>

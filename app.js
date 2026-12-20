@@ -1214,7 +1214,7 @@ SCR.settings=()=>{
    </div>
    ${S.account.signedIn?`<button type="button" class="acct-btn" data-a="openAccountManage">Manage</button>`:`<button type="button" class="acct-btn" data-a="openSignIn">Sign in</button>`}
   </div>
-  <div class="list"><div class="li"><span class="t">Phone number</span><span class="v">${esc(S.phone)}</span></div><button class="li" data-a="go" data-v="#/shop"><span class="t">My band</span><span class="v">${t.code}</span>${svg('chev','class="chev"')}</button></div>
+  <div class="list"><div class="li"><span class="t">Phone number</span><span class="v">${esc(S.phone)}</span></div><button class="li" data-a="openRedeem"><span class="t">Redeem code<span class="s">Enter a coupon code or a subscriber perk code</span></span>${svg('chev','class="chev"')}</button><button class="li" data-a="go" data-v="#/shop"><span class="t">My band</span><span class="v">${t.code}</span>${svg('chev','class="chev"')}</button></div>
   <div class="label g" style="margin:2px 4px 6px">PRIVACY</div><div class="list">
    <div class="li"><span class="t">Incognito<span class="s">Only people you like can see you</span></span>${tog(isVer()&&S.incognito,'tgl','incognito',!isVer(),'Incognito')}</div>
    <div class="li"><span class="t">QR code on my band<span class="s">Off turns it into a plain download link</span></span>${tog(S.qrBand,'tgl','qrBand',false,'QR code on my band')}</div>
@@ -1512,29 +1512,138 @@ ACT.ordMove=v=>{ const [k,d]=v.split('|'); const o=S.me.order, i=o.indexOf(k), j
 
 ACT.btEditSex=sex=>{ S._btEditSex=sex; S.me.gender=sex==='women'?'woman':'man'; if(S.me.f.body&&!bodySet(S.me.gender).includes(S.me.f.body)) delete S.me.f.body; save(); render(); };
 ACT.btFiltSex=sex=>{ S._btFiltSex=sex; render(); };
-ACT.openSignIn=()=>{
- openSheet(`<h2>Sign in</h2><p class="sub small" style="margin:4px 0 4px">Keep your Bangle profile, band, and settings across devices.</p>${authStackHtml('signInProvider')}<button type="button" class="auth-guest" data-a="sheetclose">Continue as guest</button>`);
+/* ---------- Phase 3: real sign-in through the shared Steady Hand ID backend, with demo fallback ---------- */
+const BB=()=>window.BangleBackend;
+const bbLive=()=>!!(BB()&&BB().state&&BB().state.mode==='live');
+const PROV_NAME={'google.com':'Google','apple.com':'Apple','password':'Steady Hand ID'};
+function syncAccountFromBackend(){
+ const b=BB(); if(!b||!b.state||b.state.mode!=='live') return false;
+ const st=b.state;
+ if(st.uid&&!st.isGuest){ S.account={...S.account,signedIn:true,provider:PROV_NAME[st.provider]||'Account',live:true}; }
+ else if(S.account.live){ S.account={...S.account,signedIn:false,provider:'',live:false}; }
+ return true;
+}
+async function refreshIdNum(){
+ try{ const n=BB()&&await BB().getIdNumber(); if(n){ S.account.idNum=n; save(); render(); } }catch(e){}
+}
+window.addEventListener('bangle-backend-ready',()=>{ if(syncAccountFromBackend()){ save(); render(); refreshIdNum(); } });
+
+const emailFormHtml=(mode)=>'<div class="shid-email" style="margin-top:12px;text-align:left">'
+ +'<div class="field"><label for="shidEmail">Email</label><input id="shidEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>'
+ +'<div class="field mt8"><label for="shidPass">Password</label><input id="shidPass" type="password" autocomplete="'+(mode==='create'?'new-password':'current-password')+'" placeholder="'+(mode==='create'?'At least 6 characters':'Your password')+'"></div>'
+ +'<div id="shidErr" class="small" role="alert" style="color:#D5283A;min-height:18px;margin-top:6px"></div>'
+ +(mode==='create'
+  ?'<button type="button" class="btn mt8" data-a="shidCreate">Create account</button><button type="button" class="btn quiet mt8" data-a="shidEmailForm" data-v="signin">I already have an account</button>'
+  :'<button type="button" class="btn mt8" data-a="shidSignIn">Sign in</button><button type="button" class="btn sec mt8" data-a="shidEmailForm" data-v="create">Create a Steady Hand ID</button><button type="button" class="btn quiet mt8" data-a="shidReset">Forgot password?</button>')
+ +'</div>';
+const signInSheetHtml=(extra='')=>'<h2>Sign in</h2><p class="sub small" style="margin:4px 0 4px">Keep your Bangle profile, band, and settings across devices.</p>'+authStackHtml('signInProvider')+(extra||'')+'<button type="button" class="auth-guest" data-a="sheetclose">Continue as guest</button>';
+
+ACT.openSignIn=()=>{ openSheet(signInSheetHtml()); };
+ACT.shidEmailForm=mode=>{ openSheet(signInSheetHtml(emailFormHtml(mode==='create'?'create':'signin'))); };
+const shidErr=msg=>{ const e=$('#shidErr'); if(e) e.textContent=msg||''; };
+const shidVals=()=>({email:(($('#shidEmail')||{}).value||'').trim(),pass:(($('#shidPass')||{}).value||'')});
+
+function finishSignIn(providerLabel){
+ syncAccountFromBackend(); save();
+ closeSheet(()=>{ render(); refreshIdNum(); setTimeout(()=>toast('Signed in with '+providerLabel+'.'),80); });
+}
+function handleAuthResult(r,providerLabel){
+ if(r&&r.ok){ finishSignIn(providerLabel); return; }
+ if(r&&r.existingAccount){
+  window._bbPending=r;
+  openSheet('<h2>This sign-in already has an account</h2><p class="sub small" style="margin:6px 0 14px">Switch to it? Anything saved only as a guest on this device will be replaced.</p><button type="button" class="btn" data-a="shidSwitch" data-v="'+esc(providerLabel)+'">Switch to my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Stay a guest</button>');
+  return;
+ }
+ if(r&&r.demo){ toast(providerLabel+' sign-in is not switched on for this test site yet. You are still in demo mode.'); return; }
+ const msg=(r&&r.message)||'Something went wrong. Please try again.';
+ if($('#shidErr')) shidErr(msg); else toast(msg);
+}
+ACT.shidSwitch=async label=>{
+ const p=window._bbPending||{}; window._bbPending=null;
+ let r;
+ if(p.credential) r=await BB().switchToExistingAccount(p.credential);
+ else if(p.email&&p.password) r=await BB().signInExistingEmail(p.email,p.password);
+ else r={ok:false,message:'Please sign in again.'};
+ if(r.ok) finishSignIn(label||'your account'); else closeSheet(()=>toast(r.message||'Could not switch accounts.'));
 };
-ACT.signInProvider=prov=>{
- S.account={...S.account,signedIn:true,provider:prov};
- save();
- closeSheet(()=>{ render(); setTimeout(()=>toast('Signed in with '+prov+' (demo). Real sign-in connects in Phase 3.'),80); });
+
+ACT.signInProvider=async prov=>{
+ if(prov==='Steady Hand ID'){ ACT.shidEmailForm('signin'); return; }
+ if(!bbLive()){
+  S.account={...S.account,signedIn:true,provider:prov};
+  save();
+  closeSheet(()=>{ render(); setTimeout(()=>toast('Signed in with '+prov+' (demo). Real sign-in switches on once this test site is approved for live accounts.'),80); });
+  return;
+ }
+ toast('Opening '+prov+'...');
+ const r=prov==='Apple'?await BB().signInWithApple():await BB().signInWithGoogle();
+ handleAuthResult(r,prov);
 };
+ACT.shidSignIn=async()=>{
+ const {email,pass}=shidVals();
+ if(!email||!pass){ shidErr('Enter your email and password.'); return; }
+ if(!bbLive()){
+  S.account={...S.account,signedIn:true,provider:'Steady Hand ID'};
+  save();
+  closeSheet(()=>{ render(); setTimeout(()=>toast('Signed in with Steady Hand ID (demo). Real sign-in switches on once this test site is approved for live accounts.'),80); });
+  return;
+ }
+ shidErr('');
+ const r=await BB().signInWithSteadyHandEmail(email,pass);
+ if(r.existingAccount) r.password=pass;
+ handleAuthResult(r,'Steady Hand ID');
+};
+ACT.shidCreate=async()=>{
+ const {email,pass}=shidVals();
+ if(!email||pass.length<6){ shidErr('Enter your email and a password with at least 6 characters.'); return; }
+ if(!bbLive()){ shidErr('Live accounts are not switched on for this test site yet.'); return; }
+ const r=await BB().createSteadyHandAccount(email,pass);
+ handleAuthResult(r,'Steady Hand ID');
+};
+ACT.shidReset=async()=>{
+ const {email}=shidVals();
+ if(!email){ shidErr('Enter your email first.'); return; }
+ if(!bbLive()){ shidErr('Live accounts are not switched on for this test site yet.'); return; }
+ const r=await BB().resetPassword(email);
+ shidErr(r.ok?'Check your email for a reset link.':r.message);
+};
+
 ACT.openAccountManage=()=>{
- openSheet(`<h2>Account</h2><div class="list mt12"><div class="li"><span class="t">Account ID</span><span class="v">ID #${S.account.idNum}</span></div><div class="li"><span class="t">Status</span><span class="v">Signed in · ${esc(S.account.provider||'Account')}</span></div></div><button type="button" class="btn sec mt12" data-a="signOutAccount">Sign out</button><button type="button" class="btn mt8" style="background:#D5283A;color:#fff" data-a="askDeleteAccount">Delete my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Close</button>`);
+ openSheet('<h2>Account</h2><div class="list mt12"><div class="li"><span class="t">Account ID</span><span class="v">ID #'+S.account.idNum+'</span></div><div class="li"><span class="t">Status</span><span class="v">Signed in · '+esc(S.account.provider||'Account')+'</span></div></div><button type="button" class="btn sec mt12" data-a="signOutAccount">Sign out</button><button type="button" class="btn mt8" style="background:#D5283A;color:#fff" data-a="askDeleteAccount">Delete my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Close</button>');
 };
-ACT.signOutAccount=()=>{
- S.account={...S.account,signedIn:false,provider:''};
+ACT.signOutAccount=async()=>{
+ if(bbLive()&&S.account.live){ await BB().signOut(); }
+ S.account={...S.account,signedIn:false,provider:'',live:false};
  save();
  closeSheet(()=>{ render(); setTimeout(()=>toast('Signed out. You are browsing as a guest.'),80); });
 };
 ACT.askDeleteAccount=()=>{
- openSheet(`<h2>Delete my account?</h2><p class="sub small" style="margin:6px 0 14px">This removes your Bangle profile, matches, chats, and account ID. In this test build, it resets your demo account back to a fresh guest ID.</p><button type="button" class="btn" style="background:#D5283A;color:#fff" data-a="confirmDeleteAccount">Yes, delete my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Cancel</button>`);
+ const live=bbLive()&&S.account.live;
+ openSheet('<h2>Delete my account?</h2><p class="sub small" style="margin:6px 0 14px">This removes your Bangle profile, matches, chats, and account ID.'+(live?'':' In this test build, it resets your demo account back to a fresh guest ID.')+'</p><button type="button" class="btn" style="background:#D5283A;color:#fff" data-a="confirmDeleteAccount">Yes, delete my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Cancel</button>');
 };
-ACT.confirmDeleteAccount=()=>{
- S.account={signedIn:false,provider:'',idNum:Math.floor(100000+Math.random()*900000)};
+ACT.confirmDeleteAccount=async()=>{
+ if(bbLive()&&S.account.live){
+  const r=await BB().deleteMyAccount();
+  if(r.needsReauth){ closeSheet(()=>toast('For safety, please sign in again, then delete your account.')); return; }
+  if(!r.ok){ closeSheet(()=>toast(r.message||'Could not delete the account. Please try again.')); return; }
+ }
+ S.account={signedIn:false,provider:'',live:false,idNum:Math.floor(100000+Math.random()*900000)};
  save();
- closeSheet(()=>{ render(); setTimeout(()=>toast('Account deleted (demo). Fresh guest ID #'+S.account.idNum+' created.'),80); });
+ closeSheet(()=>{ render(); refreshIdNum(); setTimeout(()=>toast('Account deleted. Fresh guest ID created.'),80); });
+};
+
+/* Settings: Redeem code (first-party code redemption) */
+ACT.openRedeem=()=>{
+ openSheet('<h2>Redeem code</h2><p class="sub small" style="margin:4px 0 10px">Enter a coupon code or a subscriber perk code.</p><div class="field"><label for="redeemCode">Code</label><input id="redeemCode" type="text" autocomplete="off" autocapitalize="characters" placeholder="Enter code" style="text-transform:uppercase"></div><div id="redeemMsg" class="small" role="status" style="min-height:18px;margin-top:6px"></div><button type="button" class="btn mt8" data-a="doRedeem">Redeem</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Close</button>');
+};
+ACT.doRedeem=async()=>{
+ const code=(($('#redeemCode')||{}).value||'').trim();
+ const m=$('#redeemMsg');
+ if(!code){ if(m) m.textContent='Enter a code first.'; return; }
+ if(!bbLive()){ if(m) m.textContent='Redeem codes switch on once live accounts are connected. Nothing was used.'; return; }
+ if(BB().state.isGuest){ if(m) m.textContent='Sign in first to redeem a code.'; return; }
+ const r=await BB().redeemPromoCode(code);
+ if(m) m.textContent=r.ok?(r.message||'Code received.'):(r.message||"That code isn't valid.");
 };
 
 ACT.setGender=g=>{ S.me.gender=g; if(S.me.f.body&&!bodySet(g).includes(S.me.f.body)) delete S.me.f.body; save(); render(); toast('Body type now uses the '+(g==='woman'?"women's":"men's")+' set.'); };
