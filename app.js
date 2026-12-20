@@ -108,7 +108,8 @@ const defState=()=>({
  trusted:[{n:'Dana R.',r:'Sister'},{n:'Tony M.',r:'Brother'},{n:'Keisha W.',r:'Close friend'}],
  openedPhotoTip:false,shownDateShared:false,likesFilter:'All',
  /* Free day extras (Dec 8 2026): timestamps they run until, plus extra likes for one day */
- dayPass:{likesDay:'',likes:0,wly:0,filters:0},aiMode:'',aiStep:0
+ dayPass:{likesDay:'',likes:0,wly:0,filters:0},aiMode:'',aiStep:0,
+ acctStatus:{status:'active',breakLen:'',breakUntil:0,awayNote:'',pausedAt:0,pausePaidBand:false}
 });
 let S;
 function deepMerge(base,over){
@@ -448,7 +449,7 @@ const cardHTML=(p,e,i)=>{
 };
 const photoIdx={};
 function discoverShell(tab){
- return `<div id="discover"><div class="dtop"><img class="logo" src="${accIcon()}" alt="Bangle"><div class="dseg" role="tablist"><a href="#/discover" class="${tab==='d'?'on':''}" role="tab">Swipe</a><a href="#/explore" class="${tab==='x'?'on':''}" role="tab">Explore${tab==='x'||allNotified()?'':'<i class="nd"></i>'}</a></div><div class="sp"></div><button class="ibtn w" data-a="go" data-v="#/filters" aria-label="Filters">${svg('sliders')}</button></div>`;
+ return `<div id="discover">${statusBanner('disc')}<div class="dtop"><img class="logo" src="${accIcon()}" alt="Bangle"><div class="dseg" role="tablist"><a href="#/discover" class="${tab==='d'?'on':''}" role="tab">Swipe</a><a href="#/explore" class="${tab==='x'?'on':''}" role="tab">Explore${tab==='x'||allNotified()?'':'<i class="nd"></i>'}</a></div><div class="sp"></div><button class="ibtn w" data-a="go" data-v="#/filters" aria-label="Filters">${svg('sliders')}</button></div>`;
 }
 const allNotified=()=>S.notify.outTonight&&S.notify.double&&S.notify.events&&S.notify.group;
 SCR.discover=()=>({tab:'discover',html:discoverShell('d')+`<div id="deckwrap"><div id="deck"></div></div><div class="likesleft" id="ll"></div>
@@ -835,6 +836,7 @@ SCR.chat=(a)=>{
   <button class="pillbtn" data-a="startCall" data-v="${id}" aria-label="Video call"><span class="c">${svg('video')}</span>Video</button>
   <button class="pillbtn red" data-a="go" data-v="#/safety" aria-label="Safety"><span class="c">${svg('shield')}</span>Safety</button>
   <button class="ibtn" data-a="chatMenu" data-v="${id}" aria-label="More options" aria-haspopup="menu">${svg('dots')}</button></div>
+  ${acctStatus().status==='break'&&acctStatus().awayNote?`<div class="away-chat" role="note"><b>Your Away note:</b> “${esc(acctStatus().awayNote)}” <span>· ${esc(p.name)} sees this while you're on a break</span></div>`:''}
   <div id="msgs" role="log">${msgsHTML(id)}</div>
   <form class="composer" data-form="send" data-v="${id}"><input id="msgin" type="text" placeholder="Message ${esc(p.name)}" aria-label="Message ${esc(p.name)}" autocomplete="off" enterkeyhint="send"><button type="submit" class="sendb" aria-label="Send">${svg('send')}</button></form></div>`,
   after(){ const m=$('#msgs'); if(m) m.scrollTop=m.scrollHeight; }};
@@ -888,7 +890,7 @@ SCR.me=(a)=>{
  if(a&&a[0]==='band') return SCR.band();
  const t=tierObj(), m=S.me, pct=completePct();
  const chips=chipsFor(m.f,['kids','babyTl','looking','marriage','marriageTl','workSchedule','relocate','longDistance','money']).slice(0,8);
- return {tab:'me',html:`<div class="pad"><div class="row"><h1 class="sp">Me</h1><button class="ibtn w" data-a="go" data-v="#/settings" aria-label="Settings">${svg('gear')}</button></div>
+ return {tab:'me',html:`<div class="pad">${statusBanner('me')}<div class="row"><h1 class="sp">Me</h1><button class="ibtn w" data-a="go" data-v="#/settings" aria-label="Settings">${svg('gear')}</button></div>
   <div class="hero mehero" style="border-radius:22px;margin-top:12px;aspect-ratio:3/2;${meAv()};background-size:cover;background-position:center 22%;overflow:hidden"><div class="shade"></div>${fbPhotoMe()}<div class="info" style="display:flex;align-items:flex-end"><div style="flex:1"><div class="nm" style="font-size:26px">${esc(m.name)}, ${m.age} ${isVer()?vb():''}</div><div style="opacity:.9">goes by ${esc(m.nick)}</div></div><button class="btn sm" style="background:#fff;color:var(--ink);box-shadow:none;min-height:34px;font-size:14px" data-a="go" data-v="#/edit">Edit</button></div></div>
   <div class="card mt12"><div class="row"><span class="label g">MY BAND</span><span class="sp"></span>${isVer()?`<span class="chip g" style="padding:3px 10px">${t.name==='Verified'?'Verified':t.name}</span>`:`<span class="chip n" style="padding:3px 10px">Not verified</span>`}</div>
    ${bandFig(t.k,S.me.no||1,t.code+' band')}<div class="row gap8 mt8" style="align-items:baseline"><span class="brand" style="font-size:30px">${t.code}</span><span class="sub">${t.k==='free'?'Not verified':t.name+(t.k==='verified'?' with ID':'')}</span></div>
@@ -1190,7 +1192,7 @@ SCR.icons=()=>{
 SCR.settings=()=>{
  const t=tierObj();
  return {tab:null,html:`${topbar('Settings','#/me')}<div class="pad" style="padding-top:0">
-  <div class="label g" style="margin:2px 4px 6px">HELP</div><div class="list"><button class="li" style="background:var(--acc-soft)" data-a="go" data-v="#/intro/1?r=1"><span class="t">Replay intro / how-to<span class="s">Watch the logo screens, the quick tour and the Sign in screen again</span></span>${svg('undo','style="width:20px;color:var(--acc-t)"')}</button></div>
+  ${statusBanner('settings')}  <div class="label g" style="margin:2px 4px 6px">HELP</div><div class="list"><button class="li" style="background:var(--acc-soft)" data-a="go" data-v="#/intro/1?r=1"><span class="t">Replay intro / how-to<span class="s">Watch the logo screens, the quick tour and the Sign in screen again</span></span>${svg('undo','style="width:20px;color:var(--acc-t)"')}</button></div>
   <div class="label g" style="margin:2px 4px 6px">ACCOUNT</div>
   <div class="acct-card" role="region" aria-label="Account">
    <span class="acct-av" aria-hidden="true">${svg('person')}</span>
@@ -1201,6 +1203,7 @@ SCR.settings=()=>{
    <button type="button" class="acct-btn" data-a="openAccountManage">Manage</button>
   </div>
   <div class="list"><div class="li"><span class="t">Phone number</span><span class="v">${esc(S.phone)}</span></div><button class="li" data-a="openRedeem"><span class="t">Redeem code<span class="s">Enter a coupon code or a subscriber perk code</span></span>${svg('chev','class="chev"')}</button><button class="li" data-a="previewSignIn"><span class="t">Preview sign-in screen<span class="s">See the Sign in screen people get when they open Bangle</span></span>${svg('chev','class="chev"')}</button><button class="li" data-a="go" data-v="#/shop"><span class="t">My band</span><span class="v">${t.code}</span>${svg('chev','class="chev"')}</button></div>
+  ${accountActionsHTML()}
   <div class="label g" style="margin:2px 4px 6px">PRIVACY</div><div class="list">
    <div class="li"><span class="t">Incognito<span class="s">Only people you like can see you</span></span>${tog(isVer()&&S.incognito,'tgl','incognito',!isVer(),'Incognito')}</div>
    <div class="li"><span class="t">QR code on my band<span class="s">Off turns it into a plain download link</span></span>${tog(S.qrBand,'tgl','qrBand',false,'QR code on my band')}</div>
@@ -1216,7 +1219,7 @@ SCR.settings=()=>{
    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><b>Test mode: my profile is a</b><div class="sub small" style="margin:2px 0 8px">Changes which body type set you pick from in Edit profile.</div><div class="seg" role="radiogroup" aria-label="My profile is a">${[['man','Man'],['woman','Woman']].map(([g,l])=>`<button class="${S.me.gender===g?'on':''}" role="radio" aria-checked="${S.me.gender===g}" data-a="setGender" data-v="${g}">${l}</button>`).join('')}</div>
    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><div class="row gap8" style="flex-wrap:wrap">
    <button class="btn sec sm" data-a="testLikes">Use up likes (24 of 25)</button><button class="btn sec sm" data-a="resetDeck">Bring people back</button><button class="btn sec sm" data-a="testNewDay">New day: refresh Showcase</button><button class="btn sec sm" data-a="testIncoming">Pretend Diego calls</button><button class="btn danger sm" data-a="resetAll">Reset all test data</button></div></div>
-  <div class="center sub tiny mt16">Bangle test build · ${t.name} (${t.code})<br><button style="color:#D5283A;font-weight:700;padding:10px" data-a="signOutAccount">Sign out</button></div></div>`};
+  <div class="center sub tiny mt16">Bangle test build · ${t.name} (${t.code})</div></div>`};
 };
 SCR.blocked=()=>{ const l=S.blocked.map(P).filter(Boolean); return {tab:null,html:`${topbar('Blocked people','#/settings')}<div class="pad" style="padding-top:0">${l.length?`<div class="list">${l.map(p=>`<div class="li"><span class="av sm" style="${avStyle(p)}"></span><span class="t">${esc(p.name)}, ${p.age}</span><button class="btn sec sm" data-a="unblock" data-v="${p.id}">Unblock</button></div>`).join('')}</div>`:'<div class="empty"><div class="em">🛡️</div><h2>No one blocked</h2><p>People you block can\'t see or contact you.</p></div>'}</div>`}; };
 
@@ -1662,7 +1665,7 @@ function connectedSheetHtml(){
   +'<div class="list"><div class="li"><span class="t">Account ID</span><span class="v">ID #'+S.account.idNum+'</span></div><div class="li"><span class="t">Status</span><span class="v">Signed in · '+esc(S.account.provider||'Account')+'</span></div></div>'
   +'<div class="label g" style="margin:12px 4px 6px">SIGN-IN METHODS</div><div class="list conn-list">'+rows+'</div>'
   +phoneLink+emailLink
-  +'<button type="button" class="btn sec mt12" data-a="signOutAccount">Sign out</button><button type="button" class="btn mt8" style="background:#D5283A;color:#fff" data-a="askDeleteAccount">Delete my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Close</button>';
+  +'<p class="sub tiny" style="margin:12px 4px 0">Sign out, Take a break, Pause account and Delete account are in Settings, under Account actions.</p><button type="button" class="btn quiet mt8" data-a="sheetclose">Close</button>';
 }
 function openConnectedSheet(){ openSheet(connectedSheetHtml()); }
 ACT.connectMethod=async m=>{
@@ -1765,8 +1768,113 @@ ACT.confirmDeleteAccount=async()=>{
  }
  S.account={signedIn:false,provider:'',live:false,linked:[],everSignedIn:false,idNum:Math.floor(100000+Math.random()*900000)};
  S.signedUp=false;
+ S.acctStatus={status:'active',breakLen:'',breakUntil:0,awayNote:'',pausedAt:0,pausePaidBand:false};
  save();
  closeSheet(()=>{ replaceHash('#/signup'); setTimeout(()=>toast('Account deleted.'),80); });
+};
+
+/* ---------- Account actions (Ian, Dec 20 2026): Sign out, Take a break, Pause account, Delete account ----------
+   Four separate options, each with its own job:
+   - Sign out: signs out on this phone only. The profile stays active.
+   - Take a break: timed (24 hours / 72 hours / 1 week), turns back on by itself. Hides you from Discover; matches and chats stay.
+   - Pause account: stays paused until you unpause. Same hiding. Paid bands can also ask to pause billing (Section 22).
+   - Delete account: permanent, with the existing confirm sheet.
+   Take a break and Pause account clear each other, so you are never in both. Neither is "Take a breath" (the Discover nudge). */
+const BREAK_LEN={ '24h':{ms:864e5,label:'24 hours'}, '72h':{ms:3*864e5,label:'72 hours'}, '1w':{ms:7*864e5,label:'1 week'} };
+const AWAY_PRESETS=['Taking a quick break — back soon','Traveling'];
+const AWAY_MAX=60;
+function acctStatus(){
+ const a=S.acctStatus=S.acctStatus||{status:'active',breakLen:'',breakUntil:0,awayNote:'',pausedAt:0,pausePaidBand:false};
+ if(a.status==='break'&&a.breakUntil&&a.breakUntil<=Date.now()){ S.acctStatus={status:'active',breakLen:'',breakUntil:0,awayNote:'',pausedAt:0,pausePaidBand:false}; save(); }
+ return S.acctStatus;
+}
+function breakLeftText(){
+ const a=acctStatus(); if(a.status!=='break') return '';
+ const ms=Math.max(0,a.breakUntil-Date.now()), h=Math.ceil(ms/36e5);
+ if(h>=48) return Math.ceil(h/24)+' days left';
+ if(h>=24) return '1 day left';
+ if(h>=2) return h+' hours left';
+ const m=Math.max(1,Math.ceil(ms/6e4)); return m+' minute'+(m===1?'':'s')+' left';
+}
+function backOnText(){ const d=new Date(acctStatus().breakUntil); return d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})+' at '+d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }
+function statusBanner(where){
+ const a=acctStatus(); if(a.status==='active') return '';
+ if(a.status==='break') return '<div class="acct-status brk '+where+'" role="status"><span class="as-ic" aria-hidden="true">☕</span><span class="as-t"><b>On a break</b><span>'+esc(breakLeftText())+' · hidden from Discover. Matches and chats stay.'+(a.awayNote?' Your matches see: “'+esc(a.awayNote)+'”':'')+'</span></span><button type="button" class="as-btn" data-a="endBreak">End break now</button></div>';
+ return '<div class="acct-status pau '+where+'" role="status"><span class="as-ic" aria-hidden="true">⏸</span><span class="as-t"><b>Account paused</b><span>Hidden from Discover until you unpause. Matches and chats stay.'+(a.pausePaidBand?' Paid band billing pause requested.':'')+'</span></span><button type="button" class="as-btn" data-a="unpauseAccount">Unpause account</button></div>';
+}
+function accountActionsHTML(){
+ const a=acctStatus();
+ return '<div class="label g" style="margin:2px 4px 6px">ACCOUNT ACTIONS</div><div class="list acct-actions">'
+  +'<button class="li" data-a="signOutAccount"><span class="t">Sign out<span class="s">Signs you out on this phone. Your profile stays active.</span></span>'+svg('chev','class="chev"')+'</button>'
+  +'<button class="li" data-a="openBreak"><span class="t">Take a break<span class="s">'+(a.status==='break'?'On a break · '+esc(breakLeftText())+'. Change it or end it early.':'Hide from Discover for 24 hours, 72 hours or 1 week. Turns back on by itself.')+'</span></span>'+(a.status==='break'?'<span class="acct-pill brk">On a break</span>':'')+svg('chev','class="chev"')+'</button>'
+  +'<button class="li" data-a="openPause"><span class="t">Pause account<span class="s">'+(a.status==='paused'?'Paused until you turn it back on.':'Hide from Discover until you turn it back on.')+'</span></span>'+(a.status==='paused'?'<span class="acct-pill pau">Paused</span>':'')+svg('chev','class="chev"')+'</button>'
+  +'<button class="li" data-a="askDeleteAccount"><span class="t" style="color:#D5283A">Delete account<span class="s">Permanently removes your profile, matches and chats.</span></span>'+svg('chev','class="chev"')+'</button>'
+  +'</div>';
+}
+const bbCall=(fn,...args)=>{ try{ const B=window.BangleBackend; if(B&&typeof B[fn]==='function') Promise.resolve(B[fn](...args)).catch(()=>{}); }catch(e){} };
+
+/* Take a break sheet */
+let BRK={len:'24h',note:''};
+function breakSheetHtml(){
+ const a=acctStatus();
+ const chips=AWAY_PRESETS.map(t=>'<button type="button" class="chip pick'+(BRK.note===t?' sel':'')+'" data-a="breakNotePick" data-v="'+esc(t)+'" aria-pressed="'+(BRK.note===t)+'">'+esc(t)+'</button>').join('');
+ return '<h2>Take a break</h2><p class="sub small" style="margin:4px 0 12px">Hide your profile from Discover for a little while. Your profile, matches and chats stay, and your profile turns back on by itself when the time is up.</p>'
+  +(a.status==='break'?'<div class="acct-status brk" role="status"><span class="as-ic" aria-hidden="true">☕</span><span class="as-t"><b>On a break · '+esc(breakLeftText())+'</b><span>Back on '+esc(backOnText())+'</span></span></div>':'')
+  +(a.status==='paused'?'<div class="banner">Your account is paused right now. Starting a break ends the pause.</div>':'')
+  +'<div class="label g" style="margin:2px 4px 6px">HOW LONG?</div><div class="seg" role="radiogroup" aria-label="Break length">'+Object.keys(BREAK_LEN).map(k=>'<button type="button" class="'+(BRK.len===k?'on':'')+'" role="radio" aria-checked="'+(BRK.len===k)+'" data-a="breakLen" data-v="'+k+'">'+BREAK_LEN[k].label+'</button>').join('')+'</div>'
+  +'<div class="label g" style="margin:14px 4px 6px">AWAY NOTE FOR YOUR MATCHES (OPTIONAL)</div><div class="chips" role="group" aria-label="Away note">'+chips+'</div>'
+  +'<input type="text" class="away-in" id="awayNote" data-in="awayNote" maxlength="'+AWAY_MAX+'" placeholder="Or write your own short note" aria-label="Write your own away note" value="'+esc(AWAY_PRESETS.includes(BRK.note)?'':BRK.note)+'">'
+  +'<div class="sub tiny" style="margin:4px 4px 12px">Only your existing matches see this note. Leave it blank for no note.</div>'
+  +'<button type="button" class="btn" data-a="breakStart">'+(a.status==='break'?'Update my break':'Start my break')+'</button>'
+  +(a.status==='break'?'<button type="button" class="btn sec mt8" data-a="endBreak">End break now</button>':'')
+  +'<button type="button" class="btn quiet mt8" data-a="sheetclose">Cancel</button>';
+}
+ACT.openBreak=()=>{ const a=acctStatus(); BRK={len:a.status==='break'&&BREAK_LEN[a.breakLen]?a.breakLen:'24h',note:a.status==='break'?(a.awayNote||''):''}; openSheet(breakSheetHtml()); };
+ACT.breakLen=k=>{ if(!BREAK_LEN[k]) return; BRK.len=k; openSheet(breakSheetHtml()); };
+ACT.breakNotePick=t=>{ BRK.note=BRK.note===t?'':t; openSheet(breakSheetHtml()); };
+ACT.breakStart=()=>{
+ const was=acctStatus().status, note=(BRK.note||'').trim().slice(0,AWAY_MAX);
+ S.acctStatus={status:'break',breakLen:BRK.len,breakUntil:Date.now()+BREAK_LEN[BRK.len].ms,awayNote:note,pausedAt:0,pausePaidBand:false};
+ save(); bbCall('startBreak',BRK.len,note);
+ closeSheet(()=>{ render(); setTimeout(()=>toast((was==='break'?'Break updated. ':'You\'re on a break for '+BREAK_LEN[BRK.len].label+'. ')+(was==='paused'?'Your pause is off. ':'')+'Back on '+backOnText()+'.'),80); });
+};
+ACT.endBreak=()=>{
+ if(acctStatus().status!=='break') return;
+ S.acctStatus={status:'active',breakLen:'',breakUntil:0,awayNote:'',pausedAt:0,pausePaidBand:false};
+ save(); bbCall('endBreak');
+ const done=()=>{ render(); setTimeout(()=>toast('Break ended. You\'re back in Discover.'),80); };
+ if(sheetOpen) closeSheet(done); else done();
+};
+
+/* Pause account sheet */
+let PAUSE_BAND=false;
+function pauseSheetHtml(){
+ const a=acctStatus(), paid=isPaid(), t=tierObj();
+ return '<h2>Pause account</h2><p class="sub small" style="margin:4px 0 12px">Hide your profile from Discover until you turn it back on. It stays paused for as long as you like. Your profile, matches and chats stay.</p>'
+  +(a.status==='paused'?'<div class="acct-status pau" role="status"><span class="as-ic" aria-hidden="true">⏸</span><span class="as-t"><b>Account paused</b><span>Since '+esc(new Date(a.pausedAt||Date.now()).toLocaleDateString([], {month:'short',day:'numeric'}))+(a.pausePaidBand?' · paid band billing pause requested':'')+'</span></span></div>':'')
+  +(a.status==='break'?'<div class="banner">You\'re on a break right now. Pausing ends the break.</div>':'')
+  +(paid?'<div class="list" style="margin-bottom:12px"><div class="li"><span class="t">Also pause my '+esc(t.name)+' band billing<span class="s">Up to 30 days, once every 6 months. Your paid days freeze and pick up when you unpause. Paid perks pause too; you keep Verified, and bought packs still work.</span></span>'+tog(a.status==='paused'?!!a.pausePaidBand:PAUSE_BAND,'pauseBandTgl','',false,'Also pause my paid band billing')+'</div></div>':'')
+  +(a.status==='paused'?'<button type="button" class="btn" data-a="unpauseAccount">Unpause account</button>':'<button type="button" class="btn" data-a="pauseDo">Pause my account</button>')
+  +'<button type="button" class="btn quiet mt8" data-a="sheetclose">'+(a.status==='paused'?'Close':'Cancel')+'</button>';
+}
+ACT.openPause=()=>{ PAUSE_BAND=false; openSheet(pauseSheetHtml()); };
+ACT.pauseBandTgl=()=>{
+ const a=acctStatus();
+ if(a.status==='paused'){ a.pausePaidBand=!a.pausePaidBand; save(); bbCall('pauseAccount',{pausePaidBand:a.pausePaidBand}); openSheet(pauseSheetHtml()); setTimeout(()=>toast(a.pausePaidBand?'Paid band billing pause requested.':'Paid band billing pause turned off.'),80); return; }
+ PAUSE_BAND=!PAUSE_BAND; openSheet(pauseSheetHtml());
+};
+ACT.pauseDo=()=>{
+ const was=acctStatus().status, band=isPaid()&&PAUSE_BAND;
+ S.acctStatus={status:'paused',breakLen:'',breakUntil:0,awayNote:'',pausedAt:Date.now(),pausePaidBand:band};
+ save(); bbCall('pauseAccount',{pausePaidBand:band});
+ closeSheet(()=>{ render(); setTimeout(()=>toast('Account paused. Hidden from Discover until you unpause.'+(was==='break'?' Your break is off.':'')+(band?' Paid band billing pause requested.':'')),80); });
+};
+ACT.unpauseAccount=()=>{
+ if(acctStatus().status!=='paused') return;
+ S.acctStatus={status:'active',breakLen:'',breakUntil:0,awayNote:'',pausedAt:0,pausePaidBand:false};
+ save(); bbCall('unpauseAccount');
+ const done=()=>{ render(); setTimeout(()=>toast('Account unpaused. You\'re back in Discover.'),80); };
+ if(sheetOpen) closeSheet(done); else done();
 };
 
 /* Settings: Redeem code (first-party code redemption) */
@@ -1988,6 +2096,7 @@ function sendAi(fromQuick){
 document.addEventListener('input',e=>{
  const el=e.target.closest('[data-in]'); if(!el) return; const k=el.dataset.in, v=el.value;
  if(k==='phone'){ S.phone=v; save(); }
+ else if(k==='awayNote'){ BRK.note=v; $$('#layer .sheet .chip.pick[data-a="breakNotePick"]').forEach(b=>b.classList.toggle('sel',b.dataset.v===v.trim())); }
  else if(k==='phoneSign'){ const f=fmtPhone(v); el.value=f; SI.num=f; }
  else if(k==='age'){ const mn=$('#ageMin'),mx=$('#ageMax'); let a=+mn.value,b=+mx.value; if(a>b){ if(el===mn){ a=b; mn.value=a; } else { b=a; mx.value=b; } } S.filt.age.min=a;S.filt.age.max=b; $('#ageTxt').textContent=`${a} to ${b>=60?'60+':b}`; syncRanges(); save(); updateCount(); }
  else if(k==='hrange'){ const mn=$('#hMin'),mx=$('#hMax'); let a=+mn.value,b=+mx.value; if(a>b){ if(el===mn){ a=b; mn.value=a; } else { b=a; mx.value=b; } } const c=S.filt.f.height||(S.filt.f.height={mode:'any',vals:[]}); c.min=a; c.max=b; if(c.mode==='any'&&fActive('height',{mode:'pref',min:a,max:b})) { c.mode='pref'; S._hModeFlip=true; } $('#hTxt').textContent=hRange(a,b); syncRanges(); save(); updateCount(); }

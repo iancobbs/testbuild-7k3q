@@ -355,6 +355,8 @@ const SERVER_ONLY = ["verified", "roleBadges", "band", "memberNumber", "founding
 function cleanProfile(p) {
   const out = { ...p };
   SERVER_ONLY.forEach((k) => delete out[k]);
+  // Break/pause changes go through startBreak / endBreak / pauseAccount / unpauseAccount; billing never lives on the profile.
+  ["pausePaidBand", "pausePaidBandRequest", "pausePaidBandRequestedAt"].forEach((k) => delete out[k]);
   if (out.showOnlineNow === undefined) out.showOnlineNow = false;
   if (out.discoverable === undefined) out.discoverable = true;
   if (out.incognito === undefined) out.incognito = false;
@@ -702,6 +704,104 @@ function linkedSignInMethods() {
   return (u.providerData || []).map((p) => p.providerId);
 }
 
+// ---- Take a break / Pause account (Dec 20 2026) ----
+// Four separate account actions: Sign out (this phone only), Take a break (timed: 24h / 72h / 1 week, auto-resumes),
+// Pause account (indefinite, until you unpause), Delete account.
+// accountStatus 'break' and 'paused' both set paused = true on the profile, so Discover (paused == false) hides it.
+// Starting one clears the other, so nobody is on a break and paused at the same time.
+// pausePaidBand is only a REQUEST (bangle_private/{uid}.pausePaidBandRequest). The server checks the paid band,
+// the 30-day limit and the once-every-6-months rule, then freezes billing. Clients can never change entitlements.
+export const BREAK_LENGTHS = { "24h": 24 * 3600e3, "72h": 72 * 3600e3, "1w": 7 * 24 * 3600e3 };
+export const AWAY_NOTE_MAX = 60;
+const DEMO_STATUS_KEY = "bangle_account_status_demo";
+const memStatus = { accountStatus: "active" };
+const activeStatus = () => ({ accountStatus: "active", paused: false, breakUntil: null, breakAwayNote: "", pausedAt: null, pausePaidBand: false });
+function cleanAwayNote(n) { return String(n || "").replace(/\s+/g, " ").trim().slice(0, AWAY_NOTE_MAX); }
+function ms(v) { if (v == null) return null; if (typeof v === "number") return v; if (typeof v.toMillis === "function") return v.toMillis(); if (v.seconds != null) return v.seconds * 1000; const t = Date.parse(v); return isNaN(t) ? null : t; }
+function readDemoStatus() {
+  try { const j = JSON.parse(localStorage.getItem(DEMO_STATUS_KEY) || "null"); return j ? { ...activeStatus(), ...j } : { ...activeStatus(), ...memStatus }; }
+  catch (e) { return { ...activeStatus(), ...memStatus }; }
+}
+function writeDemoStatus(st) {
+  Object.assign(memStatus, st);
+  try { localStorage.setItem(DEMO_STATUS_KEY, JSON.stringify(st)); } catch (e) {}
+}
+// A timed break that ran out counts as active again.
+function settle(st, now = Date.now()) {
+  if (st.accountStatus === "break" && st.breakUntil != null && ms(st.breakUntil) <= now) return { ...activeStatus() };
+  return st;
+}
+async function getAccountStatus() {
+  if (!live()) { const st = settle(readDemoStatus()); writeDemoStatus(st); return { ok: true, demo: true, status: st }; }
+  try {
+    const uid = auth.currentUser.uid;
+    const [p, pr] = await Promise.all([getDoc(doc(db, "bangle_profiles", uid)), getDoc(doc(db, "bangle_private", uid))]);
+    const d = p.exists() ? p.data() : {};
+    let st = { ...activeStatus(), accountStatus: d.accountStatus || (d.paused ? "paused" : "active"), paused: !!d.paused,
+      breakUntil: ms(d.breakUntil), breakAwayNote: d.breakAwayNote || "", pausedAt: ms(d.pausedAt),
+      pausePaidBand: pr.exists() && pr.data().pausePaidBandRequest === true };
+    const settled = settle(st);
+    if (settled !== st) { await endBreak(); st = settled; }
+    return { ok: true, status: st };
+  } catch (e) { return fail(e); }
+}
+async function writeStatus(profilePatch, privatePatch) {
+  const uid = auth.currentUser.uid;
+  if (auth.currentUser.isAnonymous) return { ok: false, message: "Sign in first." };
+  const ref = doc(db, "bangle_profiles", uid);
+  if (!(await getDoc(ref)).exists()) return { ok: false, message: "Save your profile first." };
+  await updateDoc(ref, { ...profilePatch, updatedAt: serverTimestamp() });
+  if (privatePatch) await setDoc(doc(db, "bangle_private", uid), { ...privatePatch, updatedAt: serverTimestamp() }, { merge: true });
+  return { ok: true };
+}
+const clearBillingRequest = { pausePaidBandRequest: false, pausePaidBandRequestedAt: null };
+
+/** Take a break: length is "24h", "72h" or "1w". awayNote is optional (up to 60 characters), shown to existing matches. */
+async function startBreak(length = "24h", awayNote = "") {
+  if (!BREAK_LENGTHS[length]) return { ok: false, demo: !live(), message: "Pick 24 hours, 72 hours or 1 week." };
+  const until = Date.now() + BREAK_LENGTHS[length];
+  const note = cleanAwayNote(awayNote);
+  const st = { ...activeStatus(), accountStatus: "break", paused: true, breakUntil: until, breakAwayNote: note };
+  if (!live()) { writeDemoStatus(st); return { ok: true, demo: true, status: st }; }
+  try {
+    const r = await writeStatus({ accountStatus: "break", paused: true, breakUntil: Timestamp.fromMillis(until), breakAwayNote: note, pausedAt: null }, clearBillingRequest);
+    return r.ok ? { ok: true, status: st } : r;
+  } catch (e) { return fail(e); }
+}
+/** End a break early, or turn the profile back on after the timer. */
+async function endBreak() {
+  const st = activeStatus();
+  if (!live()) { const was = readDemoStatus().accountStatus; if (was === "break") writeDemoStatus(st); return { ok: true, demo: true, status: was === "break" ? st : readDemoStatus() }; }
+  try {
+    const cur = await getDoc(doc(db, "bangle_profiles", auth.currentUser.uid));
+    if (cur.exists() && cur.data().accountStatus === "paused") return { ok: true, status: { ...st, accountStatus: "paused", paused: true } };
+    const r = await writeStatus({ accountStatus: "active", paused: false, breakUntil: null, breakAwayNote: "", pausedAt: null });
+    return r.ok ? { ok: true, status: st } : r;
+  } catch (e) { return fail(e); }
+}
+/** Pause account: stays paused until unpauseAccount(). pausePaidBand asks the server to freeze paid-band billing. */
+async function pauseAccount(opts = {}) {
+  const wantBand = opts.pausePaidBand === true;
+  const st = { ...activeStatus(), accountStatus: "paused", paused: true, pausedAt: Date.now(), pausePaidBand: wantBand };
+  if (!live()) { writeDemoStatus(st); return { ok: true, demo: true, status: st }; }
+  try {
+    const r = await writeStatus({ accountStatus: "paused", paused: true, pausedAt: serverTimestamp(), breakUntil: null, breakAwayNote: "" },
+      wantBand ? { pausePaidBandRequest: true, pausePaidBandRequestedAt: serverTimestamp() } : clearBillingRequest);
+    return r.ok ? { ok: true, status: st } : r;
+  } catch (e) { return fail(e); }
+}
+/** Unpause account: back in Discover; any paid-band billing freeze request is withdrawn (server resumes billing). */
+async function unpauseAccount() {
+  const st = activeStatus();
+  if (!live()) { const was = readDemoStatus().accountStatus; if (was === "paused") writeDemoStatus(st); return { ok: true, demo: true, status: was === "paused" ? st : readDemoStatus() }; }
+  try {
+    const cur = await getDoc(doc(db, "bangle_profiles", auth.currentUser.uid));
+    if (cur.exists() && cur.data().accountStatus === "break" && settle({ accountStatus: "break", breakUntil: ms(cur.data().breakUntil) }).accountStatus === "break") return { ok: true, status: { ...st, accountStatus: "break", paused: true } };
+    const r = await writeStatus({ accountStatus: "active", paused: false, pausedAt: null, breakUntil: null, breakAwayNote: "" }, clearBillingRequest);
+    return r.ok ? { ok: true, status: st } : r;
+  } catch (e) { return fail(e); }
+}
+
 export const BangleBackend = {
   init, subscribe, get state() { return state(); },
   get auth() { return auth; }, get db() { return db; },
@@ -715,5 +815,6 @@ export const BangleBackend = {
   blockUser, unblockUser, submitReport,
   listEvents, rsvpEvent, checkInToEvent, setEventVisibility, leaveEventCheckIn, listEventPeople, setInterested,
   setOutTonight, clearOutTonight, requestVerification, redeemPromoCode,
+  getAccountStatus, startBreak, endBreak, pauseAccount, unpauseAccount, BREAK_LENGTHS,
 };
 export default BangleBackend;
