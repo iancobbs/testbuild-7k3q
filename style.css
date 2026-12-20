@@ -712,6 +712,8 @@ button.pollopt{cursor:pointer}
 .bandc{padding-bottom:10px}
 /* item 11: on short filter screens Done sits at the bottom too, not mid-screen */
 .fdetail{display:flex;flex-direction:column;min-height:calc(100% - 60px)}
+/* Dec 19 2026: extra room so long filter lists (e.g. Politics) can always scroll the Dealbreaker row fully above the bottom bar */
+.fdetail #fmodeTxt{padding-bottom:28px}
 .fdetail>.showbar{margin-top:auto}
 .webback{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--sub);margin:8px 14px 0;padding:4px 2px}
 .webback svg{width:14px;height:14px}
