@@ -913,12 +913,26 @@ button.pollopt{cursor:pointer}
 .hotrow{display:flex;gap:6px}
 .hoto{flex:1 1 0;min-width:0;min-height:42px;border-radius:999px;border:1.5px solid var(--line);background:var(--card2);font-weight:700;font-size:14px;color:var(--ink);padding:0 6px}
 .hoto.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.totrow{display:flex;align-items:center;gap:6px;margin-top:8px}
-.toto{flex:1 1 0;min-width:0;min-height:42px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2);font-weight:700;font-size:14px;color:var(--ink);padding:4px 6px}
-.toto.on{border-color:var(--acc);background:var(--acc-soft);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc-t)}
-.totor{font-size:12px;font-weight:800;color:var(--sub)}
-.totmatch{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:5px 11px;border-radius:999px;background:#E8F8EF;color:#1B7A45;font-weight:800;font-size:13px}
-.totmatch svg{width:14px;height:14px}
+/* 1-10 Vibe Slider (Ian, Dec 22 2026) */
+.vibeh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.viben{flex:none;display:inline-flex;align-items:baseline;gap:1px;min-width:58px;justify-content:center;padding:4px 12px;border-radius:999px;background:var(--acc-soft);color:var(--acc-t);font-size:20px;font-weight:800;line-height:1.2}
+.viben small{font-size:12px;font-weight:700;opacity:.8}
+.viben.on{background:var(--acc);color:#fff}
+.vibeq{font-size:19px;font-weight:800;line-height:1.3;margin:6px 0 4px}
+.vibewrap{padding:6px 2px 0}
+.vibeslider{-webkit-appearance:none;appearance:none;display:block;width:100%;height:36px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.vibeslider::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--acc) 0 var(--p,44%),#E3E0F0 var(--p,44%) 100%)}
+.vibeslider::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 2px 8px rgba(40,20,90,.25)}
+.vibeslider::-moz-range-track{height:8px;border-radius:4px;background:#E3E0F0}
+.vibeslider::-moz-range-progress{height:8px;border-radius:4px;background:var(--acc)}
+.vibeslider::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--acc)}
+.vibelabels{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--sub);margin-top:2px}
+.vibeact{margin-top:10px}
+.vibebtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;border-radius:999px;background:var(--acc);color:#fff;font-weight:800;font-size:15px}
+.vibebtn.locked{background:var(--acc-soft);color:var(--acc-t);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.vibebtn svg{width:16px;height:16px}
+.vibematch{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:5px 11px;border-radius:999px;background:#E8F8EF;color:#1B7A45;font-weight:800;font-size:13px;max-width:100%;flex-wrap:wrap}
+.vibematch svg{width:14px;height:14px;flex:none}
 .dlist.pick li{padding:0}
 .dlist.pick li:before{display:none}
 .dopt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 2px;font-size:15px;font-weight:600;color:var(--ink)}

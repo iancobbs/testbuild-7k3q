@@ -2238,23 +2238,25 @@ Object.assign(IC,{
 const v27S=()=>{ ['ans','myBundle','matchNotes','datePlans','sparkClosed'].forEach(k=>{ if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k])) S[k]={}; }); };
 /* sample interactive cards per person (test build) */
 const IC27={
- maya:{recent:true,poll:{q:'Best taco night?',opts:['Street tacos on Vernor','Taco truck by the river','Homemade, messy kitchen']},wyr:['A sunrise hike','A midnight diner run'],ttl:['I have run a half marathon','I collect vintage concert tees','I hate dogs'],lie:2,hot:'Breakfast food is good at any hour.',tot:[['Beach','Mountains'],['Early bird','Night owl'],['Cook at home','Eat out']],totPick:[1,0,1],guess:{q:'My #1 way to spend a Sunday',items:['Record store digging','Farmers market','Long dog walk'],top:0},dates:['Tacos somewhere loud, then ice cream somewhere quiet.','A record store wander, then coffee.']},
- jess:{recent:false,poll:{q:'Pick our first hangout',opts:['Bowling','Trivia night','Food hall crawl']},wyr:['Cook together','Try a new restaurant'],ttl:['I make my own pasta','I have a cat named Biscuit','I have never left Michigan'],lie:2,hot:'Board games beat a loud bar any night.',tot:[['Sweet','Savory'],['Movies in','Night out'],['Text','Call']],totPick:[0,1,0],guess:{q:'My #1 comfort food',items:['Mac and cheese','Ramen','Grilled cheese'],top:1},dates:['Game night at a cozy cafe.','Mini golf, loser buys dessert.']},
- priya:{recent:true,poll:{q:'Best way to spend a day off?',opts:['Farmers market','Sleep in, then brunch','A long bike ride']},wyr:['Picnic in the park','Brunch on a patio'],ttl:['I bake my own bread every week','I speak three languages','I have never burned toast'],lie:2,hot:'Sourdough is worth the wait.',tot:[['Tea','Coffee'],['Plan ahead','Wing it'],['City','Small town']],totPick:[1,0,0],guess:{q:'My #1 weekend treat',items:['Fresh croissants','Bagels','Cinnamon rolls'],top:2},dates:['Bakery crawl on a Saturday morning.']},
- dana:{recent:true,poll:{q:'Best first date vibe?',opts:['Coffee and a walk','Live music','Cooking class']},wyr:['Front row at a concert','Quiet jazz bar'],ttl:['I teach second grade','I can juggle','I have run three marathons'],lie:2,hot:'Kids make you funnier.',tot:[['Summer','Winter'],['Dogs','Cats'],['Road trip','Fly there']],totPick:[0,0,0],guess:{q:'My #1 happy place',items:['A bookstore','My garden','A lake up north'],top:1},dates:['Walk through the Eastern Market, then lunch.']},
- hannah:{recent:false,poll:{q:'Pick a snack',opts:['Popcorn','Trail mix','Cookies']},wyr:['Sunrise','Sunset'],ttl:['I run before work','I have a dog','I dislike coffee'],lie:2,hot:'Morning people are just smug night people.',tot:[['Run','Yoga'],['Podcast','Music'],['Sweet','Salty']],totPick:[0,1,1],guess:{q:'My #1 post-run treat',items:['Smoothie','Bagel','Fruit bowl'],top:0},dates:['A morning walk, good coffee, no phones.']},
- rhea:{recent:true,poll:{q:'Best Sunday?',opts:['Pancakes','Farmers market','Lazy movie day']},wyr:['Big family dinner','Quiet night in'],ttl:['I have two kids','I make great pancakes','I have never watched a cartoon'],lie:2,hot:'Pancakes are a love language.',tot:[['Pancakes','Waffles'],['Early dinner','Late dinner'],['Board games','Video games']],totPick:[0,0,0],guess:{q:'My #1 pancake topping',items:['Blueberries','Chocolate chips','Maple syrup'],top:0},dates:['Brunch, then a walk in the park.']},
- nia:{recent:false,poll:{q:'Pick a Saturday',opts:['Ribs on the grill','Fishing','Nap']},wyr:['Lake day','Campfire night'],ttl:['I build furniture','I fish every summer','I have never been camping'],lie:2,hot:'Slow Saturdays beat busy ones.',tot:[['Lake','Woods'],['Grill','Smoker'],['Early start','Sleep in']],totPick:[0,1,1],guess:{q:'My #1 weekend plan',items:['Fishing','Building something','Cookout'],top:0},dates:['Ribs and a slow Saturday.']},
- diego:{recent:true,poll:{q:'Best after-shift meal?',opts:['Tacos','Pizza','Breakfast for dinner']},wyr:['Taco Tuesday','Pizza Friday'],ttl:['I am a firefighter','I make my own salsa','I am scared of spicy food'],lie:2,hot:'Tacos are a perfectly good first date.',tot:[['Tacos','Burgers'],['Early bird','Night owl'],['Beach','Mountains']],totPick:[0,1,0],guess:{q:'My #1 day off',items:['Fishing','Basketball with friends','Cooking for family'],top:2},dates:['Tacos on a patio. Somewhere public and bright.']},
- kenji:{recent:false,poll:{q:'Pick a noodle',opts:['Ramen','Udon','Soba']},wyr:['Ramen in winter','Sushi in summer'],ttl:['I make ramen broth from scratch','I play piano','I dislike noodles'],lie:2,hot:'Good broth takes all day, and that is fine.',tot:[['Hot bowl','Cold bowl'],['Quiet spot','Busy spot'],['Tea','Coffee']],totPick:[0,0,0],guess:{q:'My #1 ramen topping',items:['Soft egg','Extra pork','Corn and butter'],top:0},dates:['Ramen in Midtown, then a walk.']}
+ maya:{recent:true,poll:{q:'Best taco night?',opts:['Street tacos on Vernor','Taco truck by the river','Homemade, messy kitchen']},wyr:['A sunrise hike','A midnight diner run'],ttl:['I have run a half marathon','I collect vintage concert tees','I hate dogs'],lie:2,hot:'Breakfast food is good at any hour.',vibe:{q:'How spicy can you handle food?',lo:'Mild',hi:'Fire',pick:9},guess:{q:'My #1 way to spend a Sunday',items:['Record store digging','Farmers market','Long dog walk'],top:0},dates:['Tacos somewhere loud, then ice cream somewhere quiet.','A record store wander, then coffee.']},
+ jess:{recent:false,poll:{q:'Pick our first hangout',opts:['Bowling','Trivia night','Food hall crawl']},wyr:['Cook together','Try a new restaurant'],ttl:['I make my own pasta','I have a cat named Biscuit','I have never left Michigan'],lie:2,hot:'Board games beat a loud bar any night.',vibe:{q:'How competitive are you at game night?',lo:'Just for fun',hi:'Here to win',pick:6},guess:{q:'My #1 comfort food',items:['Mac and cheese','Ramen','Grilled cheese'],top:1},dates:['Game night at a cozy cafe.','Mini golf, loser buys dessert.']},
+ priya:{recent:true,poll:{q:'Best way to spend a day off?',opts:['Farmers market','Sleep in, then brunch','A long bike ride']},wyr:['Picnic in the park','Brunch on a patio'],ttl:['I bake my own bread every week','I speak three languages','I have never burned toast'],lie:2,hot:'Sourdough is worth the wait.',vibe:{q:'How much of a morning person are you?',lo:'Night owl',hi:'Up with the sun',pick:8},guess:{q:'My #1 weekend treat',items:['Fresh croissants','Bagels','Cinnamon rolls'],top:2},dates:['Bakery crawl on a Saturday morning.']},
+ dana:{recent:true,poll:{q:'Best first date vibe?',opts:['Coffee and a walk','Live music','Cooking class']},wyr:['Front row at a concert','Quiet jazz bar'],ttl:['I teach second grade','I can juggle','I have run three marathons'],lie:2,hot:'Kids make you funnier.',vibe:{q:'How spontaneous are you?',lo:'Planner',hi:'Last-minute',pick:4},guess:{q:'My #1 happy place',items:['A bookstore','My garden','A lake up north'],top:1},dates:['Walk through the Eastern Market, then lunch.']},
+ hannah:{recent:false,poll:{q:'Pick a snack',opts:['Popcorn','Trail mix','Cookies']},wyr:['Sunrise','Sunset'],ttl:['I run before work','I have a dog','I dislike coffee'],lie:2,hot:'Morning people are just smug night people.',vibe:{q:'How adventurous are you with travel?',lo:'Stay close',hi:'Anywhere',pick:7},guess:{q:'My #1 post-run treat',items:['Smoothie','Bagel','Fruit bowl'],top:0},dates:['A morning walk, good coffee, no phones.']},
+ rhea:{recent:true,poll:{q:'Best Sunday?',opts:['Pancakes','Farmers market','Lazy movie day']},wyr:['Big family dinner','Quiet night in'],ttl:['I have two kids','I make great pancakes','I have never watched a cartoon'],lie:2,hot:'Pancakes are a love language.',vibe:{q:'How cozy is your perfect weekend?',lo:'Out and about',hi:'Blanket fort',pick:8},guess:{q:'My #1 pancake topping',items:['Blueberries','Chocolate chips','Maple syrup'],top:0},dates:['Brunch, then a walk in the park.']},
+ nia:{recent:false,poll:{q:'Pick a Saturday',opts:['Ribs on the grill','Fishing','Nap']},wyr:['Lake day','Campfire night'],ttl:['I build furniture','I fish every summer','I have never been camping'],lie:2,hot:'Slow Saturdays beat busy ones.',vibe:{q:'How outdoorsy are you?',lo:'Indoors',hi:'Always outside',pick:7},guess:{q:'My #1 weekend plan',items:['Fishing','Building something','Cookout'],top:0},dates:['Ribs and a slow Saturday.']},
+ diego:{recent:true,poll:{q:'Best after-shift meal?',opts:['Tacos','Pizza','Breakfast for dinner']},wyr:['Taco Tuesday','Pizza Friday'],ttl:['I am a firefighter','I make my own salsa','I am scared of spicy food'],lie:2,hot:'Tacos are a perfectly good first date.',vibe:{q:'How spicy can you handle food?',lo:'Mild',hi:'Fire',pick:8},guess:{q:'My #1 day off',items:['Fishing','Basketball with friends','Cooking for family'],top:2},dates:['Tacos on a patio. Somewhere public and bright.']},
+ kenji:{recent:false,poll:{q:'Pick a noodle',opts:['Ramen','Udon','Soba']},wyr:['Ramen in winter','Sushi in summer'],ttl:['I make ramen broth from scratch','I play piano','I dislike noodles'],lie:2,hot:'Good broth takes all day, and that is fine.',vibe:{q:'How spontaneous are you?',lo:'Planner',hi:'Last-minute',pick:5},guess:{q:'My #1 ramen topping',items:['Soft egg','Extra pork','Corn and butter'],top:0},dates:['Ramen in Midtown, then a walk.']}
 };
 const ic27=p=>(p&&IC27[p.id])||null;
-/* Your own This or That answers (sample), used for the instant match count */
-const MY_TOT27=[1,0,1];
+/* 1-10 Vibe Slider (Ian, Dec 22 2026). Draft slider positions live only in memory until locked in. */
+const vibeDraft={};
+const vibePos=(id,a)=>vibeDraft[id]||(a.vibe!=null?a.vibe:5);
+function vibeClose(v,pick){ const d=Math.abs(v-pick); return d===0?'Same vibe!':d<=2?'Close match':'Pretty different'; }
 
 /* ---------- answer drafts (collected, not sent until you tap Like) ---------- */
 const ansOf=id=>{ v27S(); return S.ans[id]||(S.ans[id]={}); };
-function ansCount(id){ const a=(S.ans||{})[id]||{}; let n=0; ['poll','wyr','ttl','hot','guess','date'].forEach(k=>{ if(a[k]!=null) n++; }); if(Array.isArray(a.tot)&&a.tot.filter(x=>x!=null).length===3) n++; n+=(a.photos||[]).length+(a.prompts||[]).length; return n; }
+function ansCount(id){ const a=(S.ans||{})[id]||{}; let n=0; ['poll','wyr','ttl','hot','guess','date','vibe'].forEach(k=>{ if(a[k]!=null) n++; }); n+=(a.photos||[]).length+(a.prompts||[]).length; return n; }
 const keepScroll=fn=>{ const v=$('#view'); const y=v?v.scrollTop:0; fn(); if(v) v.scrollTop=y; };
 const canAnswer=p=>!!p&&!S.matches.includes(p.id);
 
@@ -2288,11 +2290,16 @@ function icHot(p){
  const c=ic27(p); if(!c) return ''; const a=ansOf(p.id), ok=canAnswer(p);
  return '<section class="psec icard hot" data-ic="hot"><div class="ick">Hot take</div><div class="hotq">“'+esc(c.hot)+'”</div><div class="hotrow">'+[['agree','Agree'],['disagree','Disagree'],['debate','Debate me']].map(([k,l])=>'<button class="hoto'+(a.hot===k?' on':'')+'" '+(ok?'data-a="icPick" data-v="'+p.id+'|hot|'+k+'"':'')+' aria-pressed="'+(a.hot===k)+'">'+l+'</button>').join('')+'</div></section>';
 }
-function icTot(p){
- const c=ic27(p); if(!c) return ''; const a=ansOf(p.id), ok=canAnswer(p); const t=Array.isArray(a.tot)?a.tot:[];
- const done=t.filter(x=>x!=null).length===3;
- const m=done?c.tot.reduce((s,pair,i)=>s+(t[i]===c.totPick[i]?1:0),0):0;
- return '<section class="psec icard tot" data-ic="tot"><div class="ick">This or that</div><div class="icsub">Tap one in each pair.</div>'+c.tot.map((pair,r)=>'<div class="totrow">'+pair.map((o,i)=>'<button class="toto'+(t[r]===i?' on':'')+'" '+(ok?'data-a="icTot" data-v="'+p.id+'|'+r+'|'+i+'"':'')+' aria-pressed="'+(t[r]===i)+'">'+esc(o)+'</button>').join('<span class="totor">or</span>')+'</div>').join('')+(done?'<div class="totmatch">'+svg('spark')+'You matched '+m+' of 3</div>':'')+'</section>';
+function icVibe(p){
+ const c=ic27(p); if(!c||!c.vibe) return ''; const v=c.vibe; const a=ansOf(p.id), ok=canAnswer(p); const locked=a.vibe!=null; const pos=vibePos(p.id,a);
+ const pct=(pos-1)/9*100;
+ return '<section class="psec icard vibe" data-ic="vibe"><div class="vibeh"><div class="ick">1-10 Vibe Slider</div><span class="viben'+(locked?' on':'')+'" id="viben-'+p.id+'">'+pos+'<small>/10</small></span></div>'
+ +'<div class="vibeq">“'+esc(v.q)+'”</div>'
+ +'<div class="vibewrap"><input type="range" class="vibeslider" min="1" max="10" step="1" value="'+pos+'" data-vibe="'+p.id+'" style="--p:'+pct+'%" aria-label="'+esc(v.q)+' slide from 1 to 10"'+(ok?'':' disabled')+'></div>'
+ +'<div class="vibelabels"><span>1 = '+esc(v.lo)+'</span><span>10 = '+esc(v.hi)+'</span></div>'
+ +(ok?'<div class="vibeact">'+(locked?'<button class="vibebtn locked" data-a="vibeLock" data-v="'+p.id+'" aria-pressed="true">'+svg('check','stroke-width="3"')+'<span id="vibelockt-'+p.id+'">Locked in '+a.vibe+'/10 · tap to remove</span></button>':'<button class="vibebtn" data-a="vibeLock" data-v="'+p.id+'" aria-pressed="false" id="vibelockb-'+p.id+'">Lock in '+pos+'/10</button>')+'</div>':'')
+ +(locked&&ok?'<div class="vibematch">'+svg('spark')+esc(vibeClose(a.vibe,v.pick))+' · '+esc(p.name)+' picked '+v.pick+'/10</div>':'')
+ +(ok&&!locked?'<div class="tiny sub mt4">Slide to your number, then tap Lock in. It goes out with your Like.</div>':'')+'</section>';
 }
 function icGuess(p){
  const c=ic27(p); if(!c) return ''; const a=ansOf(p.id), ok=canAnswer(p); const matched=!ok;
@@ -2309,7 +2316,16 @@ function icDates(p){
  return '<section class="psec dcard icard" data-ic="date">'+sech('📍','First date idea')+'<ul class="dlist pick">'+ideas.map((x,i)=>'<li><button class="dopt'+(a.date===i?' on':'')+'" '+(ok?'data-a="icPick" data-v="'+p.id+'|date|'+i+'"':'')+' aria-pressed="'+(a.date===i)+'"><span class="sp">'+esc(x)+'</span>'+(a.date===i?'<span class="dpick">'+svg('check','stroke-width="3"')+'Your pick</span>':ok?'<span class="dpick ghost">Pick</span>':'')+'</button></li>').join('')+'</ul></section>';
 }
 ACT.icPick=v=>{ const [id,k,val]=v.split('|'); const p=P(id); if(!canAnswer(p)) return; const a=ansOf(id); const nv=k==='hot'?val:+val; if(a[k]===nv) delete a[k]; else a[k]=nv; save(); vibe(8); keepScroll(()=>render()); };
-ACT.icTot=v=>{ const [id,r,i]=v.split('|'); const p=P(id); if(!canAnswer(p)) return; const a=ansOf(id); if(!Array.isArray(a.tot)) a.tot=[null,null,null]; a.tot[+r]=a.tot[+r]===+i?null:+i; save(); vibe(8); keepScroll(()=>render()); };
+ACT.vibeLock=id=>{ const p=P(id); if(!canAnswer(p)) return; const a=ansOf(id); if(a.vibe!=null){ vibeDraft[id]=a.vibe; delete a.vibe; } else { a.vibe=vibePos(id,a); } save(); vibe(8); keepScroll(()=>render()); };
+const vibePaint=(el)=>{
+ const id=el.dataset.vibe, pos=+el.value; vibeDraft[id]=pos; el.style.setProperty('--p',((pos-1)/9*100)+'%');
+ const n=document.getElementById('viben-'+id); if(n) n.innerHTML=pos+'<small>/10</small>';
+ const b=document.getElementById('vibelockb-'+id); if(b) b.textContent='Lock in '+pos+'/10';
+ const a=(S.ans||{})[id];
+ if(a&&a.vibe!=null){ a.vibe=pos; save(); const t=document.getElementById('vibelockt-'+id); if(t) t.textContent='Locked in '+pos+'/10 · tap to remove'; }
+};
+document.addEventListener('input',e=>{ const el=e.target; if(el&&el.matches&&el.matches('input.vibeslider')) vibePaint(el); });
+document.addEventListener('change',e=>{ const el=e.target; if(el&&el.matches&&el.matches('input.vibeslider')){ vibePaint(el); const a=(S.ans||{})[el.dataset.vibe]; if(a&&a.vibe!=null) keepScroll(()=>render()); } });
 ACT.photoPick=v=>{ const [id,i]=v.split('|'); const p=P(id); if(!canAnswer(p)) return; const a=ansOf(id); a.photos=a.photos||[]; const n=+i; a.photos=a.photos.includes(n)?a.photos.filter(x=>x!==n):a.photos.concat(n); save(); vibe(8); keepScroll(()=>render()); };
 ACT.promptPick=v=>{ const [id,i]=v.split('|'); const p=P(id); if(!canAnswer(p)) return; const a=ansOf(id); a.prompts=a.prompts||[]; const n=+i; a.prompts=a.prompts.includes(n)?a.prompts.filter(x=>x!==n):a.prompts.concat(n); save(); vibe(8); keepScroll(()=>render()); };
 
@@ -2352,10 +2368,10 @@ profileBody=function(p,isMe){
  M.plan=p.plan?'<section class="psec planc"><div class="plank">My 5-year plan</div><p>'+esc(p.plan)+'</p></section>':'';
  M.friends=fr.length?'<section class="psec friendsc"><div class="row" style="margin:2px 2px 10px"><h2 class="sp">From friends</h2><span class="small sub">'+fr.length+' of 5 shown</span></div>'+fr.map((x,i)=>{ const first=x.n.split(' ')[0]; const lab=x.web?'<span class="tchip webf">Friend, not on Bangle</span>':(x.v?'<span class="tchip verified">'+svg('check','stroke-width="3"')+'Verified</span>':'<span class="tchip free">Not verified</span>'); return '<div class="note'+(i%2?' alt':'')+'"><div class="notet">'+esc(x.t)+'</div><div class="notesig">— '+esc(x.rel?first+', '+lc(x.rel):x.n)+'</div><div class="notelab">'+lab+'</div></div>'; }).join('')+'<div class="center small sub" style="margin:4px 0 10px">Written by friends. '+esc(p.name)+' chose to show these.</div><div class="center"><button class="small" style="color:#D5283A;padding:6px" data-a="reportOpen" data-v="'+p.id+'">Report a statement</button></div></section>':'';
  /* new interactive cards (Dec 22 2026) */
- M.wyr=icWyr(p); M.ttl=icTtl(p); M.hot=icHot(p); M.tot=icTot(p); M.guess=icGuess(p);
+ M.wyr=icWyr(p); M.ttl=icTtl(p); M.hot=icHot(p); M.vibe=icVibe(p); M.guess=icGuess(p);
  const base=isMe?(S.me.order||ORDER_KEYS):ORDER_KEYS;
- const order=[]; base.forEach(k=>{ order.push(k); if(k==='poll') order.push('wyr','ttl','hot','tot','guess'); });
- ['wyr','ttl','hot','tot','guess'].forEach(k=>{ if(!order.includes(k)) order.push(k); });
+ const order=[]; base.forEach(k=>{ order.push(k); if(k==='poll') order.push('wyr','ttl','hot','vibe','guess'); });
+ ['wyr','ttl','hot','vibe','guess'].forEach(k=>{ if(!order.includes(k)) order.push(k); });
  const nPh=3; let next=1; const ph=()=>{ if(next>=nPh) return ''; return photoSlot(p,false,next++,matched); };
  const top=[L.band,L.about,L.basics,ph(),L.background,L.lifestyle,L.family,L.interests,ph()];
  const moved=[]; order.forEach(k=>{ if(M[k]){ moved.push(M[k]); if(moved.length%2===0) moved.push(ph()); } });
@@ -2372,7 +2388,7 @@ function bundleLines(p,a,reveal){
  if(a.wyr!=null&&c.wyr) out.push({k:'Would You Rather',t:'Would you rather: '+c.wyr[a.wyr]});
  if(a.ttl!=null&&c.ttl){ let t='Two Truths & a Lie: picked “'+c.ttl[a.ttl]+'”'; if(reveal) t+= a.ttl===c.lie?' · You guessed right!':' · Not the lie this time'; out.push({k:'Two Truths and a Lie',t,reveal:!!reveal,ok:a.ttl===c.lie}); }
  if(a.hot) out.push({k:'Hot Take',t:'Hot take “'+(c.hot||'')+'”: '+({agree:'Agree',disagree:'Disagree',debate:'Debate me'})[a.hot]});
- if(Array.isArray(a.tot)&&a.tot.filter(x=>x!=null).length===3&&c.tot){ const m=c.tot.reduce((s,pair,i)=>s+(a.tot[i]===c.totPick[i]?1:0),0); out.push({k:'This or That',t:'This or That: '+a.tot.map((x,i)=>c.tot[i][x]).join(', ')+' · matched '+m+' of 3'}); }
+ if(a.vibe!=null&&c.vibe){ const v=c.vibe; out.push({k:'Vibe Slider',t:'Vibe Slider “'+v.q+'”: '+a.vibe+'/10'+(reveal?' · '+vibeClose(a.vibe,v.pick)+' ('+(p.gender==='woman'?'her':p.gender==='man'?'his':'their')+' pick: '+v.pick+'/10)':'')}); }
  if(a.guess!=null&&c.guess){ let t='Guess My #1: picked “'+c.guess.items[a.guess]+'”'; if(reveal) t+= a.guess===c.guess.top?' · You guessed right!':' · Their #1 is “'+c.guess.items[c.guess.top]+'”'; out.push({k:'Guess My #1',t,reveal:!!reveal,ok:a.guess===c.guess.top}); }
  if(a.date!=null){ const ideas=(c.dates||p.dateIdeas||[]); if(ideas[a.date]) out.push({k:'Date Idea',t:'First date idea: '+ideas[a.date]}); }
  return out;
@@ -2425,7 +2441,7 @@ const THEIR27={
  maya:{photo:'Proof I can cook',answers:[{k:'Hot Take',t:'Hot take “Pancakes are a love language”: Agree'},{k:'Date Idea',t:'First date idea: Tacos on a patio, then a walk by the river.'}]},
  jess:{prompt:'My ideal Sunday',answers:[{k:'Poll',t:'Poll: Pancakes with the kids'}]},
  priya:{photo:'My happy place',answers:[]},
- dana:{prompt:'My ideal Sunday',answers:[{k:'Would You Rather',t:'Would you rather: Cook together'},{k:'This or That',t:'This or That: answered all 3 pairs'}]},
+ dana:{prompt:'My ideal Sunday',answers:[{k:'Would You Rather',t:'Would you rather: Cook together'},{k:'Vibe Slider',t:'Vibe Slider “How spontaneous are you?”: 5/10'}]},
  theo:{photo:'Proof I can cook',answers:[{k:'Guess My #1',t:'Guess My #1: picked “Tacos”'}]},
  kenji:{}
 };
