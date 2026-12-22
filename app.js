@@ -2554,6 +2554,7 @@ msgsHTML=function(id){
  let h='<div class="sys">You matched '+(id==='diego'||id==='kenji'?'on Tuesday':'today')+'</div>';
  ms.forEach(m=>{
   if(m.k==='dateplan') h+=datePlanCard(id,m);
+  else if(m.k==='game') h+=gameCard(id,m);
   else if(m.k==='sens') h+=(sensShown[id]?'<div class="bub them" style="background:#ddd;color:#555">[Image would show here in the real app]</div>':'<div class="sens"><div style="width:30px;margin:0 auto;opacity:.9">'+svg('eyeoff')+'</div><b>Sensitive image</b><span style="font-size:12px;opacity:.85">This may show nudity. It\'s blurred for you.</span><div class="bt"><button data-a="viewSens" data-v="'+id+'">View</button><button class="r" data-a="reportOpen" data-v="'+id+'">Report</button></div></div>');
   else if(m.k==='sys') h+='<div class="sys">'+esc(m.t)+'</div>';
   else h+='<div class="bub '+(m.f==='me'?'me':'them')+'">'+(m.standout?'★ ':'')+esc(m.t)+'</div>'+(m.seen?'<div class="seen">Seen</div>':'');
@@ -2572,5 +2573,65 @@ SCR.chat=(a)=>{
  out.html=out.html.replace('<form class="composer"', '<div class="planbar"><button class="planbtn" data-a="planDate" data-v="'+id+'">'+svg('cal')+'Plan a date</button></div><form class="composer"');
  return out;
 };
+
+
+/* ===================== v=29 (Ian, Dec 22 2026): clean Shared Spark + chat "+" composer menu ===================== */
+Object.assign(IC,{
+ images:"<rect x='3' y='5' width='18' height='14' rx='3'/><circle cx='8.5' cy='10' r='1.6'/><path d='M21 16l-5-5-8 8'/>",
+ clip:"<path d='M20 11.5l-7.8 7.8a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.6 1.6 0 0 1-2.3-2.3L15 7.3'/>",
+ grid4:"<rect x='3' y='3' width='7.5' height='7.5' rx='1.5'/><rect x='13.5' y='3' width='7.5' height='7.5' rx='1.5'/><rect x='3' y='13.5' width='7.5' height='7.5' rx='1.5'/><rect x='13.5' y='13.5' width='7.5' height='7.5' rx='1.5'/>",
+ cards:"<rect x='4' y='6' width='10' height='14' rx='2'/><path d='M9 3.5h9a2 2 0 0 1 2 2V17'/>"
+});
+/* Shared Spark without the Play 21 Questions button */
+const _sparkHTML28=sparkHTML;
+sparkHTML=function(id){
+ return _sparkHTML28(id).replace(/<button class="sparkgame"[\s\S]*?<\/button>/,'');
+};
+/* chat screen: remove Plan a date pill, add + button left of the message box, add the + tray */
+const plusOpen={};
+const _chat28=SCR.chat;
+SCR.chat=(a)=>{
+ const out=_chat28(a); if(out.redirect) return out; const id=a[0]; const p=P(id);
+ out.html=out.html.replace(/<div class="planbar">[\s\S]*?<\/div>(?=<form class="composer")/,'');
+ const open=!!plusOpen[id];
+ out.html=out.html.replace('<form class="composer" data-form="send" data-v="'+id+'">', plusTrayHTML(id,p,open)+'<form class="composer" data-form="send" data-v="'+id+'"><button type="button" class="plusb'+(open?' open':'')+'" data-a="plusToggle" data-v="'+id+'" aria-label="'+(open?'Close':'Open')+' attach menu" aria-expanded="'+open+'">'+svg('plus','stroke-width="2.6"')+'</button>');
+ return out;
+};
+function plusTrayHTML(id,p,open){
+ if(!open) return '';
+ const tiles=[
+  ['camera','Camera','plusCamera'],
+  ['images','Gallery','plusGallery'],
+  ['game','Games','plusGames'],
+  ['cal','Plan a date','plusPlan'],
+  ['clip','File','plusFile']
+ ];
+ return '<div class="plustray" role="menu" aria-label="Add to chat">'+tiles.map(([ic,l,a])=>'<button class="plustile" role="menuitem" data-a="'+a+'" data-v="'+id+'"><span class="ptic">'+svg(ic)+'</span><span class="ptl">'+l+'</span></button>').join('')+'</div>';
+}
+const chatRerender=()=>{ const m=$('#msgs'); const atBottom=m? (m.scrollHeight-m.scrollTop-m.clientHeight<40):true; const y=m?m.scrollTop:0; render(); const m2=$('#msgs'); if(m2) m2.scrollTop=atBottom?m2.scrollHeight:y; };
+ACT.plusToggle=id=>{ plusOpen[id]=!plusOpen[id]; chatRerender(); };
+const closePlus=id=>{ if(plusOpen[id]){ plusOpen[id]=false; } };
+ACT.plusCamera=id=>{ closePlus(id); chatRerender(); toast('Camera preview (test build). No photo is taken.'); };
+ACT.plusGallery=id=>{ closePlus(id); chatRerender(); toast('Photo / Video Gallery preview (test build). Nothing is uploaded.'); };
+ACT.plusFile=id=>{ closePlus(id); chatRerender(); toast('File picker preview (test build). Nothing is uploaded.'); };
+ACT.plusPlan=id=>{ closePlus(id); chatRerender(); ACT.planDate(id); };
+const GAMES29={
+ q21:{name:'21 Questions',ic:'chat',d:'You both answer the same questions privately. Answers show once you have both submitted.'},
+ nhie:{name:'Never Have I Ever',ic:'cards',d:'Same rule: answers stay hidden until you both answer, then show side by side.'},
+ four:{name:'Four in a Row',ic:'grid4',d:'Take turns dropping discs in the chat. First to line up four wins.'}
+};
+ACT.plusGames=id=>{
+ const p=P(id); closePlus(id); chatRerender();
+ openSheet('<h2 class="hinfo">'+svg('game','style="width:20px;height:20px;display:inline;vertical-align:-3px;color:var(--acc-t)"')+' Games with '+esc(p.name)+'</h2><p class="sub small" style="margin:2px 0 12px">Free for everyone. '+esc(p.name)+' can accept or decline.</p><div class="glist">'+Object.keys(GAMES29).map(k=>{ const g=GAMES29[k]; return '<button class="gopt" data-a="gameSend" data-v="'+id+'|'+k+'"><span class="gic">'+svg(g.ic)+'</span><span class="gtxt"><b>'+g.name+'</b><span>'+g.d+'</span></span>'+svg('chev','class="gchev"')+'</button>'; }).join('')+'</div><div class="tiny sub center" style="margin-top:10px">Tap a game to send an invite.</div><button class="btn quiet mt8" data-a="sheetclose">Cancel</button>');
+};
+ACT.gameSend=v=>{
+ const [id,k]=v.split('|'); const p=P(id); if(!GAMES29[k]) return;
+ (S.chats[id]=S.chats[id]||[]).push({f:'me',k:'game',g:k,at:timeNow()}); save();
+ closeSheet(()=>{ refreshMsgs(id); toast(GAMES29[k].name+' invite sent to '+p.name); });
+};
+function gameCard(id,m){
+ const g=GAMES29[m.g]; if(!g) return ''; const p=P(id);
+ return '<div class="gcardchat"><div class="gch">'+svg('game')+'<b>Game invite</b><span class="gcst">Waiting for '+esc(p.name)+'</span></div><div class="gcbody"><span class="gic">'+svg(g.ic)+'</span><span class="gtxt"><b>'+esc(g.name)+'</b><span>'+esc(g.d)+'</span></span></div><div class="tiny sub" style="margin-top:8px">You invited '+esc(p.name)+' to play. Free for everyone.</div></div>';
+}
 
 })();
