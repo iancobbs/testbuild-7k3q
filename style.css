@@ -862,3 +862,24 @@ button.pollopt{cursor:pointer}
 .away-in{width:100%;margin-top:8px;min-height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
 .away-chat{margin:8px 14px 0;padding:8px 12px;border-radius:12px;background:#FFF6E3;border:1px solid #F0D08A;color:#6b4e00;font-size:12.5px;font-weight:600}
 .away-chat span{font-weight:500}
+
+/* Likes card callouts (Ian, Dec 21 2026): Things in common, Explored your profile, Recently Active. Never blurred. */
+.lkcard{display:flex;flex-direction:column;width:100%;min-width:0;padding:0;border:0;background:var(--card);border-radius:16px;overflow:hidden;text-align:left;color:var(--ink);box-shadow:var(--shadow);align-self:stretch}
+.lkcard .gcard{box-shadow:none;border-radius:16px 16px 0 0;flex:none}
+.lkcard:not(:has(.lkco)) .gcard{border-radius:16px}
+.lkra{position:absolute;top:8px;left:8px;display:inline-flex;align-items:center;gap:5px;max-width:calc(100% - 16px);padding:3px 8px;border-radius:999px;background:rgba(12,8,24,.62);color:#fff;font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;backdrop-filter:blur(2px)}
+.lkra i{width:7px;height:7px;border-radius:50%;background:#2ECC71;box-shadow:0 0 0 2px rgba(46,204,113,.3);flex:none}
+.so.soco{flex-wrap:wrap}
+.so.soco .lkra{position:static;display:inline-flex;margin-left:7px;vertical-align:middle;background:#E8F8EF;color:#1B7A45;padding:2px 7px;font-size:10.5px}
+.so.soco>span:nth-child(2){padding-right:22px}
+.lkco{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-width:0;box-sizing:border-box}
+.lkco.compact{padding:8px 8px 10px;flex:1}
+.so .lkco{margin-top:8px;padding-right:0}
+.lkex{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:3px 8px;border-radius:999px;background:var(--acc-soft);color:var(--acc-t);font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap}
+.lkex svg{width:12px;height:12px;flex:none}
+.lkt{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;min-width:0}
+.lkh{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--ink);line-height:1.3;white-space:nowrap}
+.lkh svg{width:12px;height:12px;color:#1FA85A;flex:none}
+.lkc{display:flex;flex-wrap:wrap;gap:4px;width:100%;min-width:0}
+.lkchip{display:inline-block;max-width:100%;padding:2px 7px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink);font-size:11px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.so .lkchip{background:#fff}

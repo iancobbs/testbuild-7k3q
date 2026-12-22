@@ -676,6 +676,27 @@ SCR.profile=(a,q)=>{
 };
 SCR.preview=()=>({tab:null,html:`<div>${topbar(S.me.name+', '+S.me.age,'#/me',`<span class="sp"></span>`).replace('<h1>','<h1 style="flex:1">')}<div class="pad" style="padding-top:0"><div class="small sub" style="margin:-4px 8px 10px 48px">goes by ${esc(S.me.nick)} · Detroit · this is how others see you</div>${profileBody(null,true)}<button class="btn sec mt8" data-a="go" data-v="#/edit/order">Change the order</button></div></div>`});
 
+/* --- Likes card callouts (Ian, Dec 21 2026): Things in common, Explored your profile, Recently Active. Always unblurred for anyone who can see Who liked you. --- */
+const LK_FIELDS=[['looking',v=>v],['style',v=>'Dating style: '+lc(v)],['marriage',v=>({'Interested':'Interested in marriage','Not interested':'Not interested in marriage'})[v]],['kids',v=>v],['pets',v=>v==='None'?'No pets':v+' person'],['drinking',v=>({Never:'Never drinks',Socially:'Drinks socially',Sober:'Sober'})[v]],['workSchedule',v=>({'Shift work':'Works shift work','Nights':'Works nights','9 to 5':'Works 9 to 5'})[v]],['money',v=>v+' with money'],['smoking',v=>v==='Never'?'Never smokes':null],['politics',v=>v]];
+function thingsInCommon(p){
+ const me=S.me, out=[], add=x=>{ if(x&&!out.includes(x)) out.push(x); };
+ const mf=(me.f||{}), pf=(p.f||{});
+ const same=(k)=>mf[k]!==undefined&&mf[k]!==null&&mf[k]!==''&&String(mf[k])===String(pf[k]);
+ if(same('looking')) add(LK_FIELDS[0][1](mf.looking));
+ if(same('style')) add(LK_FIELDS[1][1](mf.style));
+ const mine=(me.interests||[]).map(x=>String(x).trim().toLowerCase());
+ (p.interests||[]).forEach(x=>{ if(mine.includes(String(x).trim().toLowerCase())) add(x); });
+ LK_FIELDS.slice(2).forEach(([k,lab])=>{ if(same(k)) add(lab(mf[k])); });
+ return out.slice(0,4);
+}
+const lkRecent=p=>p.recentlyActive?`<span class="lkra"><i aria-hidden="true"></i>Recently Active</span>`:'';
+function lkCallouts(p,compact){
+ const c=thingsInCommon(p);
+ const ex=p.exploredProfile?`<span class="lkex">${svg('eye')}Explored your profile</span>`:'';
+ const tic=c.length?`<span class="lkt"><span class="lkh">${svg('check','stroke-width="3"')}Things in common</span><span class="lkc">${c.map(x=>`<span class="lkchip">${esc(x)}</span>`).join('')}</span></span>`:'';
+ if(!ex&&!tic) return '';
+ return `<span class="lkco${compact?' compact':''}">${ex}${tic}</span>`;
+}
 /* --- likes --- */
 SCR.likes=()=>{
  const L=likers(); const passed=S.passed.length;
@@ -689,8 +710,8 @@ SCR.likes=()=>{
   let list=L; if(filt==='Verified') list=L.filter(p=>p.verified); if(filt==='Online now') list=L.filter(p=>p.online); if(filt==='Near me') list=L.filter(p=>p.dist<=5); if(filt==='Age 28–38') list=L.filter(p=>p.age>=28&&p.age<=38);
   const so=list.filter(p=>p.standout), rest=list.filter(p=>!p.standout);
   body=`<div class="filtrow" role="tablist">${chips.map(c=>`<button class="fc${c===filt?' on':''}" role="tab" aria-selected="${c===filt}" data-a="likesFilter" data-v="${c}">${c}</button>`).join('')}</div>
-  ${so.length?`<div class="row" style="margin:2px 0 8px"><span class="label hinfo" style="color:#B8860B">FRONT ROW ${infoBtn('frontrow','sm')}</span><span class="sp"></span><span class="tiny sub">Pinned for 7 days</span></div>${so.map((p,i)=>`<button class="so" data-a="go" data-v="#/profile/${p.id}"><span class="av" style="${avStyle(p)}"></span><span style="flex:1;min-width:0"><b>${esc(p.name)}, ${p.age}</b><span style="display:block;font-size:13px;margin-top:2px">“${esc(p.standout)}”</span><span class="tiny sub" style="display:block;margin-top:3px">${6-i*3} days left</span></span><span class="st">${svg('star')}</span></button>`).join('')}`:''}
-  ${rest.length?`<div class="label g" style="margin:10px 0 8px">ALL LIKES</div><div class="grid2">${rest.map(p=>`<button class="gcard" style="${avStyle(p)}" data-a="go" data-v="#/profile/${p.id}"><span class="shade"></span><span class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}${fb(p.id)}</span></button>`).join('')}</div>`:''}
+  ${so.length?`<div class="row" style="margin:2px 0 8px"><span class="label hinfo" style="color:#B8860B">FRONT ROW ${infoBtn('frontrow','sm')}</span><span class="sp"></span><span class="tiny sub">Pinned for 7 days</span></div>${so.map((p,i)=>`<button class="so soco" data-a="go" data-v="#/profile/${p.id}"><span class="av" style="${avStyle(p)}"></span><span style="flex:1;min-width:0"><b>${esc(p.name)}, ${p.age}</b>${lkRecent(p)}<span style="display:block;font-size:13px;margin-top:2px">“${esc(p.standout)}”</span><span class="tiny sub" style="display:block;margin-top:3px">${6-i*3} days left</span>${lkCallouts(p)}</span><span class="st">${svg('star')}</span></button>`).join('')}`:''}
+  ${rest.length?`<div class="label g" style="margin:10px 0 8px">ALL LIKES</div><div class="grid2">${rest.map(p=>`<button class="lkcard" data-a="go" data-v="#/profile/${p.id}" aria-label="${esc(p.name)}, ${p.age}"><span class="gcard" style="${avStyle(p)}"><span class="shade"></span>${lkRecent(p)}<span class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}${fb(p.id)}</span></span>${lkCallouts(p,true)}</button>`).join('')}</div>`:''}
   ${!list.length?`<div class="empty"><div class="em">💜</div><h2>No one here yet</h2><p>${L.length?'No one fits that filter. Try All.':'You are all caught up. New likes show up here.'}</p></div>`:''}
   `;
  }
