@@ -1053,3 +1053,9 @@ button.pollopt{cursor:pointer}
 .gch b{font-size:15px}
 .gcst{margin-left:auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#FFF4D6;color:#7a5a00;white-space:nowrap}
 .gcbody{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:var(--card2)}
+/* ===== v=30: Games picker with all 11 games, grouped ===== */
+.gscroll{max-height:58vh;overflow-y:auto;margin:0 -4px;padding:0 4px 2px;-webkit-overflow-scrolling:touch}
+.ggh{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--acc-t);margin:12px 2px 8px}
+.ggh i{font-style:normal;font-size:10.5px;background:var(--acc-soft);border-radius:999px;padding:0 6px}
+.glist{gap:7px}
+.gopt{padding:10px 12px}

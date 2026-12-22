@@ -2233,7 +2233,15 @@ refreshMsgs=function(id){ _refreshMsgs27(id); const m=$('#msgs'); if(m&&curRoute
 Object.assign(IC,{
  note:"<path d='M6 3h9l4 4v14H6z'/><path d='M15 3v4h4'/><path d='M9 12h7M9 16h5'/>",
  spark:"<path d='M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z'/><path d='M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z'/>",
- game:"<rect x='3' y='7' width='18' height='11' rx='4'/><path d='M8 11v3M6.5 12.5h3'/><circle cx='15.5' cy='11.5' r='.9'/><circle cx='17.5' cy='13.5' r='.9'/>"
+ game:"<path d='M7.2 6.5h9.6c2.6 0 4.4 2.2 4.9 5.6l.4 3.1c.3 2.2-1 3.8-2.7 3.8-1.1 0-1.9-.6-2.6-1.6l-.8-1.1H8l-.8 1.1c-.7 1-1.5 1.6-2.6 1.6-1.7 0-3-1.6-2.7-3.8l.4-3.1c.5-3.4 2.3-5.6 4.9-5.6z'/><path d='M7.8 10.4v3.6M6 12.2h3.6'/><circle cx='15.6' cy='11.3' r='.95' fill='currentColor' stroke='none'/><circle cx='17.6' cy='13.3' r='.95' fill='currentColor' stroke='none'/>",
+ trivia:"<circle cx='12' cy='12' r='9'/><path d='M9.4 9.3a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1 .8-1 1.6'/><circle cx='12' cy='16.6' r='.6' fill='currentColor'/>",
+ draw:"<path d='M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z'/><path d='M14.5 6.5l3 3'/>",
+ seat:"<path d='M7 11V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v5'/><path d='M5 11h14v4H5z'/><path d='M7 15v5M17 15v5'/>",
+ word:"<rect x='3' y='7' width='8' height='10' rx='1.5'/><rect x='13' y='7' width='8' height='10' rx='1.5'/><path d='M6 14l1.2-4 1.2 4M6.4 12.8h1.6'/><path d='M15.6 10h2.8l-2.8 4h2.8'/>",
+ dots:"<circle cx='5' cy='5' r='1.3' fill='currentColor'/><circle cx='12' cy='5' r='1.3' fill='currentColor'/><circle cx='19' cy='5' r='1.3' fill='currentColor'/><circle cx='5' cy='12' r='1.3' fill='currentColor'/><circle cx='12' cy='12' r='1.3' fill='currentColor'/><circle cx='19' cy='12' r='1.3' fill='currentColor'/><circle cx='5' cy='19' r='1.3' fill='currentColor'/><circle cx='12' cy='19' r='1.3' fill='currentColor'/><circle cx='19' cy='19' r='1.3' fill='currentColor'/><path d='M5 5h7M12 5v7' stroke-width='2.4'/>",
+ fleet:"<circle cx='12' cy='12' r='7'/><circle cx='12' cy='12' r='2.5'/><path d='M12 2v4M12 18v4M2 12h4M18 12h4'/>",
+ ttt:"<path d='M9 3v18M15 3v18M3 9h18M3 15h18'/><path d='M4.5 4.5l3 3M7.5 4.5l-3 3'/><circle cx='12' cy='12' r='1.6'/>",
+ chess:"<path d='M8 20h8'/><path d='M9 20c0-3 1-4 1-6H8l1-3.5a3 3 0 1 1 6 0L16 14h-2c0 2 1 3 1 6'/><path d='M12 4.5v2M11 5.5h2'/>",
 });
 const v27S=()=>{ ['ans','myBundle','matchNotes','datePlans','sparkClosed'].forEach(k=>{ if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k])) S[k]={}; }); };
 /* sample interactive cards per person (test build) */
@@ -2616,13 +2624,23 @@ ACT.plusGallery=id=>{ closePlus(id); chatRerender(); toast('Photo / Video Galler
 ACT.plusFile=id=>{ closePlus(id); chatRerender(); toast('File picker preview (test build). Nothing is uploaded.'); };
 ACT.plusPlan=id=>{ closePlus(id); chatRerender(); ACT.planDate(id); };
 const GAMES29={
- q21:{name:'21 Questions',ic:'chat',d:'You both answer the same questions privately. Answers show once you have both submitted.'},
- nhie:{name:'Never Have I Ever',ic:'cards',d:'Same rule: answers stay hidden until you both answer, then show side by side.'},
- four:{name:'Four in a Row',ic:'grid4',d:'Take turns dropping discs in the chat. First to line up four wins.'}
+ q21:{name:'21 Questions',ic:'chat',grp:'c',d:'Answer privately, reveal side by side.'},
+ nhie:{name:'Never Have I Ever',ic:'cards',grp:'c',d:'Secret picks, then compare together.'},
+ trivia:{name:'Trivia Duel',ic:'trivia',grp:'c',d:'5 fast questions on a topic you both pick.'},
+ draw:{name:'Draw & Guess',ic:'draw',grp:'c',d:'Quick finger doodle, guess what it is.'},
+ hotseat:{name:'Hot Seat',ic:'seat',grp:'c',d:'3 honest questions each, 1 free Skip card.'},
+ four:{name:'Four in a Row',ic:'grid4',grp:'b',d:'Classic turn-based disc drop in chat.'},
+ word:{name:'Word Duel',ic:'word',grp:'b',d:'Same 5-letter word, fewest tries wins.'},
+ dots:{name:'Dots & Boxes',ic:'dots',grp:'b',d:'Fast draw-a-line grid battle.'},
+ fleet:{name:'Fleet Strike',ic:'fleet',grp:'b',d:'Hide 4 ships on a grid and take turns firing.'},
+ sttt:{name:'Super Tic-Tac-Toe',ic:'ttt',grp:'b',d:'3×3 grid of mini boards.'},
+ chess:{name:'Checkers / Chess',ic:'chess',grp:'b',d:'Classic turn-based board at your own pace.'}
 };
+const GAME_GROUPS30=[['c','Conversation & Banter'],['b','Board & Puzzle']];
 ACT.plusGames=id=>{
  const p=P(id); closePlus(id); chatRerender();
- openSheet('<h2 class="hinfo">'+svg('game','style="width:20px;height:20px;display:inline;vertical-align:-3px;color:var(--acc-t)"')+' Games with '+esc(p.name)+'</h2><p class="sub small" style="margin:2px 0 12px">Free for everyone. '+esc(p.name)+' can accept or decline.</p><div class="glist">'+Object.keys(GAMES29).map(k=>{ const g=GAMES29[k]; return '<button class="gopt" data-a="gameSend" data-v="'+id+'|'+k+'"><span class="gic">'+svg(g.ic)+'</span><span class="gtxt"><b>'+g.name+'</b><span>'+g.d+'</span></span>'+svg('chev','class="gchev"')+'</button>'; }).join('')+'</div><div class="tiny sub center" style="margin-top:10px">Tap a game to send an invite.</div><button class="btn quiet mt8" data-a="sheetclose">Cancel</button>');
+ const row=k=>{ const g=GAMES29[k]; return '<button class="gopt" data-a="gameSend" data-v="'+id+'|'+k+'"><span class="gic">'+svg(g.ic)+'</span><span class="gtxt"><b>'+esc(g.name)+'</b><span>'+esc(g.d)+'</span></span>'+svg('chev','class="gchev"')+'</button>'; };
+ openSheet('<h2 class="hinfo">'+svg('game','style="width:20px;height:20px;display:inline;vertical-align:-3px;color:var(--acc-t)"')+' Games with '+esc(p.name)+'</h2><p class="sub small" style="margin:2px 0 6px">Free for everyone. '+esc(p.name)+' can accept or decline.</p><div class="gscroll">'+GAME_GROUPS30.map(([gk,gt])=>{ const keys=Object.keys(GAMES29).filter(k=>GAMES29[k].grp===gk); return '<div class="ggh">'+esc(gt)+'<i>'+keys.length+'</i></div><div class="glist">'+keys.map(row).join('')+'</div>'; }).join('')+'</div><div class="tiny sub center" style="margin-top:10px">Tap a game to send an invite.</div><button class="btn quiet mt8" data-a="sheetclose">Cancel</button>',{});
 };
 ACT.gameSend=v=>{
  const [id,k]=v.split('|'); const p=P(id); if(!GAMES29[k]) return;
