@@ -434,7 +434,7 @@ SCR.verify=(a,q)=>{
 };
 
 /* --- discover --- */
-const cardHTML=(p,e,i)=>{
+let cardHTML=(p,e,i)=>{
  const pi=photoIdx[p.id]||0;
  return `<div class="pcard" data-id="${p.id}" data-i="${i}" style="z-index:${10-i}">
  <div class="ph" style="${bgPhoto(p,pi)}"></div><div class="shade"></div>
@@ -2225,4 +2225,336 @@ applyAccent();
 stack=[location.hash||''];
 render();
 window.__bangle={liveSync:bbSync,liveSignedIn:bbSignedIn,liveProfileDoc,get state(){return S;},INFO,WEEKLY_SO,save,render,go,dbg(){return PEOPLE.map(p=>{const e=evalP(p);return [p.id,e.score,e.pref,e.deal,e.hidden?'H':'']})}};
+
+/* keep Shared Spark at the top of the thread when messages refresh */
+const _refreshMsgs27=refreshMsgs;
+refreshMsgs=function(id){ _refreshMsgs27(id); const m=$('#msgs'); if(m&&curRoute().name==='chat'&&curRoute().args[0]===id&&!$('.spark,.sparkmini',m)){ m.insertAdjacentHTML('afterbegin',sparkHTML(id)); } };
+/* ===================== v=27 (Ian, Dec 22 2026): Interactive Profile Bundle & Dec 22 upgrades ===================== */
+Object.assign(IC,{
+ note:"<path d='M6 3h9l4 4v14H6z'/><path d='M15 3v4h4'/><path d='M9 12h7M9 16h5'/>",
+ spark:"<path d='M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z'/><path d='M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z'/>",
+ game:"<rect x='3' y='7' width='18' height='11' rx='4'/><path d='M8 11v3M6.5 12.5h3'/><circle cx='15.5' cy='11.5' r='.9'/><circle cx='17.5' cy='13.5' r='.9'/>"
+});
+const v27S=()=>{ ['ans','myBundle','matchNotes','datePlans','sparkClosed'].forEach(k=>{ if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k])) S[k]={}; }); };
+/* sample interactive cards per person (test build) */
+const IC27={
+ maya:{recent:true,poll:{q:'Best taco night?',opts:['Street tacos on Vernor','Taco truck by the river','Homemade, messy kitchen']},wyr:['A sunrise hike','A midnight diner run'],ttl:['I have run a half marathon','I collect vintage concert tees','I hate dogs'],lie:2,hot:'Breakfast food is good at any hour.',tot:[['Beach','Mountains'],['Early bird','Night owl'],['Cook at home','Eat out']],totPick:[1,0,1],guess:{q:'My #1 way to spend a Sunday',items:['Record store digging','Farmers market','Long dog walk'],top:0},dates:['Tacos somewhere loud, then ice cream somewhere quiet.','A record store wander, then coffee.']},
+ jess:{recent:false,poll:{q:'Pick our first hangout',opts:['Bowling','Trivia night','Food hall crawl']},wyr:['Cook together','Try a new restaurant'],ttl:['I make my own pasta','I have a cat named Biscuit','I have never left Michigan'],lie:2,hot:'Board games beat a loud bar any night.',tot:[['Sweet','Savory'],['Movies in','Night out'],['Text','Call']],totPick:[0,1,0],guess:{q:'My #1 comfort food',items:['Mac and cheese','Ramen','Grilled cheese'],top:1},dates:['Game night at a cozy cafe.','Mini golf, loser buys dessert.']},
+ priya:{recent:true,poll:{q:'Best way to spend a day off?',opts:['Farmers market','Sleep in, then brunch','A long bike ride']},wyr:['Picnic in the park','Brunch on a patio'],ttl:['I bake my own bread every week','I speak three languages','I have never burned toast'],lie:2,hot:'Sourdough is worth the wait.',tot:[['Tea','Coffee'],['Plan ahead','Wing it'],['City','Small town']],totPick:[1,0,0],guess:{q:'My #1 weekend treat',items:['Fresh croissants','Bagels','Cinnamon rolls'],top:2},dates:['Bakery crawl on a Saturday morning.']},
+ dana:{recent:true,poll:{q:'Best first date vibe?',opts:['Coffee and a walk','Live music','Cooking class']},wyr:['Front row at a concert','Quiet jazz bar'],ttl:['I teach second grade','I can juggle','I have run three marathons'],lie:2,hot:'Kids make you funnier.',tot:[['Summer','Winter'],['Dogs','Cats'],['Road trip','Fly there']],totPick:[0,0,0],guess:{q:'My #1 happy place',items:['A bookstore','My garden','A lake up north'],top:1},dates:['Walk through the Eastern Market, then lunch.']},
+ hannah:{recent:false,poll:{q:'Pick a snack',opts:['Popcorn','Trail mix','Cookies']},wyr:['Sunrise','Sunset'],ttl:['I run before work','I have a dog','I dislike coffee'],lie:2,hot:'Morning people are just smug night people.',tot:[['Run','Yoga'],['Podcast','Music'],['Sweet','Salty']],totPick:[0,1,1],guess:{q:'My #1 post-run treat',items:['Smoothie','Bagel','Fruit bowl'],top:0},dates:['A morning walk, good coffee, no phones.']},
+ rhea:{recent:true,poll:{q:'Best Sunday?',opts:['Pancakes','Farmers market','Lazy movie day']},wyr:['Big family dinner','Quiet night in'],ttl:['I have two kids','I make great pancakes','I have never watched a cartoon'],lie:2,hot:'Pancakes are a love language.',tot:[['Pancakes','Waffles'],['Early dinner','Late dinner'],['Board games','Video games']],totPick:[0,0,0],guess:{q:'My #1 pancake topping',items:['Blueberries','Chocolate chips','Maple syrup'],top:0},dates:['Brunch, then a walk in the park.']},
+ nia:{recent:false,poll:{q:'Pick a Saturday',opts:['Ribs on the grill','Fishing','Nap']},wyr:['Lake day','Campfire night'],ttl:['I build furniture','I fish every summer','I have never been camping'],lie:2,hot:'Slow Saturdays beat busy ones.',tot:[['Lake','Woods'],['Grill','Smoker'],['Early start','Sleep in']],totPick:[0,1,1],guess:{q:'My #1 weekend plan',items:['Fishing','Building something','Cookout'],top:0},dates:['Ribs and a slow Saturday.']},
+ diego:{recent:true,poll:{q:'Best after-shift meal?',opts:['Tacos','Pizza','Breakfast for dinner']},wyr:['Taco Tuesday','Pizza Friday'],ttl:['I am a firefighter','I make my own salsa','I am scared of spicy food'],lie:2,hot:'Tacos are a perfectly good first date.',tot:[['Tacos','Burgers'],['Early bird','Night owl'],['Beach','Mountains']],totPick:[0,1,0],guess:{q:'My #1 day off',items:['Fishing','Basketball with friends','Cooking for family'],top:2},dates:['Tacos on a patio. Somewhere public and bright.']},
+ kenji:{recent:false,poll:{q:'Pick a noodle',opts:['Ramen','Udon','Soba']},wyr:['Ramen in winter','Sushi in summer'],ttl:['I make ramen broth from scratch','I play piano','I dislike noodles'],lie:2,hot:'Good broth takes all day, and that is fine.',tot:[['Hot bowl','Cold bowl'],['Quiet spot','Busy spot'],['Tea','Coffee']],totPick:[0,0,0],guess:{q:'My #1 ramen topping',items:['Soft egg','Extra pork','Corn and butter'],top:0},dates:['Ramen in Midtown, then a walk.']}
+};
+const ic27=p=>(p&&IC27[p.id])||null;
+/* Your own This or That answers (sample), used for the instant match count */
+const MY_TOT27=[1,0,1];
+
+/* ---------- answer drafts (collected, not sent until you tap Like) ---------- */
+const ansOf=id=>{ v27S(); return S.ans[id]||(S.ans[id]={}); };
+function ansCount(id){ const a=(S.ans||{})[id]||{}; let n=0; ['poll','wyr','ttl','hot','guess','date'].forEach(k=>{ if(a[k]!=null) n++; }); if(Array.isArray(a.tot)&&a.tot.filter(x=>x!=null).length===3) n++; n+=(a.photos||[]).length+(a.prompts||[]).length; return n; }
+const keepScroll=fn=>{ const v=$('#view'); const y=v?v.scrollTop:0; fn(); if(v) v.scrollTop=y; };
+const canAnswer=p=>!!p&&!S.matches.includes(p.id);
+
+/* ---------- Recent photo pill (optional; location details stripped) ---------- */
+const recentPill=(p,cls='')=>{ const c=ic27(p); return c&&c.recent?'<span class="recpill '+cls+'" title="Taken recently. Location details removed.">'+svg('camera')+'Recent</span>':''; };
+
+/* ---------- interactive cards ---------- */
+const lockNote=(id,kind)=>{ const a=ansOf(id); return a[kind]==null?'':'<div class="iclock">'+svg('lock')+'Locked in. Reveals when you match.</div>'; };
+function icPoll(p){
+ const c=ic27(p); const poll=(c&&c.poll)||p.poll; if(!poll||!poll.opts) return '';
+ const a=ansOf(p.id); const ok=canAnswer(p); const opts=poll.opts.filter(Boolean);
+ return '<section class="psec pollc icard" data-ic="poll"><div class="pollk">Pick the best one</div><div class="pollq2">'+esc(poll.q)+'</div>'+opts.map((o,i)=>{
+  const on=a.poll===i;
+  return ok?'<button class="pbub'+(on?' on':'')+'" data-a="icPick" data-v="'+p.id+'|poll|'+i+'" aria-pressed="'+on+'"><span class="pbt">'+esc(o)+'</span>'+(on?'<span class="pbp">'+svg('check','stroke-width="3"')+'</span>':'')+'</button>':'<div class="pbub res"><span class="pbt">'+esc(o)+'</span></div>';
+ }).join('')+(ok?'<div class="tiny sub mt4">Tap an answer. It goes out with your Like.</div>':'')+'</section>';
+}
+function icWyr(p){
+ const c=ic27(p); if(!c) return ''; const a=ansOf(p.id), ok=canAnswer(p);
+ return '<section class="psec icard wyr" data-ic="wyr"><div class="ick">Would you rather</div><div class="wyrrow">'+c.wyr.map((o,i)=>'<button class="wyro'+(a.wyr===i?' on':'')+'" '+(ok?'data-a="icPick" data-v="'+p.id+'|wyr|'+i+'"':'')+' aria-pressed="'+(a.wyr===i)+'"><span class="wyrl">'+(i?'B':'A')+'</span><span>'+esc(o)+'</span></button>'+(i===0?'<span class="wyror">or</span>':'')).join('')+'</div></section>';
+}
+function icTtl(p){
+ const c=ic27(p); if(!c) return ''; const a=ansOf(p.id), ok=canAnswer(p); const matched=!ok;
+ return '<section class="psec icard ttl" data-ic="ttl"><div class="ick">Two truths and a lie</div><div class="icsub">'+(matched?'Here is the lie.':'Tap the one you think is the lie.')+'</div>'+c.ttl.map((o,i)=>{
+  let cls='', tag='';
+  if(matched){ if(i===c.lie){ cls=' reveal'; tag='<span class="ictag">The lie</span>'; } if(a.ttl===i) tag+='<span class="ictag me">Your pick</span>'; }
+  else if(a.ttl===i) cls=' on';
+  return '<button class="ttlo'+cls+'" '+(ok?'data-a="icPick" data-v="'+p.id+'|ttl|'+i+'"':'')+' aria-pressed="'+(a.ttl===i)+'"><span class="sp">'+esc(o)+'</span>'+tag+'</button>';
+ }).join('')+(matched?'':lockNote(p.id,'ttl'))+'</section>';
+}
+function icHot(p){
+ const c=ic27(p); if(!c) return ''; const a=ansOf(p.id), ok=canAnswer(p);
+ return '<section class="psec icard hot" data-ic="hot"><div class="ick">Hot take</div><div class="hotq">“'+esc(c.hot)+'”</div><div class="hotrow">'+[['agree','Agree'],['disagree','Disagree'],['debate','Debate me']].map(([k,l])=>'<button class="hoto'+(a.hot===k?' on':'')+'" '+(ok?'data-a="icPick" data-v="'+p.id+'|hot|'+k+'"':'')+' aria-pressed="'+(a.hot===k)+'">'+l+'</button>').join('')+'</div></section>';
+}
+function icTot(p){
+ const c=ic27(p); if(!c) return ''; const a=ansOf(p.id), ok=canAnswer(p); const t=Array.isArray(a.tot)?a.tot:[];
+ const done=t.filter(x=>x!=null).length===3;
+ const m=done?c.tot.reduce((s,pair,i)=>s+(t[i]===c.totPick[i]?1:0),0):0;
+ return '<section class="psec icard tot" data-ic="tot"><div class="ick">This or that</div><div class="icsub">Tap one in each pair.</div>'+c.tot.map((pair,r)=>'<div class="totrow">'+pair.map((o,i)=>'<button class="toto'+(t[r]===i?' on':'')+'" '+(ok?'data-a="icTot" data-v="'+p.id+'|'+r+'|'+i+'"':'')+' aria-pressed="'+(t[r]===i)+'">'+esc(o)+'</button>').join('<span class="totor">or</span>')+'</div>').join('')+(done?'<div class="totmatch">'+svg('spark')+'You matched '+m+' of 3</div>':'')+'</section>';
+}
+function icGuess(p){
+ const c=ic27(p); if(!c) return ''; const a=ansOf(p.id), ok=canAnswer(p); const matched=!ok;
+ return '<section class="psec icard guess" data-ic="guess"><div class="ick">Guess my #1</div><div class="icsub">'+esc(c.guess.q)+'</div>'+c.guess.items.map((o,i)=>{
+  let cls='', tag='';
+  if(matched){ if(i===c.guess.top){ cls=' reveal'; tag='<span class="ictag">Their #1</span>'; } if(a.guess===i) tag+='<span class="ictag me">Your pick</span>'; }
+  else if(a.guess===i) cls=' on';
+  return '<button class="ttlo'+cls+'" '+(ok?'data-a="icPick" data-v="'+p.id+'|guess|'+i+'"':'')+' aria-pressed="'+(a.guess===i)+'"><span class="sp">'+esc(o)+'</span>'+tag+'</button>';
+ }).join('')+(matched?'':lockNote(p.id,'guess'))+'</section>';
+}
+function icDates(p){
+ const c=ic27(p); const ideas=((c&&c.dates)||p.dateIdeas||(p.date?[p.date]:[])).map(x=>(x||'').trim()).filter(Boolean);
+ if(!ideas.length) return ''; const a=ansOf(p.id), ok=canAnswer(p);
+ return '<section class="psec dcard icard" data-ic="date">'+sech('📍','First date idea')+'<ul class="dlist pick">'+ideas.map((x,i)=>'<li><button class="dopt'+(a.date===i?' on':'')+'" '+(ok?'data-a="icPick" data-v="'+p.id+'|date|'+i+'"':'')+' aria-pressed="'+(a.date===i)+'"><span class="sp">'+esc(x)+'</span>'+(a.date===i?'<span class="dpick">'+svg('check','stroke-width="3"')+'Your pick</span>':ok?'<span class="dpick ghost">Pick</span>':'')+'</button></li>').join('')+'</ul></section>';
+}
+ACT.icPick=v=>{ const [id,k,val]=v.split('|'); const p=P(id); if(!canAnswer(p)) return; const a=ansOf(id); const nv=k==='hot'?val:+val; if(a[k]===nv) delete a[k]; else a[k]=nv; save(); vibe(8); keepScroll(()=>render()); };
+ACT.icTot=v=>{ const [id,r,i]=v.split('|'); const p=P(id); if(!canAnswer(p)) return; const a=ansOf(id); if(!Array.isArray(a.tot)) a.tot=[null,null,null]; a.tot[+r]=a.tot[+r]===+i?null:+i; save(); vibe(8); keepScroll(()=>render()); };
+ACT.photoPick=v=>{ const [id,i]=v.split('|'); const p=P(id); if(!canAnswer(p)) return; const a=ansOf(id); a.photos=a.photos||[]; const n=+i; a.photos=a.photos.includes(n)?a.photos.filter(x=>x!==n):a.photos.concat(n); save(); vibe(8); keepScroll(()=>render()); };
+ACT.promptPick=v=>{ const [id,i]=v.split('|'); const p=P(id); if(!canAnswer(p)) return; const a=ansOf(id); a.prompts=a.prompts||[]; const n=+i; a.prompts=a.prompts.includes(n)?a.prompts.filter(x=>x!==n):a.prompts.concat(n); save(); vibe(8); keepScroll(()=>render()); };
+
+/* ---------- full profile of a person: same locked top + movable sections, now with the new interactive cards ---------- */
+const _photoSlot27=photoSlot;
+photoSlot=function(p,isMe,i,matched){
+ if(isMe||i>2) return _photoSlot27(p,isMe,i,matched);
+ const cap=(p.captions||[])[i-1]||''; const on=((((S.ans||{})[p.id])||{}).photos||[]).includes(i);
+ return '<figure class="pphoto"><div class="pimg" style="'+bgPhoto(p,i)+'"></div>'+recentPill(p,'onphoto')+(cap?'<figcaption>'+esc(cap)+'</figcaption>':'')+(matched?'':'<button class="plike'+(on?' on':'')+'" data-a="photoPick" data-v="'+p.id+'|'+i+'" aria-pressed="'+on+'" aria-label="Like this photo of '+esc(p.name)+'">'+svg('heart','fill="currentColor"')+'</button>')+'</figure>';
+};
+const _profileBody27=profileBody;
+profileBody=function(p,isMe){
+ if(isMe) return _profileBody27(p,isMe);
+ v27S();
+ const f=p.f, matched=S.matches.includes(p.id);
+ const K=k=>secKey(p,false,k);
+ const prompts=p.prompts||[], tags=p.interests||[];
+ const green=(p.green||[]).filter(Boolean), red=(p.red||[]).filter(Boolean);
+ const fr=(p.friends||[]).map(x=>({n:x.n,v:x.v,t:x.t,rel:x.rel,web:x.web}));
+ const L={};
+ L.band='<section class="psec card bandc"><div class="label g">'+esc((p.nick||p.name).toUpperCase())+"'S BAND"+'</div>'+bandFig(p.verified?p.tier:'free', p.no)+'</section>';
+ L.about=p.bio?'<section class="psec aboutc"><div class="sech plain"><h2>About '+esc(p.name)+'</h2></div><p class="aboutt">'+esc(p.bio)+'</p></section>':'';
+ const rows=BASIC_ROWS.map(([k,ic,lab])=>{ let v=rowVal(f,k); if(v&&otherOn(f,k)) v=otherShown(f,k,v,false); return v?'<div class="irow"><span class="ii">'+svg(ic)+'</span><span class="il">'+lab+'</span><span class="iv">'+esc(v)+'</span></div>':''; }).filter(Boolean);
+ L.basics=rows.length?'<section class="psec basicsc">'+sech(svg('person'),'Basics','plain')+'<div class="ilist">'+take(rows,K('basics'),4).join('')+'</div>'+moreBtn(K('basics'),rows.length,4)+'</section>':'';
+ const tiles=BG_TILES.map(([k,ic,lab])=>{ let v=rowVal(f,k); if(k==='politics'){ if(v==='Prefer not to say') v=''; else if(v==='Other'){ const c=otherCustom(f,'politics',false); if(c) v=c; } } else if(v&&otherOn(f,k)){ v=Array.isArray(f[k])?f[k].map(x=>otherShown(f,k,x,false)).join(', '):otherShown(f,k,v,false); } return v?'<div class="btile"><span class="ii">'+svg(ic)+'</span><span class="il">'+lab+'</span><b>'+esc(v)+'</b></div>':''; }).filter(Boolean);
+ L.background=tiles.length?'<section class="psec bgc">'+sech(svg('globe'),'Background','plain')+'<div class="bgrid">'+take(tiles,K('bg'),4).join('')+'</div>'+moreBtn(K('bg'),tiles.length,4)+'</section>':'';
+ const life=pillsFor(f,KEYGROUPS['Lifestyle'],false), fam=pillsFor(f,KEYGROUPS['Family and future'],false);
+ const pill=x=>'<span class="ipill"><i>'+x.ic+'</i>'+esc(x.t)+'</span>';
+ L.lifestyle=life.length?'<section class="psec card lifec">'+sech('🌿','Lifestyle')+'<div class="chips">'+take(life,K('life'),4).map(pill).join('')+'</div>'+moreBtn(K('life'),life.length,4)+'</section>':'';
+ L.family=fam.length?'<section class="psec card famc">'+sech('🏡','Family and future')+'<div class="chips">'+take(fam,K('fam'),4).map(pill).join('')+'</div>'+moreBtn(K('fam'),fam.length,4)+'</section>':'';
+ L.interests=tags.length?'<section class="psec intc">'+sech('✨','Interests','plain')+'<div class="chips">'+take(tags,K('int'),6).map(t=>'<span class="tpill"><i>'+(TAG_EMO[t]||'✨')+'</i>'+esc(t)+'</span>').join('')+'</div>'+moreBtn(K('int'),tags.length,6)+'</section>':'';
+ const a=ansOf(p.id);
+ const M={};
+ M.prompts=prompts.filter(x=>x[1]).map((x,i)=>{ const on=(a.prompts||[]).includes(i); return '<section class="psec qcard pq"><span class="qm">'+svg('quote')+'</span><div class="qq">'+esc(x[0])+'</div><div class="qa">'+esc(x[1])+'</div>'+(matched?'':'<button class="plike qlike'+(on?' on':'')+'" data-a="promptPick" data-v="'+p.id+'|'+i+'" aria-pressed="'+on+'" aria-label="Like this prompt answer">'+svg('heart','fill="currentColor"')+'</button>')+'</section>'; }).join('');
+ M.voice=voiceBlock(p,false);
+ M.poll=icPoll(p);
+ M.dates=icDates(p);
+ M.flags=(green.length||red.length)?'<section class="psec card flagc">'+(green.length?'<div class="flh g">Green flags</div><div class="chips">'+green.map(g=>'<span class="fchip g">'+svg('check','stroke-width="3"')+esc(g)+'</span>').join('')+'</div>':'')+(red.length?'<div class="flh r">Red flags</div><div class="chips">'+red.map(g=>'<span class="fchip r">'+svg('x','stroke-width="3"')+esc(g)+'</span>').join('')+'</div>':'')+'</section>':'';
+ M.favs=favProfileBlock(p,false);
+ M.plan=p.plan?'<section class="psec planc"><div class="plank">My 5-year plan</div><p>'+esc(p.plan)+'</p></section>':'';
+ M.friends=fr.length?'<section class="psec friendsc"><div class="row" style="margin:2px 2px 10px"><h2 class="sp">From friends</h2><span class="small sub">'+fr.length+' of 5 shown</span></div>'+fr.map((x,i)=>{ const first=x.n.split(' ')[0]; const lab=x.web?'<span class="tchip webf">Friend, not on Bangle</span>':(x.v?'<span class="tchip verified">'+svg('check','stroke-width="3"')+'Verified</span>':'<span class="tchip free">Not verified</span>'); return '<div class="note'+(i%2?' alt':'')+'"><div class="notet">'+esc(x.t)+'</div><div class="notesig">— '+esc(x.rel?first+', '+lc(x.rel):x.n)+'</div><div class="notelab">'+lab+'</div></div>'; }).join('')+'<div class="center small sub" style="margin:4px 0 10px">Written by friends. '+esc(p.name)+' chose to show these.</div><div class="center"><button class="small" style="color:#D5283A;padding:6px" data-a="reportOpen" data-v="'+p.id+'">Report a statement</button></div></section>':'';
+ /* new interactive cards (Dec 22 2026) */
+ M.wyr=icWyr(p); M.ttl=icTtl(p); M.hot=icHot(p); M.tot=icTot(p); M.guess=icGuess(p);
+ const base=isMe?(S.me.order||ORDER_KEYS):ORDER_KEYS;
+ const order=[]; base.forEach(k=>{ order.push(k); if(k==='poll') order.push('wyr','ttl','hot','tot','guess'); });
+ ['wyr','ttl','hot','tot','guess'].forEach(k=>{ if(!order.includes(k)) order.push(k); });
+ const nPh=3; let next=1; const ph=()=>{ if(next>=nPh) return ''; return photoSlot(p,false,next++,matched); };
+ const top=[L.band,L.about,L.basics,ph(),L.background,L.lifestyle,L.family,L.interests,ph()];
+ const moved=[]; order.forEach(k=>{ if(M[k]){ moved.push(M[k]); if(moved.length%2===0) moved.push(ph()); } });
+ let rest=''; while(next<nPh) rest+=ph();
+ return top.join('')+moved.join('')+rest;
+};
+
+/* ---------- bundle lines ---------- */
+function bundleLines(p,a,reveal){
+ const c=ic27(p)||{}; const out=[]; a=a||{};
+ (a.photos||[]).forEach(i=>{ const cap=(p.captions||[])[i-1]; out.push({k:'Photo',t:'Liked '+(cap?'the “'+cap+'” photo':'a photo')}); });
+ (a.prompts||[]).forEach(i=>{ const pr=(p.prompts||[])[i]; if(pr) out.push({k:'Prompt',t:'Liked “'+pr[0]+'”'}); });
+ if(a.poll!=null){ const poll=c.poll||p.poll; if(poll&&poll.opts[a.poll]) out.push({k:'Poll',t:'Poll: '+poll.opts[a.poll]}); }
+ if(a.wyr!=null&&c.wyr) out.push({k:'Would You Rather',t:'Would you rather: '+c.wyr[a.wyr]});
+ if(a.ttl!=null&&c.ttl){ let t='Two Truths & a Lie: picked “'+c.ttl[a.ttl]+'”'; if(reveal) t+= a.ttl===c.lie?' · You guessed right!':' · Not the lie this time'; out.push({k:'Two Truths and a Lie',t,reveal:!!reveal,ok:a.ttl===c.lie}); }
+ if(a.hot) out.push({k:'Hot Take',t:'Hot take “'+(c.hot||'')+'”: '+({agree:'Agree',disagree:'Disagree',debate:'Debate me'})[a.hot]});
+ if(Array.isArray(a.tot)&&a.tot.filter(x=>x!=null).length===3&&c.tot){ const m=c.tot.reduce((s,pair,i)=>s+(a.tot[i]===c.totPick[i]?1:0),0); out.push({k:'This or That',t:'This or That: '+a.tot.map((x,i)=>c.tot[i][x]).join(', ')+' · matched '+m+' of 3'}); }
+ if(a.guess!=null&&c.guess){ let t='Guess My #1: picked “'+c.guess.items[a.guess]+'”'; if(reveal) t+= a.guess===c.guess.top?' · You guessed right!':' · Their #1 is “'+c.guess.items[c.guess.top]+'”'; out.push({k:'Guess My #1',t,reveal:!!reveal,ok:a.guess===c.guess.top}); }
+ if(a.date!=null){ const ideas=(c.dates||p.dateIdeas||[]); if(ideas[a.date]) out.push({k:'Date Idea',t:'First date idea: '+ideas[a.date]}); }
+ return out;
+}
+
+/* ---------- Multi-Answer Like tray ---------- */
+let trayReview=false;
+function trayHTML(p){
+ const n=ansCount(p.id); if(!n||!canAnswer(p)) return '';
+ const lines=bundleLines(p,ansOf(p.id),false);
+ return '<div class="matray" role="region" aria-label="Multi-Answer Like"><div class="marow"><button class="macount" data-a="trayReview" aria-expanded="'+trayReview+'"><b>'+n+' '+(n===1?'answer':'answers')+' ready</b><span>'+(trayReview?'Hide':'Review')+' '+svg(trayReview?'down':'up')+'</span></button><button class="maclear" data-a="trayClear" data-v="'+p.id+'">Clear</button></div>'
+ +(trayReview?'<ul class="malist">'+lines.map(l=>'<li>'+esc(l.t)+'</li>').join('')+'</ul>':'')
+ +'<div class="mabtns"><button class="btn sec" data-a="trayFront" data-v="'+p.id+'">'+svg('star')+'Send Front Row</button><button class="btn" data-a="trayLike" data-v="'+p.id+'">'+svg('heart','fill="currentColor"')+'Send Like</button></div>'
+ +'<div class="tiny sub center" style="margin-top:6px">Everything goes out together as one Like.</div></div>';
+}
+ACT.trayReview=()=>{ trayReview=!trayReview; keepScroll(()=>render()); };
+ACT.trayClear=id=>{ v27S(); delete S.ans[id]; trayReview=false; save(); keepScroll(()=>render()); toast('Answers cleared'); };
+ACT.trayLike=id=>{ doLike(id); };
+ACT.trayFront=id=>{ ACT.standout(id); };
+
+/* any Like (or Front Row) from a profile carries the collected answers as ONE Like */
+const _doLike27=doLike;
+doLike=function(id,note){
+ v27S();
+ const p=P(id);
+ if(p&&ansCount(id)&&canAnswer(p)) S.myBundle[id]=clone(ansOf(id));
+ const r=_doLike27.apply(this,arguments);
+ if(r!=='limit'){ if(S.ans[id]) delete S.ans[id]; trayReview=false; save(); }
+ return r;
+};
+
+/* profile screen: Recent pill on the hero + tray above the action bar */
+const _prof27=SCR.profile;
+SCR.profile=(a,q)=>{
+ const out=_prof27(a,q); if(out.redirect) return out; const p=P(a[0]); if(!p) return out;
+ v27S();
+ out.html=out.html.replace('<div class="shade"></div>','<div class="shade"></div>'+recentPill(p,'onhero'));
+ const tray=trayHTML(p);
+ if(tray){
+  const pb=out.html.indexOf('<div class="profbar">'); if(pb>=0) out.html=out.html.slice(0,pb)+tray+'<div style="height:150px" aria-hidden="true"></div>'+out.html.slice(pb).replace('<div class="profbar">','<div class="profbar" hidden>');
+ }
+ return out;
+};
+/* discover card Recent pill */
+const _card27=cardHTML;
+cardHTML=(p,e,i)=>_card27(p,e,i).replace('<div class="stamp like">', recentPill(p,'oncard')+'<div class="stamp like">');
+
+/* ---------- Likes tab: "What they liked" preview (sample incoming bundles) ---------- */
+const THEIR27={
+ maya:{photo:'Proof I can cook',answers:[{k:'Hot Take',t:'Hot take “Pancakes are a love language”: Agree'},{k:'Date Idea',t:'First date idea: Tacos on a patio, then a walk by the river.'}]},
+ jess:{prompt:'My ideal Sunday',answers:[{k:'Poll',t:'Poll: Pancakes with the kids'}]},
+ priya:{photo:'My happy place',answers:[]},
+ dana:{prompt:'My ideal Sunday',answers:[{k:'Would You Rather',t:'Would you rather: Cook together'},{k:'This or That',t:'This or That: answered all 3 pairs'}]},
+ theo:{photo:'Proof I can cook',answers:[{k:'Guess My #1',t:'Guess My #1: picked “Tacos”'}]},
+ kenji:{}
+};
+function whatTheyLiked(p,compact){
+ const t=THEIR27[p.id]; if(!t) return '';
+ const bits=[];
+ if(t.photo) bits.push('Liked your “'+t.photo+'” photo');
+ if(t.prompt) bits.push('Liked your “'+t.prompt+'” prompt');
+ (t.answers||[]).forEach(x=>bits.push(x.t));
+ if(!bits.length) return '';
+ const n=(t.answers||[]).length+(t.photo||t.prompt?1:0);
+ return '<span class="lkw"><span class="lkwh">'+svg('heart','fill="currentColor"')+'What they liked'+(n>1?' <i>'+n+'</i>':'')+'</span>'+bits.map(b=>'<span class="lkwt">'+esc(b)+'</span>').join('')+'</span>';
+}
+const _lkCallouts27=lkCallouts;
+lkCallouts=function(p,compact){
+ const base=_lkCallouts27(p,compact); const w=whatTheyLiked(p,compact);
+ if(!w) return base;
+ if(base) return base.replace(/<\/span>$/, w+'</span>');
+ return '<span class="lkco'+(compact?' compact':'')+'">'+w+'</span>';
+};
+
+/* ---------- Chats: Shared Spark, Private Notes, Date Plan ---------- */
+/* sample: what THEY liked / answered on YOUR profile */
+const SPARK_THEM={
+ diego:{liked:'Liked your “Proof I can cook” photo',items:[['Poll','Poll: Pancakes with the kids'],['Two Truths & a Lie','Two Truths & a Lie: picked “I am an ER nurse” · They guessed right!',true],['Hot Take','Hot take: Agree']]},
+ kenji:{liked:'Liked your “My happy place” photo',items:[['Guess My #1','Guess My #1: picked “Pancakes” · They guessed right!',true],['Date Idea','First date idea: Saturday farmers market with the kids.']]}
+};
+function sparkHTML(id){
+ const p=P(id); v27S();
+ if(S.sparkClosed[id]) return '<button class="sparkmini" data-a="sparkToggle" data-v="'+id+'">'+svg('spark')+'Shared Spark '+svg('down')+'</button>';
+ const mine=S.myBundle[id]?bundleLines(p,S.myBundle[id],true):[];
+ const them=SPARK_THEM[id];
+ const common=thingsInCommon(p).slice(0,3);
+ let body='';
+ if(mine.length) body+='<div class="spkh">You sent with your Like</div><ul class="spklist">'+mine.map(l=>'<li'+(l.reveal?(l.ok?' class="ok"':' class="no"'):'')+'>'+esc(l.t)+'</li>').join('')+'</ul>';
+ if(them){ body+='<div class="spkh">'+esc(p.name)+' liked you</div><ul class="spklist"><li>'+esc(them.liked)+'</li>'+them.items.map(x=>'<li'+(x[2]?' class="ok"':'')+'>'+esc(x[1])+'</li>').join('')+'</ul>'; }
+ if(!mine.length&&!them) body+='<div class="spkempty">You matched. Here is what you have in common to get started.</div>';
+ if(common.length) body+='<div class="spkh">'+svg('check','stroke-width="3"')+'Things in common</div><div class="spkchips">'+common.map(x=>'<span class="lkchip">'+esc(x)+'</span>').join('')+'</div>';
+ return '<section class="spark" aria-label="Shared Spark"><div class="sparkh"><span class="sparkt">'+svg('spark')+'Shared Spark</span><span class="sparkfree">Free</span><button class="sparkx" data-a="sparkToggle" data-v="'+id+'" aria-label="Hide Shared Spark">'+svg('up')+'</button></div>'+body
+ +'<button class="sparkgame" data-a="sparkGame" data-v="'+id+'">'+svg('game')+'Play 21 Questions</button></section>';
+}
+ACT.sparkToggle=id=>{ v27S(); S.sparkClosed[id]=!S.sparkClosed[id]; save(); const m=$('#msgs'); const y=m?m.scrollTop:0; render(); const m2=$('#msgs'); if(m2) m2.scrollTop=y; };
+ACT.sparkGame=id=>{
+ const p=P(id);
+ openSheet('<h2 class="hinfo">21 Questions with '+esc(p.name)+'</h2><p class="sub small" style="margin:2px 0 10px">You both get the same questions and answer privately. You only see each other’s answers once you have both submitted, then it shows what you matched on.</p><div class="g21q"><span class="tiny sub">Question 1 of 21</span><b>What does your perfect Sunday look like?</b></div><button class="btn mt12" data-a="sparkGameStart" data-v="'+id+'">Start 21 Questions</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>');
+};
+ACT.sparkGameStart=id=>{ const p=P(id); closeSheet(()=>{ (S.chats[id]=S.chats[id]||[]).push({f:'me',k:'sys',t:'You invited '+p.name+' to play 21 Questions. Waiting for them to join.'}); save(); refreshMsgs(id); toast('Invite sent to '+p.name); }); };
+
+/* Private Match Notes */
+const notesCount=id=>((S.matchNotes||{})[id]||'').trim().length;
+function notesSheet(id){
+ const p=P(id); const txt=(S.matchNotes||{})[id]||'';
+ return '<h2 class="hinfo">'+svg('note','style="width:20px;height:20px;display:inline;vertical-align:-3px;color:var(--acc-t)"')+' Notes on '+esc(p.name)+'</h2><p class="sub small" style="margin:2px 0 10px">Private notes. Only you can see these.</p><div class="field"><label for="mnote" class="sr-only" style="position:absolute;left:-9999px">Private notes</label><textarea id="mnote" rows="6" maxlength="600" placeholder="Names, shift schedule, allergies, gift or date reminders…">'+esc(txt)+'</textarea></div><div class="cnt"><span id="mnotecnt">'+txt.length+'</span> / 600</div><button class="btn mt8" data-a="notesSave" data-v="'+id+'">Save</button><button class="btn sec mt8" data-a="notesClear" data-v="'+id+'">Clear</button><div class="tiny sub center" style="margin-top:8px">Deleted automatically if you unmatch.</div>';
+}
+ACT.notesOpen=id=>{ v27S(); openSheet(notesSheet(id)); };
+ACT.notesSave=id=>{ const t=$('#mnote'); v27S(); const v=t?t.value.trim():''; if(v) S.matchNotes[id]=v; else delete S.matchNotes[id]; save(); closeSheet(()=>{ render(); toast(v?'Private notes saved':'Private notes cleared'); }); };
+ACT.notesClear=id=>{ v27S(); delete S.matchNotes[id]; save(); const t=$('#mnote'); if(t){ t.value=''; const c=$('#mnotecnt'); if(c) c.textContent='0'; } toast('Notes cleared'); };
+document.addEventListener('input',e=>{ if(e.target&&e.target.id==='mnote'){ const c=$('#mnotecnt'); if(c) c.textContent=String(e.target.value.length); } });
+/* delete notes when a match ends (goodbye, block, report + block) */
+function dropNotes(id){ v27S(); if(S.matchNotes[id]!=null){ delete S.matchNotes[id]; } if(S.datePlans[id]) delete S.datePlans[id]; }
+const _good27=ACT.goodbyeSend; ACT.goodbyeSend=id=>{ dropNotes(id); save(); _good27(id); };
+const _block27=ACT.blockDo; ACT.blockDo=id=>{ dropNotes(id); save(); _block27(id); };
+const _rep27=ACT.repSend; ACT.repSend=()=>{ if(rep&&rep.block) { dropNotes(rep.id); save(); } _rep27(); };
+
+/* In-chat Date Plan */
+let dpDraft={day:0,time:'7:00 PM',spot:''};
+function dpDays(){
+ const out=[]; const d=new Date(); d.setHours(12,0,0,0);
+ for(let i=1;i<=7;i++){ const x=new Date(d.getTime()+i*864e5); const wd=x.getDay(); out.push({label:x.toLocaleDateString([], {weekday:'short'}), num:x.toLocaleDateString([], {month:'short',day:'numeric'}), full:x.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'}), free:(wd===0||wd===3||wd===6)}); }
+ return out;
+}
+function dpSheet(id){
+ const p=P(id); const days=dpDays();
+ const spots=['Coffee shop','Tacos on a patio','Walk by the river','Mini golf'];
+ return '<h2 class="hinfo">'+svg('cal','style="width:20px;height:20px;display:inline;vertical-align:-3px;color:var(--acc-t)"')+' Plan a date with '+esc(p.name)+'</h2><p class="sub small" style="margin:2px 0 10px">Pick a day, time, and spot. '+esc(p.name)+' can confirm it in the chat.</p>'
+ +'<div class="dpl">Day <span class="dpfree"><i></i>Both free (My Schedule)</span></div><div class="dpdays" role="radiogroup" aria-label="Day">'+days.map((d,i)=>'<button class="dpday'+(dpDraft.day===i?' on':'')+(d.free?' free':'')+'" role="radio" aria-checked="'+(dpDraft.day===i)+'" data-a="dpDay" data-v="'+i+'"><span>'+esc(d.label)+'</span><b>'+esc(d.num.replace(/^[A-Za-z]+ /,''))+'</b>'+(d.free?'<i aria-label="Both free"></i>':'')+'</button>').join('')+'</div>'
+ +'<div class="dpl">Time</div><div class="dpchips">'+['5:30 PM','6:30 PM','7:00 PM','8:00 PM'].map(t=>'<button class="dpchip'+(dpDraft.time===t?' on':'')+'" data-a="dpTime" data-v="'+t+'">'+t+'</button>').join('')+'</div>'
+ +'<div class="dpl">Spot</div><div class="dpchips">'+spots.map(s=>'<button class="dpchip'+(dpDraft.spot===s?' on':'')+'" data-a="dpSpot" data-v="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>'
+ +'<div class="field mt8"><label for="dpspot">Or type a spot</label><input id="dpspot" type="text" maxlength="60" placeholder="Somewhere public" value="'+esc(spots.includes(dpDraft.spot)?'':dpDraft.spot)+'"></div>'
+ +'<button class="btn mt12" data-a="dpSend" data-v="'+id+'">Send date invite</button><button class="btn quiet mt8" data-a="sheetclose">Cancel</button>';
+}
+const rerenderSheet=(id)=>{ const sh=$('#layer .sheet'); const typed=$('#dpspot'); if(typed&&typed.value.trim()&&!['Coffee shop','Tacos on a patio','Walk by the river','Mini golf'].includes(typed.value.trim())) dpDraft.spot=typed.value.trim(); if(sh) sh.innerHTML='<div class="grab"></div>'+dpSheet(id); };
+ACT.planDate=id=>{ const days=dpDays(); const fi=days.findIndex(d=>d.free); dpDraft={day:fi<0?0:fi,time:'7:00 PM',spot:'Tacos on a patio'}; openSheet(dpSheet(id)); };
+ACT.dpDay=i=>{ dpDraft.day=+i; rerenderSheet(curRoute().args[0]); };
+ACT.dpTime=t=>{ dpDraft.time=t; rerenderSheet(curRoute().args[0]); };
+ACT.dpSpot=s=>{ dpDraft.spot=s; const t=$('#dpspot'); if(t) t.value=''; rerenderSheet(curRoute().args[0]); };
+ACT.dpSend=id=>{
+ const typed=$('#dpspot'); if(typed&&typed.value.trim()) dpDraft.spot=typed.value.trim();
+ const days=dpDays(); const d=days[dpDraft.day]||days[0]; const p=P(id);
+ v27S(); S.datePlans[id]={day:d.full,free:d.free,time:dpDraft.time,spot:dpDraft.spot||'Somewhere public',confirmed:false,safety:false};
+ (S.chats[id]=S.chats[id]||[]).push({f:'me',k:'dateplan',at:timeNow()});
+ save();
+ closeSheet(()=>{ refreshMsgs(id); toast('Date invite sent to '+p.name); });
+};
+ACT.dpConfirm=id=>{ v27S(); const dp=S.datePlans[id]; if(!dp) return; dp.confirmed=true; save(); refreshMsgs(id); vibe([20,40]); toast('Date confirmed'); };
+ACT.dpSafety=id=>{ v27S(); const dp=S.datePlans[id]; if(!dp) return; dp.safety=!dp.safety; save(); refreshMsgs(id); toast(dp.safety?'Safety Check-in armed for '+dp.day+', '+dp.time:'Safety Check-in turned off for this date'); };
+function datePlanCard(id,m){
+ const dp=(S.datePlans||{})[id]; if(!dp) return '';
+ const p=P(id);
+ return '<div class="dpcard'+(dp.confirmed?' ok':'')+'"><div class="dph">'+svg('cal')+'<b>Date Plan</b><span class="dpst">'+(dp.confirmed?'Confirmed':'Waiting for confirm')+'</span></div>'
+ +'<div class="dprow"><span>Day</span><b>'+esc(dp.day)+(dp.free?' <i class="dpfb">Both free</i>':'')+'</b></div><div class="dprow"><span>Time</span><b>'+esc(dp.time)+'</b></div><div class="dprow"><span>Spot</span><b>'+esc(dp.spot)+'</b></div>'
+ +(dp.confirmed?'<div class="dpdone">'+svg('check','stroke-width="3"')+'You and '+esc(p.name)+' confirmed this date.</div><div class="dpsafe"><span class="sp"><b>'+svg('shield')+'Safety Check-in armed for this date</b><span class="tiny sub">Optional. We ask “all good?” after your date and alert your trusted contact only if you don’t answer.</span></span>'+tog(dp.safety,'dpSafety',id,false,'Safety Check-in for this date')+'</div>'
+ :'<button class="btn sm dpconf" data-a="dpConfirm" data-v="'+id+'">Confirm date</button>')+'</div>';
+}
+
+/* messages: render date plan cards */
+const _msgs27=msgsHTML;
+msgsHTML=function(id){
+ const p=P(id); const ms=S.chats[id]||[];
+ let h='<div class="sys">You matched '+(id==='diego'||id==='kenji'?'on Tuesday':'today')+'</div>';
+ ms.forEach(m=>{
+  if(m.k==='dateplan') h+=datePlanCard(id,m);
+  else if(m.k==='sens') h+=(sensShown[id]?'<div class="bub them" style="background:#ddd;color:#555">[Image would show here in the real app]</div>':'<div class="sens"><div style="width:30px;margin:0 auto;opacity:.9">'+svg('eyeoff')+'</div><b>Sensitive image</b><span style="font-size:12px;opacity:.85">This may show nudity. It\'s blurred for you.</span><div class="bt"><button data-a="viewSens" data-v="'+id+'">View</button><button class="r" data-a="reportOpen" data-v="'+id+'">Report</button></div></div>');
+  else if(m.k==='sys') h+='<div class="sys">'+esc(m.t)+'</div>';
+  else h+='<div class="bub '+(m.f==='me'?'me':'them')+'">'+(m.standout?'★ ':'')+esc(m.t)+'</div>'+(m.seen?'<div class="seen">Seen</div>':'');
+ });
+ if(typing[id]) h+='<div class="typing" aria-label="typing"><i></i><i></i><i></i></div>';
+ return h;
+};
+
+/* chat screen: Notes in header, Plan a date above composer, Shared Spark at top of thread */
+const _chat27=SCR.chat;
+SCR.chat=(a)=>{
+ const out=_chat27(a); if(out.redirect) return out; const id=a[0]; const p=P(id); v27S();
+ const has=notesCount(id)>0;
+ out.html=out.html.replace('<button class="pillbtn" data-a="startCall"', '<button class="pillbtn notes'+(has?' has':'')+'" data-a="notesOpen" data-v="'+id+'" aria-label="Private notes on '+esc(p.name)+(has?', saved':'')+'"><span class="c">'+svg('note')+(has?'<i class="ndot"></i>':'')+'</span>Notes</button><button class="pillbtn" data-a="startCall"');
+ out.html=out.html.replace('<div id="msgs" role="log">', '<div id="msgs" role="log">'+sparkHTML(id));
+ out.html=out.html.replace('<form class="composer"', '<div class="planbar"><button class="planbtn" data-a="planDate" data-v="'+id+'">'+svg('cal')+'Plan a date</button></div><form class="composer"');
+ return out;
+};
+
 })();
