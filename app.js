@@ -828,7 +828,7 @@ SCR.standouts=()=>{
 SCR.hidden=()=>{ setTimeout(()=>{ replaceHash('#/likes'); setTimeout(()=>{ const e=document.getElementById('lastcall'); if(e) e.scrollIntoView(); },60); },0); return {tab:'likes',html:'<div class="pad"></div>'}; }; /* old 30-day Hidden folder now lives in Last Call */
 
 /* --- chats --- */
-const lastMsg=id=>{ const m=(S.chats[id]||[]).filter(x=>x.k!=='sys').slice(-1)[0]; if(!m) return 'You matched. Say hi!'; if(m.k==='sens') return 'Sensitive image (blurred)'; return (m.f==='me'?'You: ':'')+m.t; };
+let lastMsg=id=>{ const m=(S.chats[id]||[]).filter(x=>x.k!=='sys').slice(-1)[0]; if(!m) return 'You matched. Say hi!'; if(m.k==='sens') return 'Sensitive image (blurred)'; return (m.f==='me'?'You: ':'')+m.t; };
 SCR.chats=()=>{
  const ids=S.matches.filter(id=>!(S.closed||[]).includes(id)&&!S.blocked.includes(id));
  const fresh=ids.filter(id=>!(S.chats[id]||[]).length), act=ids.filter(id=>(S.chats[id]||[]).length);
@@ -2651,5 +2651,693 @@ function gameCard(id,m){
  const g=GAMES29[m.g]; if(!g) return ''; const p=P(id);
  return '<div class="gcardchat"><div class="gch">'+svg('game')+'<b>Game invite</b><span class="gcst">Waiting for '+esc(p.name)+'</span></div><div class="gcbody"><span class="gic">'+svg(g.ic)+'</span><span class="gtxt"><b>'+esc(g.name)+'</b><span>'+esc(g.d)+'</span></span></div><div class="tiny sub" style="margin-top:8px">You invited '+esc(p.name)+' to play. Free for everyone.</div></div>';
 }
+
+
+/* ===================== v=31 (Phase 2, Dec 24 2026): Dark mode, chat emoji reactions, write-your-own interactive cards, playable chat games ===================== */
+const P31_esc=esc;
+
+/* ---------- 1. Dark mode ---------- */
+Object.assign(IC,{ moon:"<path d='M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z'/>", smile:"<circle cx='12' cy='12' r='9'/><path d='M8.5 14.2a4.5 4.5 0 0 0 7 0'/><circle cx='9' cy='10' r='.9' fill='currentColor'/><circle cx='15' cy='10' r='.9' fill='currentColor'/>", pencil:"<path d='M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z'/>" });
+const darkOn=()=>!!S.dark;
+const _applyAccent31=applyAccent;
+applyAccent=function(){
+ _applyAccent31();
+ const d=darkOn(); const root=document.documentElement;
+ root.classList.toggle('dark',d);
+ root.style.colorScheme=d?'dark':'light';
+ if(d){
+  const a=ACCENTS.find(x=>x.k===S.accent)||ACCENTS[0];
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)).join(',');
+  root.style.setProperty('--acc-soft','rgba('+rgb(a.c)+',.24)');
+  root.style.setProperty('--acc-soft2','rgba('+rgb(a.c)+',.36)');
+  root.style.setProperty('--acc-t', a.k==='black'?'#E6E1F5' : a.k==='yellow'?'#F2CE5A' : 'color-mix(in srgb, '+a.c+' 55%, #ffffff)');
+ }
+ const tc=document.getElementById('themeColor'); if(tc) tc.content=d?'#12101A':'#FAF9FD';
+ const mc=document.querySelector('meta[name="color-scheme"]'); if(mc) mc.content=d?'dark':'light';
+};
+ACT.tgl=(()=>{ const _t=ACT.tgl; return k=>{ if(k==='dark'){ S.dark=!S.dark; save(); applyAccent(); render(); vibe(8); return; } return _t(k); }; })();
+const _settings31=SCR.settings;
+SCR.settings=()=>{
+ const out=_settings31(); if(!out||!out.html) return out;
+ const row='<div class="li darkrow"><span class="t">Dark mode<span class="s">A darker look that is easy on the eyes at night. Your pick is saved on this phone.</span></span>'+tog(darkOn(),'tgl','dark',false,'Dark mode')+'</div>';
+ const anchor='<div class="label g" style="margin:2px 4px 6px">APP</div><div class="list">';
+ if(out.html.includes(anchor)) out.html=out.html.replace(anchor, anchor+row);
+ else out.html=out.html.replace('<div class="label" style="margin:2px 4px 6px">TEST MODE</div>', '<div class="list">'+row+'</div><div class="label" style="margin:2px 4px 6px">TEST MODE</div>');
+ return out;
+};
+
+/* ---------- 2. Chat emoji reactions ---------- */
+const RX31=['❤️','😂','😮','😢','🔥','👍'];
+let rxOpen=null; /* {id,i} */
+const rxKeep=fn=>{ const m=$('#msgs'); const y=m?m.scrollTop:0; fn(); const m2=$('#msgs'); if(m2) m2.scrollTop=y; };
+function rxWrap(id,i,m,inner){
+ const me=m.f==='me'; const rx=(m.rx&&typeof m.rx==='object')?m.rx:{};
+ const open=rxOpen&&rxOpen.id===id&&rxOpen.i===i;
+ const pills=Object.keys(rx).filter(w=>rx[w]).map(w=>'<button class="rxpill'+(w==='me'?' mine':'')+'" data-a="rxOpen" data-v="'+id+'|'+i+'" aria-label="'+(w==='me'?'Your':esc(P(id).name)+"'s")+' reaction '+esc(rx[w])+'">'+esc(rx[w])+'</button>').join('');
+ const pick=open?'<div class="rxpick '+(me?'me':'them')+'" role="menu" aria-label="Pick a reaction">'+RX31.map(e=>'<button class="rxe'+(rx.me===e?' on':'')+'" role="menuitem" data-a="rxPick" data-v="'+id+'|'+i+'|'+e+'" aria-label="React '+e+'" aria-pressed="'+(rx.me===e)+'">'+e+'</button>').join('')+'</div>':'';
+ return '<div class="mwrap '+(me?'me':'them')+(pills?' hasrx':'')+'" data-mid="'+i+'">'+pick+'<div class="mline"><button class="rxbtn'+(open?' on':'')+'" data-a="rxOpen" data-v="'+id+'|'+i+'" aria-label="React to this message" aria-expanded="'+!!open+'">'+svg('smile')+'</button>'+inner+'</div>'+(pills?'<div class="rxrow">'+pills+'</div>':'')+'</div>';
+}
+const _msgs31=msgsHTML;
+msgsHTML=function(id){
+ const html=_msgs31(id); const ms=S.chats[id]||[];
+ const tpl=document.createElement('template'); tpl.innerHTML=html;
+ const kids=Array.from(tpl.content.children);
+ /* children: [sys matched] then one (or bub + seen) per message, then typing */
+ let ci=1;
+ ms.forEach((m,i)=>{
+  const el=kids[ci]; if(!el) return;
+  const isBub=el.classList.contains('bub')&&!m.k;
+  if(m.k==='sens'||m.k==='sys'||m.k==='dateplan'||m.k==='game'||m.k==='gp'){ ci++; return; }
+  if(isBub){ const wrap=document.createElement('div'); el.replaceWith(wrap); wrap.outerHTML=rxWrap(id,i,m,el.outerHTML); ci++; if(kids[ci]&&kids[ci].classList.contains('seen')) ci++; }
+  else ci++;
+ });
+ const d=document.createElement('div'); d.appendChild(tpl.content); return d.innerHTML;
+};
+ACT.rxOpen=(v)=>{ const [id,i0]=v.split('|'); const i=+i0; rxOpen=(rxOpen&&rxOpen.id===id&&rxOpen.i===i)?null:{id,i}; rxKeep(()=>refreshMsgs(id)); };
+ACT.rxPick=(v)=>{ const p=v.split('|'); const id=p[0], i=+p[1], e=p.slice(2).join('|'); const m=(S.chats[id]||[])[i]; if(!m) return; if(!m.rx||typeof m.rx!=='object') m.rx={}; const had=m.rx.me===e; if(had) delete m.rx.me; else m.rx.me=e; rxOpen=null; save(); vibe(8); rxKeep(()=>refreshMsgs(id));
+ /* the match reacts back sometimes, so solo testing shows both sides */
+ if(!had&&!m.rx[id]&&Math.random()<0.6){ setTimeout(()=>{ const mm=(S.chats[id]||[])[i]; if(!mm||mm!==m) return; mm.rx=mm.rx||{}; if(!mm.rx[id]){ mm.rx[id]=RX31[(i+e.length)%RX31.length]; save(); if(curRoute().name==='chat'&&curRoute().args[0]===id) rxKeep(()=>refreshMsgs(id)); } },1600); }
+};
+document.addEventListener('click',e=>{ if(rxOpen&&!e.target.closest('.rxpick,.rxbtn,.rxpill')){ const id=rxOpen.id; rxOpen=null; if(curRoute().name==='chat') rxKeep(()=>refreshMsgs(id)); } },true);
+
+/* ---------- 3. Write-your-own interactive cards (profile editing) ---------- */
+const IC31_TYPES=[
+ ['poll','Poll','Pick the best one'],
+ ['wyr','Would You Rather','Two options, A or B'],
+ ['ttl','Two Truths and a Lie','Three statements, one is the lie'],
+ ['hot','Hot Take','Agree, Disagree, or Debate me'],
+ ['vibe','1-10 Vibe Slider','A 1-10 question with your own number'],
+ ['guess','Guess My #1','Three options, one is your #1'],
+ ['dates','Date Ideas','Up to 5 first date ideas']
+];
+const IC31_NAME=Object.fromEntries(IC31_TYPES.map(t=>[t[0],t[1]]));
+const IC31_BANK={
+ poll:[['Best Saturday morning?',['Pancakes with the kids','A long run, then coffee','Record store wander']],['Best taco night?',['Street tacos','Taco truck by the river','Homemade, messy kitchen']],['Pick our first hangout',['Bowling','Trivia night','Food hall crawl']],['Best way to spend a day off?',['Farmers market','Sleep in, then brunch','A long bike ride']]],
+ wyr:[['A sunrise hike','A midnight diner run'],['Cook together','Try a new restaurant'],['Front row at a concert','Quiet jazz bar'],['Lake day','Campfire night'],['Big family dinner','Quiet night in']],
+ ttl:[['I have run a half marathon','I collect vintage concert tees','I hate dogs'],['I make my own pasta','I have a cat named Biscuit','I have never left Michigan'],['I can juggle','I speak three languages','I have never burned toast']],
+ hot:['Breakfast food is good at any hour.','Board games beat a loud bar any night.','Pineapple belongs on pizza.','A first date should be coffee, not dinner.','Pancakes are a love language.'],
+ vibe:[['How spicy can you handle food?','Mild','Fire'],['How spontaneous are you?','Planner','Last-minute'],['How competitive are you at game night?','Just for fun','Here to win'],['How much of a morning person are you?','Night owl','Up with the sun'],['How adventurous are you with travel?','Stay close','Anywhere']],
+ guess:[['My #1 way to spend a Sunday',['Record store digging','Farmers market','Long dog walk']],['My #1 comfort food',['Mac and cheese','Ramen','Grilled cheese']],['My #1 happy place',['A bookstore','My garden','A lake up north']],['My #1 weekend treat',['Fresh croissants','Bagels','Cinnamon rolls']]],
+ dates:['Tacos on a patio, then a walk by the river.','Saturday farmers market with the kids.','A record store wander, then coffee.','Mini golf, loser buys dessert.','Walk through Eastern Market, then lunch.','Game night at a cozy cafe.']
+};
+const ic31S=()=>{ if(!S.me.icards||typeof S.me.icards!=='object'||Array.isArray(S.me.icards)) S.me.icards={}; };
+/* current saved card (falls back to the existing poll / date ideas fields) */
+function ic31Get(t){
+ ic31S(); const c=S.me.icards[t]; if(c&&typeof c==='object') return c;
+ if(t==='poll'&&S.me.poll&&S.me.poll.q) return {q:S.me.poll.q,opts:(S.me.poll.opts||[]).slice(),custom:false};
+ if(t==='dates'){ const d=(S.me.dateIdeas&&S.me.dateIdeas.length?S.me.dateIdeas:(S.me.date?[S.me.date]:[])).filter(x=>x&&x.trim()); if(d.length) return {items:d.slice(0,5),custom:false}; }
+ return null;
+}
+function ic31Summary(t,c){
+ if(!c) return 'Not added yet';
+ if(t==='poll') return c.q+' · '+(c.opts||[]).filter(Boolean).length+' options';
+ if(t==='wyr') return (c.a||'')+' or '+(c.b||'');
+ if(t==='ttl') return (c.items||[]).filter(Boolean).join(' · ');
+ if(t==='hot') return '“'+(c.q||'')+'”';
+ if(t==='vibe') return c.q+' · you: '+c.pick+'/10';
+ if(t==='guess') return c.q;
+ if(t==='dates') return (c.items||[]).filter(Boolean).length+' ideas';
+ return '';
+}
+let ic31Draft=null; /* {t, mode:'pick'|'custom', bank, d:{...}} */
+function ic31Blank(t){
+ if(t==='poll') return {q:'',opts:['','']};
+ if(t==='wyr') return {a:'',b:''};
+ if(t==='ttl') return {items:['','',''],lie:2};
+ if(t==='hot') return {q:''};
+ if(t==='vibe') return {q:'',lo:'',hi:'',pick:5};
+ if(t==='guess') return {q:'',items:['','',''],top:0};
+ if(t==='dates') return {items:['']};
+ return {};
+}
+function ic31FromBank(t,i){
+ const b=IC31_BANK[t][i];
+ if(t==='poll') return {q:b[0],opts:b[1].slice()};
+ if(t==='wyr') return {a:b[0],b:b[1]};
+ if(t==='ttl') return {items:b.slice(),lie:2};
+ if(t==='hot') return {q:b};
+ if(t==='vibe') return {q:b[0],lo:b[1],hi:b[2],pick:5};
+ if(t==='guess') return {q:b[0],items:b[1].slice(),top:0};
+ return {};
+}
+function ic31BankLabel(t,i){ const b=IC31_BANK[t][i]; if(t==='hot'||t==='dates') return b; if(t==='wyr') return b[0]+' or '+b[1]; return b[0]; }
+function ic31Open(t){
+ const cur=ic31Get(t);
+ let d=ic31Blank(t);
+ if(cur){ d=Object.assign(d,clone(cur)); if(t==='poll'&&d.opts.length<2) d.opts.push(''); }
+ const mode=cur&&cur.custom?'custom':'pick';
+ let bank=-1;
+ if(mode==='pick'&&t!=='dates'){ bank=IC31_BANK[t].findIndex((b,i)=>JSON.stringify(ic31FromBank(t,i).q||'')===JSON.stringify(d.q||'') && (t!=='wyr'||ic31FromBank(t,i).a===d.a)); if(bank<0&&!cur) bank=-1; }
+ ic31Draft={t,mode,bank,d,had:!!cur};
+ ic31Sheet();
+}
+function ic31Sheet(){
+ const D=ic31Draft; if(!D) return; const t=D.t, d=D.d;
+ const inp=(f,val,ph,max,lab,extra='')=>'<input type="text" class="ic31in" data-in="ic31" data-v="'+f+'" value="'+esc(val||'')+'" placeholder="'+esc(ph)+'" maxlength="'+(max||60)+'" aria-label="'+esc(lab||ph)+'" '+extra+'>';
+ let body='';
+ const seg='<div class="seg ic31seg" role="tablist" aria-label="Pick one or write your own"><button role="tab" aria-selected="'+(D.mode==='pick')+'" class="'+(D.mode==='pick'?'on':'')+'" data-a="ic31Mode" data-v="pick">Pick one</button><button role="tab" aria-selected="'+(D.mode==='custom')+'" class="'+(D.mode==='custom'?'on':'')+'" data-a="ic31Mode" data-v="custom">'+svg('pencil')+'Write your own</button></div>';
+ if(D.mode==='pick'){
+  if(t==='dates'){
+   body+='<div class="ic31k">Tap the ideas you like</div><div class="ic31bank">'+IC31_BANK.dates.map((x,i)=>'<button class="ic31b'+((d.items||[]).includes(x)?' on':'')+'" data-a="ic31BankDate" data-v="'+i+'" aria-pressed="'+(d.items||[]).includes(x)+'"><span>'+esc(x)+'</span>'+((d.items||[]).includes(x)?svg('check','stroke-width="3"'):'')+'</button>').join('')+'</div>';
+   const extra=(d.items||[]).filter(x=>x&&!IC31_BANK.dates.includes(x));
+   if(extra.length) body+='<div class="tiny sub mt8">Also on your card: '+extra.map(esc).join(' · ')+'</div>';
+  } else {
+   body+='<div class="ic31k">Built-in '+esc(IC31_NAME[t].toLowerCase())+' prompts</div><div class="ic31bank">'+IC31_BANK[t].map((x,i)=>'<button class="ic31b'+(D.bank===i?' on':'')+'" data-a="ic31Bank" data-v="'+i+'" aria-pressed="'+(D.bank===i)+'"><span>'+esc(ic31BankLabel(t,i))+'</span>'+(D.bank===i?svg('check','stroke-width="3"'):'')+'</button>').join('')+'</div>';
+   if(t==='wyr'&&D.bank>=0) body+='';
+  }
+ } else {
+  body+='<div class="tiny sub" style="margin:-2px 0 8px">Write your own question and labels. Keep it friendly, same rules as the rest of your profile.</div>';
+ }
+ const editLabels = D.mode==='custom' || (D.mode==='pick'&&D.bank>=0) || (t==='dates');
+ if(editLabels){
+  const custom=D.mode==='custom';
+  if(t==='poll'){
+   body+='<div class="ic31k">'+(custom?'Your question':'Question')+'</div>'+(custom?inp('q',d.q,'Ask a question',80,'Poll question'):'<div class="ic31ro">'+esc(d.q)+'</div>');
+   body+='<div class="ic31k">Options</div>'+d.opts.map((o,i)=>'<div class="ic31opt"><span class="pnum">'+(i+1)+'</span>'+inp('opt'+i,o,'Option '+(i+1),40,'Option '+(i+1))+'</div>').join('');
+   if(d.opts.length<3) body+='<button class="btn sec sm mt4" data-a="ic31AddOpt">Add an option</button>';
+  } else if(t==='wyr'){
+   if(custom){ body+='<div class="ic31k">Your question <span class="hint">optional</span></div>'+inp('q',d.q,'Would you rather...?',80,'Would You Rather question'); }
+   body+='<div class="ic31k">Option A</div>'+inp('a',d.a,'Option A',50,'Option A')+'<div class="ic31k">Option B</div>'+inp('b',d.b,'Option B',50,'Option B');
+  } else if(t==='ttl'){
+   if(custom){ body+='<div class="ic31k">Your heading <span class="hint">optional</span></div>'+inp('q',d.q,'Two truths and a lie',80,'Two Truths heading'); }
+   body+='<div class="ic31k">Three statements · tap the circle to mark the lie</div>'+d.items.map((o,i)=>'<div class="ic31opt"><button class="ic31rad'+(d.lie===i?' on':'')+'" data-a="ic31Lie" data-v="'+i+'" aria-pressed="'+(d.lie===i)+'" aria-label="Statement '+(i+1)+' is the lie">'+(d.lie===i?'Lie':'')+'</button>'+inp('it'+i,o,'Statement '+(i+1),60,'Statement '+(i+1))+'</div>').join('');
+  } else if(t==='hot'){
+   body+='<div class="ic31k">'+(custom?'Your hot take':'Hot take')+'</div>'+(custom?inp('q',d.q,'Say your hot take',100,'Hot take'):'<div class="ic31ro">“'+esc(d.q)+'”</div>');
+   body+='<div class="tiny sub mt4">People answer with Agree, Disagree, or Debate me.</div>';
+  } else if(t==='vibe'){
+   body+='<div class="ic31k">'+(custom?'Your question':'Question')+'</div>'+(custom?inp('q',d.q,'How ... are you?',80,'Vibe Slider question'):'<div class="ic31ro">'+esc(d.q)+'</div>');
+   body+='<div class="ic31two"><div><div class="ic31k">Label for 1</div>'+inp('lo',d.lo,'e.g. Mild',20,'Label for 1')+'</div><div><div class="ic31k">Label for 10</div>'+inp('hi',d.hi,'e.g. Fire',20,'Label for 10')+'</div></div>';
+   body+='<div class="ic31k">Your number: <b id="ic31vn">'+d.pick+'</b>/10</div><input type="range" class="ic31range" min="1" max="10" step="1" value="'+d.pick+'" data-ic31range aria-label="Your number from 1 to 10">';
+  } else if(t==='guess'){
+   body+='<div class="ic31k">'+(custom?'Your question':'Question')+'</div>'+(custom?inp('q',d.q,'My #1 ...',80,'Guess My #1 question'):'<div class="ic31ro">'+esc(d.q)+'</div>');
+   body+='<div class="ic31k">Three options · tap the circle to mark your #1</div>'+d.items.map((o,i)=>'<div class="ic31opt"><button class="ic31rad'+(d.top===i?' on':'')+'" data-a="ic31Top" data-v="'+i+'" aria-pressed="'+(d.top===i)+'" aria-label="Option '+(i+1)+' is my #1">'+(d.top===i?'#1':'')+'</button>'+inp('it'+i,o,'Option '+(i+1),40,'Option '+(i+1))+'</div>').join('');
+  } else if(t==='dates'){
+   const items=(d.items||[]).slice(); if(custom){ while(items.length<5 && (items.length===0||items[items.length-1])) items.push(''); }
+   body+='<div class="ic31k">'+(custom?'Your date ideas':'Your date ideas (edit freely)')+'</div>'+items.slice(0,5).map((x,i)=>'<div class="ic31opt">'+inp('dt'+i,x,'A first date idea',100,'Date idea '+(i+1))+'</div>').join('');
+   if(!custom){ const n=items.filter(Boolean).length; body+='<div class="tiny sub">'+n+' of 5 picked.</div>'; }
+  }
+ }
+ const canSave=ic31Valid(t,d)==='';
+ const sh=$('#layer .sheet');
+ const html='<h2 class="hinfo">'+esc(IC31_NAME[t])+'</h2><p class="sub small" style="margin:2px 0 10px">Pick one from the list or write your own.</p>'+seg+'<div class="ic31body">'+body+'</div>'
+  +'<button class="btn mt12" data-a="ic31Save"'+(canSave?'':' disabled')+'>Save card</button>'
+  +(D.had&&t!=='poll'&&t!=='dates'?'<button class="btn quiet mt4" data-a="ic31Remove">Remove this card</button>':'')
+  +(D.had&&(t==='poll'||t==='dates')?'<button class="btn quiet mt4" data-a="ic31Remove">Remove this card</button>':'')
+  +'<button class="btn quiet" data-a="sheetclose">Cancel</button>';
+ if(sh&&sh.classList.contains('ic31sheet')) sh.innerHTML='<div class="grab"></div>'+html;
+ else { openSheet(html,{}); const s2=$('#layer .sheet'); if(s2) s2.classList.add('ic31sheet'); }
+}
+function ic31Valid(t,d){
+ const f=x=>(x||'').trim();
+ if(t==='poll'){ if(!f(d.q)) return 'question'; if((d.opts||[]).filter(f).length<2) return 'options'; }
+ if(t==='wyr'){ if(!f(d.a)||!f(d.b)) return 'options'; }
+ if(t==='ttl'){ if((d.items||[]).filter(f).length<3) return 'statements'; }
+ if(t==='hot'){ if(!f(d.q)) return 'take'; }
+ if(t=='vibe'){ if(!f(d.q)) return 'question'; }
+ if(t==='guess'){ if(!f(d.q)) return 'question'; if((d.items||[]).filter(f).length<3) return 'options'; }
+ if(t==='dates'){ if(!(d.items||[]).filter(f).length) return 'ideas'; }
+ return '';
+}
+const ic31Refresh=()=>{ const a=document.activeElement; const key=a&&a.dataset&&a.dataset.in==='ic31'?a.dataset.v:null; const pos=key?a.selectionStart:0; ic31Sheet(); if(key){ const n=$('#layer [data-in=ic31][data-v="'+key+'"]'); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} } } };
+ACT.ic31Open=t=>{ ic31Open(t); };
+ACT.ic31Mode=m=>{ if(!ic31Draft) return; ic31Draft.mode=m; if(m==='custom'&&ic31Draft.bank<0&&!ic31Draft.had){ /* keep blank */ } ic31Sheet(); if(m==='custom'){ const f=$('#layer .ic31in'); if(f) setTimeout(()=>f.focus(),50); } };
+ACT.ic31Bank=i=>{ const D=ic31Draft; if(!D) return; i=+i; const keepPick={}; if(D.t==='vibe') keepPick.pick=D.d.pick; D.bank=i; D.d=Object.assign(ic31FromBank(D.t,i),keepPick); ic31Sheet(); };
+ACT.ic31BankDate=i=>{ const D=ic31Draft; if(!D) return; const x=IC31_BANK.dates[+i]; D.d.items=(D.d.items||[]).filter(Boolean); const k=D.d.items.indexOf(x); if(k>=0) D.d.items.splice(k,1); else { if(D.d.items.length>=5){ toast('Up to 5 date ideas.'); return; } D.d.items.push(x); } ic31Sheet(); };
+ACT.ic31AddOpt=()=>{ const D=ic31Draft; if(!D||D.d.opts.length>=3) return; D.d.opts.push(''); ic31Sheet(); };
+ACT.ic31Lie=i=>{ if(ic31Draft){ ic31Draft.d.lie=+i; ic31Sheet(); } };
+ACT.ic31Top=i=>{ if(ic31Draft){ ic31Draft.d.top=+i; ic31Sheet(); } };
+ACT.ic31Save=()=>{
+ const D=ic31Draft; if(!D) return; const t=D.t, d=D.d; const f=x=>(x||'').trim();
+ if(ic31Valid(t,d)){ toast('Fill in the card first.'); return; }
+ ic31S(); let c={custom:D.mode==='custom'};
+ if(t==='poll'){ c.q=f(d.q); c.opts=d.opts.map(f).filter(Boolean).slice(0,3); S.me.poll={q:c.q,opts:c.opts.slice()}; }
+ else if(t==='wyr'){ c.q=f(d.q); c.a=f(d.a); c.b=f(d.b); }
+ else if(t==='ttl'){ c.q=f(d.q); c.items=d.items.map(f); c.lie=+d.lie||0; }
+ else if(t==='hot'){ c.q=f(d.q); }
+ else if(t==='vibe'){ c.q=f(d.q); c.lo=f(d.lo)||'Low'; c.hi=f(d.hi)||'High'; c.pick=Math.min(10,Math.max(1,+d.pick||5)); }
+ else if(t==='guess'){ c.q=f(d.q); c.items=d.items.map(f); c.top=+d.top||0; }
+ else if(t==='dates'){ c.items=d.items.map(f).filter(Boolean).slice(0,5); S.me.dateIdeas=c.items.slice(); S.me.date=c.items[0]||''; }
+ S.me.icards[t]=c; save(); ic31Draft=null; vibe(8);
+ closeSheet(()=>{ render(); toast(IC31_NAME[t]+' card saved'); });
+};
+ACT.ic31Remove=()=>{ const D=ic31Draft; if(!D) return; ic31S(); const t=D.t; delete S.me.icards[t]; if(t==='poll'){ S.me.poll=null; S.me.icards.poll={removed:true}; } if(t==='dates'){ S.me.dateIdeas=[]; S.me.date=''; S.me.icards.dates={removed:true}; } save(); ic31Draft=null; closeSheet(()=>{ render(); toast(IC31_NAME[t]+' card removed'); }); };
+document.addEventListener('input',e=>{
+ const el=e.target; if(!el||!el.dataset) return;
+ if(el.dataset.in==='ic31'&&ic31Draft){
+  const f=el.dataset.v, v=el.value, d=ic31Draft.d;
+  if(f==='q') d.q=v; else if(f==='a') d.a=v; else if(f==='b') d.b=v; else if(f==='lo') d.lo=v; else if(f==='hi') d.hi=v;
+  else if(f.startsWith('opt')) d.opts[+f.slice(3)]=v;
+  else if(f.startsWith('it')) d.items[+f.slice(2)]=v;
+  else if(f.startsWith('dt')) { d.items=d.items||[]; d.items[+f.slice(2)]=v; }
+  const b=$('#layer [data-a=ic31Save]'); if(b) b.disabled=!!ic31Valid(ic31Draft.t,d);
+ }
+ if(el.matches&&el.matches('[data-ic31range]')&&ic31Draft){ ic31Draft.d.pick=+el.value; const n=document.getElementById('ic31vn'); if(n) n.textContent=el.value; }
+});
+/* keep legacy poll / date idea inputs in sync with saved cards */
+document.addEventListener('change',e=>{ const el=e.target.closest&&e.target.closest('[data-in]'); if(!el) return; ic31S(); const k=el.dataset.in;
+ if((k==='pollq'||k==='pollopt')&&S.me.icards.poll&&!S.me.icards.poll.removed&&S.me.poll) S.me.icards.poll=Object.assign({},S.me.icards.poll,{q:S.me.poll.q,opts:(S.me.poll.opts||[]).slice()});
+ if(k==='dateIdea'&&S.me.icards.dates&&!S.me.icards.dates.removed) S.me.icards.dates=Object.assign({},S.me.icards.dates,{items:(S.me.dateIdeas||[]).filter(x=>x&&x.trim())});
+ if(k==='pollq'||k==='pollopt'||k==='dateIdea') save();
+});
+const _clearPoll31=ACT.clearPoll; ACT.clearPoll=()=>{ ic31S(); S.me.icards.poll={removed:true}; _clearPoll31(); };
+const _addPoll31=ACT.addPoll; ACT.addPoll=()=>{ ic31S(); delete S.me.icards.poll; _addPoll31(); };
+
+function ic31EditorCard(){
+ ic31S();
+ const rows=IC31_TYPES.map(([t,name,sub])=>{ const c=ic31Get(t); const ok=c&&!c.removed;
+  return '<div class="ic31row'+(ok?' has':'')+'" data-ic31="'+t+'"><span class="ic31meta"><b>'+esc(name)+'</b><span>'+esc(ok?ic31Summary(t,c):sub)+'</span>'+(ok&&c.custom?'<em class="ic31tag">Your own</em>':'')+'</span><button class="btn '+(ok?'sec ':'')+'sm" data-a="ic31Open" data-v="'+t+'">'+(ok?'Edit':'Add')+'</button></div>';
+ }).join('');
+ return '<div class="fcard ic31card" id="ic31editor"><div class="fl">Interactive cards <span class="hint">pick one or write your own</span></div><div class="sub small" style="margin:-4px 0 8px">Add cards people can answer when they like you. For each one, choose a built-in prompt or write your own question and labels.</div>'+rows+'</div>';
+}
+const _edit31=SCR.edit;
+SCR.edit=(a)=>{
+ const out=_edit31(a); if(!out||!out.html) return out;
+ if(!a[0]){
+  const row='<button class="secrow ic31entry" data-a="go" data-v="#/edit/addons"><span class="ic">'+svg('spark')+'</span><span class="t"><b>Interactive cards</b><span>Poll, Would You Rather, Two Truths and a Lie, Hot Take, Vibe Slider, Guess My #1, Date ideas</span></span>'+svg('chev','style="width:16px;color:#aaa6bf"')+'</button>';
+  out.html=out.html.replace('<button class="secrow" data-a="go" data-v="#/edit/order"', row+'<button class="secrow" data-a="go" data-v="#/edit/order"');
+ } else if(a[0]==='addons'){
+  out.html=out.html.replace('<button class="btn mt12" data-a="back" data-v="#/edit">Done</button>', ic31EditorCard()+'<button class="btn mt12" data-a="back" data-v="#/edit">Done</button>');
+ }
+ return out;
+};
+
+/* ----- render my saved interactive cards on my preview ----- */
+function ic31MeCard(t){
+ const c=ic31Get(t); if(!c||c.removed) return '';
+ const foot='<div class="tiny sub mt4">How people see your card. They answer it when they like you.</div>';
+ if(t==='wyr') return '<section class="psec icard wyr" data-ic="wyr" data-mine="1"><div class="ick">Would you rather</div>'+(c.q&&c.q.toLowerCase()!=='would you rather'&&c.q.toLowerCase()!=='would you rather...'?'<div class="icsub">'+esc(c.q)+'</div>':'')+'<div class="wyrrow"><div class="wyro"><span class="wyrl">A</span><span>'+esc(c.a)+'</span></div><span class="wyror">or</span><div class="wyro"><span class="wyrl">B</span><span>'+esc(c.b)+'</span></div></div>'+foot+'</section>';
+ if(t==='ttl') return '<section class="psec icard ttl" data-ic="ttl" data-mine="1"><div class="ick">'+esc(c.q||'Two truths and a lie')+'</div><div class="icsub">People tap the one they think is the lie. It reveals when you match.</div>'+(c.items||[]).map((o,i)=>'<div class="ttlo'+(i===c.lie?' reveal':'')+'"><span class="sp">'+esc(o)+'</span>'+(i===c.lie?'<span class="ictag">Your lie</span>':'')+'</div>').join('')+'</section>';
+ if(t==='hot') return '<section class="psec icard hot" data-ic="hot" data-mine="1"><div class="ick">Hot take</div><div class="hotq">“'+esc(c.q)+'”</div><div class="hotrow"><span class="hoto">Agree</span><span class="hoto">Disagree</span><span class="hoto">Debate me</span></div></section>';
+ if(t==='vibe'){ const pct=((+c.pick||5)-1)/9*100; return '<section class="psec icard vibe" data-ic="vibe" data-mine="1"><div class="vibeh"><div class="ick">1-10 Vibe Slider</div><span class="viben on">'+c.pick+'<small>/10</small></span></div><div class="vibeq">“'+esc(c.q)+'”</div><div class="vibewrap"><input type="range" class="vibeslider" min="1" max="10" step="1" value="'+c.pick+'" style="--p:'+pct+'%" aria-label="Your number" disabled></div><div class="vibelabels"><span>1 = '+esc(c.lo)+'</span><span>10 = '+esc(c.hi)+'</span></div><div class="tiny sub mt4">Your number: '+c.pick+'/10. People slide to theirs and see how close they landed.</div></section>'; }
+ if(t==='guess') return '<section class="psec icard guess" data-ic="guess" data-mine="1"><div class="ick">Guess my #1</div><div class="icsub">'+esc(c.q)+'</div>'+(c.items||[]).map((o,i)=>'<div class="ttlo'+(i===c.top?' reveal':'')+'"><span class="sp">'+esc(o)+'</span>'+(i===c.top?'<span class="ictag">Your #1</span>':'')+'</div>').join('')+'<div class="tiny sub mt4">Your #1 stays secret until you match.</div></section>';
+ return '';
+}
+function ic31MeDates(){
+ const c=ic31Get('dates');
+ if(c&&c.removed) return '';
+ if(c&&c.custom!==undefined&&S.me.icards.dates){ const ideas=(c.items||[]).filter(Boolean); if(!ideas.length) return ''; return '<section class="psec dcard icard" data-ic="date" data-mine="1">'+sech('📍','Date ideas')+'<ul class="dlist pick">'+ideas.map(x=>'<li><div class="dopt"><span class="sp">'+esc(x)+'</span></div></li>').join('')+'</ul><div class="tiny sub mt4">People pick the one they would like to do.</div></section>'; }
+ return ideaList(null,true);
+}
+const _profileBody31=profileBody;
+profileBody=function(p,isMe){
+ const html=_profileBody31(p,isMe);
+ if(!isMe) return html;
+ ic31S();
+ const tpl=document.createElement('template'); tpl.innerHTML=html;
+ const root=tpl.content;
+ const pollC=ic31Get('poll');
+ const oldPoll=root.querySelector('section.pollc');
+ if(pollC&&pollC.removed&&oldPoll) oldPoll.remove();
+ const anchorPoll=root.querySelector('section.pollc');
+ const extra=['wyr','ttl','hot','vibe','guess'].map(ic31MeCard).filter(Boolean).join('');
+ if(extra){ const t=document.createElement('template'); t.innerHTML=extra; if(anchorPoll) anchorPoll.after(t.content); else { const plan=root.querySelector('section.planc'); if(plan) plan.before(t.content); else root.appendChild(t.content); } }
+ const oldD=root.querySelector('section.dcard');
+ if(oldD){ const t=document.createElement('template'); t.innerHTML=ic31MeDates(); oldD.replaceWith(t.content); }
+ const d=document.createElement('div'); d.appendChild(tpl.content); return d.innerHTML;
+};
+/* Me tab: quick link + summary of interactive cards */
+const _me31=SCR.me;
+SCR.me=(a)=>{
+ const out=_me31(a); if(!out||!out.html||(a&&a[0])) return out;
+ ic31S();
+ const n=IC31_TYPES.filter(([t])=>{ const c=ic31Get(t); return c&&!c.removed; }).length;
+ const row='<button class="li ic31meli" data-a="go" data-v="#/edit/addons"><span class="t">Interactive cards<span class="s">'+n+' of 7 added · pick one or write your own</span></span>'+svg('chev','class="chev"')+'</button>';
+ const anchor='<div class="list">';
+ const i=out.html.indexOf(anchor);
+ if(i>=0) out.html=out.html.slice(0,i+anchor.length)+row+out.html.slice(i+anchor.length);
+ return out;
+};
+
+/* ---------- 4. Playable chat games ---------- */
+const G31_ALL=Object.keys(GAMES29);
+const g31rnd=(seed)=>{ let s=seed>>>0||7; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; };
+const g31hash=s=>{ let h=2166136261; for(const ch of String(s)){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; };
+const g31pick=(arr,r)=>arr[Math.floor(r()*arr.length)];
+const g31msg=(id,i)=>(S.chats[id]||[])[i];
+const g31keep=fn=>{ const m=$('#msgs'); const y=m?m.scrollTop:0; fn(); const m2=$('#msgs'); if(m2) m2.scrollTop=y; };
+const g31later=(id,i,ms,fn)=>{ setTimeout(()=>{ const m=g31msg(id,i); if(!m||m.k!=='gp'||!m.st) return; fn(m.st,m); save(); if(curRoute().name==='chat'&&curRoute().args[0]===id) g31keep(()=>refreshMsgs(id)); },ms); };
+
+/* content (flirty but never explicit) */
+const G31_Q21=['What does your perfect Sunday look like?','Beach or mountains?','What song always gets you dancing?','Coffee date or dinner date?','What is your go-to comfort food?','Early bird or night owl?','What is a small thing that makes your day?','Dogs, cats, or both?','What is your favorite way to spend a day off?','Sweet or savory snacks?','What is the best trip you have taken?','Texting or calling?','What is a talent you wish you had?','What is your karaoke go-to?','Cook at home or eat out?','What show could you rewatch forever?','Summer or winter?','What is your love language?','Big party or small get-together?','What is something on your bucket list?','What makes you laugh every time?'];
+const G31_Q21_OPTS=[['Slow morning, good food, no alarms','Out exploring somewhere new','Friends, games, and laughs'],['Beach','Mountains','Both, honestly'],['Old school R&B','Pop','Hip-hop','Anything with a good beat'],['Coffee date','Dinner date','Something active'],['Mac and cheese','Pizza','Tacos','Soup and bread'],['Early bird','Night owl','Depends on the day'],['A sweet text','Sunshine','Good coffee','A hug'],['Dogs','Cats','Both'],['Sleeping in','A hobby project','Time with family','Outdoors'],['Sweet','Savory','Both'],['Somewhere warm','A big city','A road trip','Right here at home'],['Texting','Calling','Voice notes'],['Singing','Dancing','Cooking like a chef','Speaking another language'],['A power ballad','A throwback jam','I just cheer from the crowd'],['Cook at home','Eat out','Takeout on the couch'],['A comedy','A drama','A reality show'],['Summer','Winter','Fall'],['Quality time','Words','Acts of service','Gifts'],['Big party','Small get-together','Just us two'],['See the northern lights','Learn to surf','Visit another country','Write a book'],['My friends','A funny movie','My own jokes','Cute animal videos']];
+const G31_NHIE=['Never have I ever sung karaoke in front of strangers.','Never have I ever traveled somewhere on a whim.','Never have I ever stayed up all night talking.','Never have I ever cooked a meal for someone I liked.','Never have I ever gone dancing on a weeknight.','Never have I ever sent a text to the wrong person.','Never have I ever tried food so spicy I regretted it.','Never have I ever written someone a love letter.'];
+const G31_TRIVIA=[
+ ['Which planet is known as the Red Planet?',['Venus','Mars','Jupiter','Mercury'],1],
+ ['How many strings does a standard guitar have?',['4','5','6','7'],2],
+ ['What is the largest ocean on Earth?',['Atlantic','Indian','Arctic','Pacific'],3],
+ ['Which city is nicknamed the Motor City?',['Detroit','Chicago','Cleveland','Pittsburgh'],0],
+ ['What is the tallest animal in the world?',['Elephant','Giraffe','Moose','Camel'],1],
+ ['How many sides does a hexagon have?',['5','6','7','8'],1],
+ ['Which fruit is known for having its seeds on the outside?',['Strawberry','Apple','Grape','Peach'],0],
+ ['What do bees collect to make honey?',['Water','Nectar','Leaves','Pollen only'],1]];
+const G31_TOPICS=['General','Music','Food','Travel'];
+const G31_DRAW=[['sun','a sun'],['house','a house'],['heart','a heart'],['star','a star'],['tree','a tree'],['smiley','a smiley face']];
+const G31_SEAT=['What is your idea of a perfect first date?','What is one thing you are really proud of?','What does a great Sunday look like for you?','What song describes your life right now?','What is a small kindness you never forget?','If you could have dinner with anyone, who would it be?'];
+const G31_SEAT_THEM=['Something simple, good food and easy conversation.','Raising a kind, funny kid.','Pancakes, a long walk, and zero alarms.','Something upbeat with a great bass line.'];
+const G31_WORDS=['SMILE','HEART','DANCE','BEACH','MUSIC','PIZZA','SUNNY','CANDY','PEACH','HONEY','SPARK','BLOOM','CHARM','LUCKY','DREAM','BRAVE','SWEET','LAUGH','PARTY','MOVIE'];
+const G31_FS=5; /* Fleet Strike grid size */
+
+function g31New(g,id,seed){
+ const r=g31rnd(seed); const p=P(id);
+ const st={g,ph:'play',seed};
+ if(g==='q21'||g==='nhie'){ const n=g==='q21'?21:G31_NHIE.length; Object.assign(st,{i:0,n,mine:[],theirs:Array.from({length:n},()=>g==='q21'?Math.floor(r()*G31_Q21_OPTS[0].length):Math.floor(r()*2)),done:false}); if(g==='q21') st.theirs=st.theirs.map((x,k)=>Math.floor(r()*G31_Q21_OPTS[k].length)); }
+ if(g==='trivia'){ const idx=[0,1,2,3,4,5,6,7].sort(()=>r()-0.5).slice(0,5); Object.assign(st,{ph:'topic',topic:null,qs:idx,i:0,my:0,their:0,picked:null,theirPick:null,res:idx.map(()=>r()<0.6)}); }
+ if(g==='draw'){ const mine=Math.floor(r()*G31_DRAW.length); let theirs=Math.floor(r()*G31_DRAW.length); if(theirs===mine) theirs=(theirs+1)%G31_DRAW.length; Object.assign(st,{ph:'draw',round:1,word:mine,theirWord:theirs,strokes:[],myScore:0,theirScore:0,theirGuess:null,myGuess:null}); }
+ if(g==='hotseat'){ const qs=G31_SEAT.slice().sort(()=>r()-0.5); Object.assign(st,{qs,i:0,turn:'me',skips:1,theirSkips:1,ans:[],done:false}); }
+ if(g==='four'){ Object.assign(st,{b:Array(42).fill(0),turn:'me',win:null,line:[],last:null}); }
+ if(g==='word'){ const w=g31pick(G31_WORDS,r); Object.assign(st,{w,rows:[],cur:'',theirTries:2+Math.floor(r()*4),done:false,won:false}); }
+ if(g==='dots'){ Object.assign(st,{h:Array(12).fill(0),v:Array(12).fill(0),box:Array(9).fill(0),turn:'me',my:0,their:0}); }
+ if(g==='fleet'){ Object.assign(st,{ph:'place',ships:[3,2,2],placed:[],dir:'h',sel:0,myShots:Array(25).fill(0),theirShots:Array(25).fill(0),theirShips:[],turn:'me',winner:null}); }
+ if(g==='sttt'){ Object.assign(st,{b:Array(81).fill(0),mini:Array(9).fill(0),active:-1,turn:'me',win:0,line:[]}); }
+ if(g==='chess'){ Object.assign(st,{b:g31ckInit(),turn:'me',sel:null,win:0,mustCont:null}); }
+ return st;
+}
+function g31Start(id,g){
+ const p=P(id); const seed=g31hash(id+g+Date.now()+Math.random());
+ (S.chats[id]=S.chats[id]||[]).push({f:'me',k:'gp',g,at:timeNow(),st:g31New(g,id,seed)});
+}
+
+/* ---- board helpers ---- */
+const G31_DIRS=[[0,1],[1,0],[1,1],[1,-1]];
+function g31FourCheck(b){
+ for(let rr=0;rr<6;rr++) for(let c=0;c<7;c++){ const v=b[rr*7+c]; if(!v) continue;
+  for(const [dr,dc] of G31_DIRS){ const line=[rr*7+c]; for(let k=1;k<4;k++){ const r2=rr+dr*k,c2=c+dc*k; if(r2<0||r2>5||c2<0||c2>6||b[r2*7+c2]!==v) break; line.push(r2*7+c2); } if(line.length===4) return {w:v,line}; } }
+ if(b.every(x=>x)) return {w:'draw',line:[]};
+ return null;
+}
+const g31DropRow=(b,c)=>{ for(let rr=5;rr>=0;rr--) if(!b[rr*7+c]) return rr; return -1; };
+function g31FourAI(b){
+ const cols=[3,2,4,1,5,0,6].filter(c=>g31DropRow(b,c)>=0);
+ for(const who of [2,1]) for(const c of cols){ const rr=g31DropRow(b,c); const t=b.slice(); t[rr*7+c]=who; const w=g31FourCheck(t); if(w&&w.w===who) return c; }
+ /* avoid giving me a win */
+ const safe=cols.filter(c=>{ const rr=g31DropRow(b,c); const t=b.slice(); t[rr*7+c]=2; if(rr>0){ t[(rr-1)*7+c]=1; const w=g31FourCheck(t); if(w&&w.w===1) return false; } return true; });
+ const pool=safe.length?safe:cols; return pool[Math.floor(Math.random()*Math.min(3,pool.length))];
+}
+/* dots & boxes: h edges index r*3+c (rows 0..3 of 3 edges), v edges index r*4+c */
+const g31BoxEdges=k=>{ const r=Math.floor(k/3), c=k%3; return [['h',r*3+c],['h',(r+1)*3+c],['v',r*4+c],['v',r*4+c+1]]; };
+const g31EdgeBoxes=(t,i)=>{ const out=[]; for(let k=0;k<9;k++) if(g31BoxEdges(k).some(([tt,ii])=>tt===t&&ii===i)) out.push(k); return out; };
+const g31BoxCount=(st,k)=>g31BoxEdges(k).filter(([t,i])=>st[t][i]).length;
+function g31DotsAI(st){
+ const free=[]; for(let i=0;i<12;i++){ if(!st.h[i]) free.push(['h',i]); if(!st.v[i]) free.push(['v',i]); }
+ const closes=free.filter(([t,i])=>g31EdgeBoxes(t,i).some(k=>g31BoxCount(st,k)===3));
+ if(closes.length) return closes[0];
+ const safe=free.filter(([t,i])=>g31EdgeBoxes(t,i).every(k=>g31BoxCount(st,k)<2));
+ const pool=safe.length?safe:free; return pool[Math.floor(Math.random()*pool.length)];
+}
+function g31DotsApply(st,t,i,who){
+ if(st[t][i]) return false; st[t][i]=who; let got=0;
+ g31EdgeBoxes(t,i).forEach(k=>{ if(!st.box[k]&&g31BoxCount(st,k)===4){ st.box[k]=who; got++; } });
+ if(who===1) st.my+=got; else st.their+=got;
+ return got>0;
+}
+const g31DotsDone=st=>st.box.every(x=>x);
+/* super tic-tac-toe */
+const G31_L3=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function g31Line3(get){ for(const l of G31_L3){ const a=get(l[0]); if(a&&a===get(l[1])&&a===get(l[2])) return {w:a,line:l}; } return null; }
+function g31StttCell(st,b,c){
+ const res=g31Line3(k=>st.b[b*9+k]); if(res){ st.mini[b]=res.w; return; }
+ if(Array.from({length:9},(_,k)=>st.b[b*9+k]).every(x=>x)) st.mini[b]=3;
+}
+function g31StttWin(st){ const r=g31Line3(k=>st.mini[k]===3?0:st.mini[k]); if(r) return r; if(st.mini.every(x=>x)) return {w:3,line:[]}; return null; }
+const g31StttLegal=(st)=>{ const out=[]; for(let b=0;b<9;b++){ if(st.mini[b]) continue; if(st.active>=0&&st.active!==b) continue; for(let c=0;c<9;c++) if(!st.b[b*9+c]) out.push([b,c]); } return out; };
+function g31StttPlace(st,b,c,who){ st.b[b*9+c]=who; g31StttCell(st,b,c); st.active=st.mini[c]?-1:c; const w=g31StttWin(st); if(w){ st.win=w.w; st.line=w.line; } }
+function g31StttAI(st){
+ const L=g31StttLegal(st); if(!L.length) return null;
+ for(const who of [2,1]) for(const [b,c] of L){ const t=clone(st); g31StttPlace(t,b,c,who); if(t.mini[b]===who){ const w=who===2||t.win===1; if(w) return [b,c]; } }
+ const mid=L.filter(([b,c])=>c===4); if(mid.length&&Math.random()<0.6) return mid[0];
+ return L[Math.floor(Math.random()*L.length)];
+}
+/* checkers (you are dark, move up; kings move both ways) */
+function g31ckInit(){ const b=Array(64).fill(0); for(let r=0;r<8;r++) for(let c=0;c<8;c++){ if((r+c)%2===1){ if(r<3) b[r*8+c]=-1; if(r>4) b[r*8+c]=1; } } return b; }
+const g31ckSide=v=>v>0?1:v<0?2:0;
+function g31ckDirs(v){ const k=Math.abs(v)===2; if(k) return [[-1,-1],[-1,1],[1,-1],[1,1]]; return v>0?[[-1,-1],[-1,1]]:[[1,-1],[1,1]]; }
+function g31ckMovesFrom(b,i,onlyJumps){
+ const v=b[i]; if(!v) return []; const r=Math.floor(i/8), c=i%8; const out=[];
+ for(const [dr,dc] of g31ckDirs(v)){
+  const r1=r+dr,c1=c+dc; if(r1<0||r1>7||c1<0||c1>7) continue; const j=r1*8+c1;
+  if(!b[j]){ if(!onlyJumps) out.push({to:j,cap:null}); }
+  else if(g31ckSide(b[j])!==g31ckSide(v)){ const r2=r+2*dr,c2=c+2*dc; if(r2<0||r2>7||c2<0||c2>7) continue; const k=r2*8+c2; if(!b[k]) out.push({to:k,cap:j}); }
+ }
+ return out;
+}
+function g31ckAll(b,side,onlyFrom){
+ const jumps=[], steps=[];
+ for(let i=0;i<64;i++){ if(g31ckSide(b[i])!==side) continue; if(onlyFrom!=null&&i!==onlyFrom) continue; g31ckMovesFrom(b,i,onlyFrom!=null).forEach(m=>{ (m.cap!=null?jumps:steps).push(Object.assign({from:i},m)); }); }
+ return jumps.length?jumps:steps;
+}
+function g31ckApply(st,m){
+ const b=st.b; let v=b[m.from]; b[m.from]=0; if(m.cap!=null) b[m.cap]=0; const r=Math.floor(m.to/8);
+ if(v===1&&r===0) v=2; if(v===-1&&r===7) v=-2; b[m.to]=v;
+ const side=g31ckSide(v);
+ if(m.cap!=null){ const more=g31ckMovesFrom(b,m.to,true).filter(x=>x.cap!=null); if(more.length){ return {cont:m.to}; } }
+ return {cont:null};
+}
+function g31ckEnd(st){ if(!g31ckAll(st.b,1).length) return 2; if(!g31ckAll(st.b,2).length) return 1; if(!st.b.some(x=>x>0)) return 2; if(!st.b.some(x=>x<0)) return 1; return 0; }
+function g31ckAI(st){ const ms=g31ckAll(st.b,2,st.aiCont); if(!ms.length) return null; const caps=ms.filter(m=>m.cap!=null); const pool=caps.length?caps:ms; return pool[Math.floor(Math.random()*pool.length)]; }
+/* fleet strike */
+function g31FleetPlace(len,dir,start,taken){ const r=Math.floor(start/G31_FS), c=start%G31_FS; const cells=[]; for(let k=0;k<len;k++){ const rr=r+(dir==='v'?k:0), cc=c+(dir==='h'?k:0); if(rr>=G31_FS||cc>=G31_FS) return null; const i=rr*G31_FS+cc; if(taken.has(i)) return null; cells.push(i); } return cells; }
+function g31FleetRandom(r){ const ships=[3,2,2], placed=[], taken=new Set(); for(const len of ships){ let ok=null, tries=0; while(!ok&&tries++<200){ const dir=r()<0.5?'h':'v'; ok=g31FleetPlace(len,dir,Math.floor(r()*25),taken); } ok=ok||[]; ok.forEach(i=>taken.add(i)); placed.push(ok); } return placed; }
+/* word duel */
+function g31WordScore(guess,w){ const res=Array(5).fill('x'), left={}; for(let i=0;i<5;i++){ if(guess[i]===w[i]) res[i]='g'; else left[w[i]]=(left[w[i]]||0)+1; } for(let i=0;i<5;i++){ if(res[i]==='g') continue; if(left[guess[i]]){ res[i]='y'; left[guess[i]]--; } } return res; }
+
+/* ---- rendering ---- */
+const g31btn=(label,a,v,cls='')=>'<button class="gpb '+cls+'" data-a="'+a+'" data-v="'+v+'">'+label+'</button>';
+function g31Head(id,m,status){ const g=GAMES29[m.g]; return '<div class="gch">'+svg(g.ic)+'<b>'+esc(g.name)+'</b><span class="gcst'+(m.st.ph==='over'||m.st.done?' done':'')+'">'+esc(status)+'</span></div>'; }
+function g31Foot(id,i,extra=''){ return '<div class="gpfoot">'+extra+'<button class="gplink" data-a="gpReset" data-v="'+id+'|'+i+'">Restart</button><button class="gplink" data-a="gpEnd" data-v="'+id+'|'+i+'">End game</button></div>'; }
+function g31TurnTxt(st,p){ return st.turn==='me'?'Your turn':st.turn==='them'?p.name+' is thinking…':''; }
+
+function gpCard(id,idx,m){
+ const st=m.st, g=m.g, p=P(id); if(!st||!GAMES29[g]) return '';
+ const V=x=>id+'|'+idx+(x!=null?'|'+x:'');
+ let status='', body='';
+ if(g==='q21'||g==='nhie'){
+  const isQ=g==='q21';
+  if(!st.done){
+   status='Question '+(st.i+1)+' of '+st.n;
+   const q=isQ?G31_Q21[st.i]:G31_NHIE[st.i];
+   const opts=isQ?G31_Q21_OPTS[st.i]:['I have','Never'];
+   body='<div class="gpq">'+esc(q)+'</div><div class="gpopts'+(isQ?'':' two')+'">'+opts.map((o,k)=>g31btn(esc(o),'gpAns',V(k))).join('')+'</div><div class="gpdots">'+Array.from({length:st.n},(_,k)=>'<i class="'+(k<st.i?'on':k===st.i?'cur':'')+'"></i>').join('')+'</div><div class="tiny sub mt4">Answers stay hidden until you both finish, then you see them side by side.</div>';
+  } else {
+   let match=0; st.mine.forEach((a,k)=>{ if(a===st.theirs[k]) match++; });
+   status='Results';
+   body='<div class="gpresult">'+svg('spark')+'You matched on <b>'+match+' of '+st.n+'</b></div><div class="gpcmp"><div class="gpcmph"><span></span><b>You</b><b>'+esc(p.name)+'</b></div>'+st.mine.map((a,k)=>{ const lab=x=>isQ?G31_Q21_OPTS[k][x]:(x===0?'I have':'Never'); return '<div class="gpcmpr'+(a===st.theirs[k]?' same':'')+'"><span>'+(k+1)+'. '+esc(isQ?G31_Q21[k]:G31_NHIE[k].replace('Never have I ever ','').replace(/\.$/,''))+'</span><b>'+esc(lab(a))+'</b><b>'+esc(lab(st.theirs[k]))+'</b></div>'; }).join('')+'</div>';
+  }
+ }
+ else if(g==='trivia'){
+  if(st.ph==='topic'){ status='Pick a topic'; body='<div class="gpq">Pick a topic for 5 quick questions</div><div class="gpopts two">'+G31_TOPICS.map((t,k)=>g31btn(esc(t),'gpTriviaTopic',V(k))).join('')+'</div>'; }
+  else if(st.ph==='over'){ status='Final'; const r=st.my>st.their?'You win! 🎉':st.my<st.their?esc(p.name)+' wins this one':'It is a tie!'; body='<div class="gpresult">'+r+'</div><div class="gpscore"><span>You <b>'+st.my+'</b></span><span>'+esc(p.name)+' <b>'+st.their+'</b></span></div>'; }
+  else {
+   const [q,opts,ans]=G31_TRIVIA[st.qs[st.i]]; status='Question '+(st.i+1)+' of 5';
+   body='<div class="gpscore sm"><span>You <b>'+st.my+'</b></span><span>'+esc(st.topic)+'</span><span>'+esc(p.name)+' <b>'+st.their+'</b></span></div><div class="gpq">'+esc(q)+'</div><div class="gpopts">'+opts.map((o,k)=>{ let cls=''; if(st.picked!=null){ if(k===ans) cls='good'; else if(k===st.picked) cls='bad'; } return g31btn(esc(o),'gpTriviaAns',V(k),cls); }).join('')+'</div>';
+   if(st.picked!=null) body+='<div class="tiny sub mt4">'+esc(p.name)+' answered: '+esc(opts[st.theirPick])+(st.theirPick===ans?' ✓':' ✗')+'</div>'+g31btn(st.i<4?'Next question':'See results','gpTriviaNext',V(),'pri mt8');
+  }
+ }
+ else if(g==='draw'){
+  const words=G31_DRAW;
+  body='<div class="gpscore sm"><span>You <b>'+st.myScore+'</b></span><span>Round '+st.round+' of 2</span><span>'+esc(p.name)+' <b>'+st.theirScore+'</b></span></div>';
+  if(st.ph==='draw'){ status='Your turn to draw'; body+='<div class="gpq">Draw: <b>'+esc(words[st.word][1])+'</b></div><canvas class="gpcanvas" id="gpc-'+idx+'" data-gid="'+id+'" data-gi="'+idx+'" width="320" height="220" aria-label="Drawing canvas"></canvas><div class="gpdrawtools"><button class="gplink" data-a="gpDrawClear" data-v="'+V()+'">Clear</button>'+g31btn('Done drawing','gpDrawDone',V(),'pri sm')+'</div>'; }
+  else if(st.ph==='theirGuess'){ status=esc(p.name)+' is guessing…'; body+='<canvas class="gpcanvas locked" id="gpc-'+idx+'" data-gid="'+id+'" data-gi="'+idx+'" width="320" height="220"></canvas>'; }
+  else if(st.ph==='guess'){ status='Your turn to guess'; body+='<div class="gpq">What did '+esc(p.name)+' draw?</div><canvas class="gpcanvas locked" id="gpc-'+idx+'" data-gid="'+id+'" data-gi="'+idx+'" data-their="1" width="320" height="220"></canvas><div class="gpopts two">'+words.map((w,k)=>g31btn(esc(w[1]),'gpDrawGuess',V(k))).join('')+'</div>'; }
+  else { status='Final'; const r=st.myScore>st.theirScore?'You win! 🎉':st.myScore<st.theirScore?esc(p.name)+' wins this one':'It is a tie!'; body='<div class="gpresult">'+r+'</div>'+(st.myGuess!=null?'<div class="tiny sub center">'+esc(p.name)+' drew '+esc(words[st.theirWord][1])+'. You guessed '+esc(words[st.myGuess][1])+'.</div>':''); }
+ }
+ else if(g==='hotseat'){
+  if(st.done){ status='Done'; body='<div class="gpresult">Hot Seat finished!</div>'+st.ans.map(a=>'<div class="gphs"><span class="tiny sub">'+(a.who==='me'?'You':esc(p.name))+' · '+esc(a.q)+'</span><b>'+esc(a.a)+'</b></div>').join(''); }
+  else {
+   const q=st.qs[st.i%st.qs.length];
+   status=st.turn==='me'?'Your turn':'Waiting for '+p.name;
+   body='<div class="gpq">'+esc(q)+'</div>';
+   if(st.turn==='me') body+='<div class="gphsin"><input type="text" class="gpin" id="gphs-'+idx+'" maxlength="120" placeholder="Your honest answer" aria-label="Your answer"><button class="gpb pri sm" data-a="gpSeatSend" data-v="'+V()+'">Send</button></div>'+(st.skips?'<button class="gplink" data-a="gpSeatSkip" data-v="'+V()+'">Use my Skip card (1 left)</button>':'<div class="tiny sub">Skip card used.</div>');
+   else body+='<div class="typing" aria-label="typing"><i></i><i></i><i></i></div>';
+   if(st.ans.length) body+=st.ans.map(a=>'<div class="gphs"><span class="tiny sub">'+(a.who==='me'?'You':esc(p.name))+' · '+esc(a.q)+'</span><b>'+esc(a.a)+'</b></div>').join('');
+   body+='<div class="tiny sub mt4">'+Math.min(st.ans.length+1,6)+' of 6 · 3 questions each</div>';
+  }
+ }
+ else if(g==='four'){
+  const over=!!st.win;
+  status=over?(st.win==='draw'?'Draw':st.win===1?'You won!':p.name+' won'):st.turn==='me'?'Your turn':p.name+'’s turn';
+  body='<div class="g4" role="grid" aria-label="Four in a Row board">'+Array.from({length:7},(_,c)=>'<button class="g4col" data-a="gpFour" data-v="'+V(c)+'" aria-label="Drop a disc in column '+(c+1)+'"'+(over||st.turn!=='me'?' disabled':'')+'>'+Array.from({length:6},(_,r)=>{ const v=st.b[r*7+c]; const k=r*7+c; return '<span class="g4c'+(v===1?' me':v===2?' them':'')+(st.line.includes(k)?' win':'')+(st.last===k?' last':'')+'"></span>'; }).join('')+'</button>').join('')+'</div>';
+  body+='<div class="gplegend"><span><i class="me"></i>You</span><span><i class="them"></i>'+esc(p.name)+'</span></div>';
+  if(over) body+='<div class="gpresult">'+(st.win==='draw'?'It is a draw!':st.win===1?'Four in a row! You win 🎉':'Four in a row for '+esc(p.name)+'.')+'</div>'+g31btn('Play again','gpReset',V(),'pri');
+  else body+='<div class="tiny sub center mt4">'+(st.turn==='me'?'Tap a column to drop your disc.':'')+'</div>';
+ }
+ else if(g==='word'){
+  status=st.done?(st.won?(st.rows.length<=st.theirTries?'You won!':'Done'):'Done'):'Try '+(st.rows.length+1)+' of 6';
+  body='<div class="gpwgrid">'+Array.from({length:6},(_,r)=>{ const row=st.rows[r]; const cur=r===st.rows.length&&!st.done?st.cur:''; return '<div class="gpwrow">'+Array.from({length:5},(_,c)=>{ if(row) return '<span class="gpwc '+row.s[c]+'">'+row.g[c]+'</span>'; const ch=cur[c]||''; return '<span class="gpwc'+(ch?' f':'')+'">'+ch+'</span>'; }).join('')+'</div>'; }).join('')+'</div>';
+  if(!st.done){ const key=(k,cls='')=>'<button class="gpk '+cls+'" data-a="gpWordKey" data-v="'+V(k)+'" aria-label="'+(k==='<'?'Delete':k==='>'?'Enter':k)+'">'+(k==='<'?'⌫':k==='>'?'Enter':k)+'</button>';
+   const used={}; st.rows.forEach(r=>r.g.split('').forEach((ch,c)=>{ const s=r.s[c]; if(used[ch]!=='g') used[ch]=s; }));
+   body+='<div class="gpkeys">'+['QWERTYUIOP','ASDFGHJKL','>ZXCVBNM<'].map(row=>' '+'<div class="gpkrow">'+row.split('').map(k=>key(k,(k==='<'||k==='>'?'wide ':'')+(used[k]||''))).join('')+'</div>').join('')+'</div>';
+  } else {
+   const mine=st.won?st.rows.length:7;
+   body+='<div class="gpresult">'+(mine<st.theirTries?'You win! 🎉':mine>st.theirTries?esc(p.name)+' wins this one':'It is a tie!')+'</div><div class="tiny sub center">The word was <b>'+st.w+'</b>. You: '+(st.won?st.rows.length+' tries':'not solved')+' · '+esc(p.name)+': '+st.theirTries+' tries.</div>';
+  }
+ }
+ else if(g==='dots'){
+  const over=g31DotsDone(st);
+  status=over?(st.my>st.their?'You won!':st.my<st.their?p.name+' won':'Draw'):st.turn==='me'?'Your turn':p.name+'’s turn';
+  let h='<div class="gpdotsb" role="grid" aria-label="Dots and Boxes">';
+  for(let r=0;r<4;r++){
+   h+='<div class="gpdrow">'; for(let c=0;c<4;c++){ h+='<i class="gpdot"></i>'; if(c<3){ const k=r*3+c; h+='<button class="gphe'+(st.h[k]?' on'+(st.h[k]===2?' t':''):'')+'" data-a="gpDots" data-v="'+V('h'+k)+'" aria-label="Draw line"'+(st.h[k]||over||st.turn!=='me'?' disabled':'')+'></button>'; } } h+='</div>';
+   if(r<3){ h+='<div class="gpdrow mid">'; for(let c=0;c<4;c++){ const k=r*4+c; h+='<button class="gpve'+(st.v[k]?' on'+(st.v[k]===2?' t':''):'')+'" data-a="gpDots" data-v="'+V('v'+k)+'" aria-label="Draw line"'+(st.v[k]||over||st.turn!=='me'?' disabled':'')+'></button>'; if(c<3){ const b=st.box[r*3+c]; h+='<span class="gpbox'+(b===1?' me':b===2?' them':'')+'">'+(b===1?'You':b===2?esc(p.name[0]):'')+'</span>'; } } h+='</div>'; }
+  }
+  body=h+'</div><div class="gpscore sm"><span>You <b>'+st.my+'</b></span><span>'+esc(p.name)+' <b>'+st.their+'</b></span></div>';
+  if(over) body+='<div class="gpresult">'+(st.my>st.their?'You win! 🎉':st.my<st.their?esc(p.name)+' wins this one':'It is a tie!')+'</div>'+g31btn('Play again','gpReset',V(),'pri');
+ }
+ else if(g==='fleet'){
+  if(st.ph==='place'){
+   status='Place your ships';
+   const len=st.ships[st.placed.length];
+   body='<div class="gpq">Place your '+len+'-square ship ('+(st.placed.length+1)+' of 3)</div><div class="gpfleet">'+Array.from({length:25},(_,k)=>{ const own=st.placed.some(s=>s.includes(k)); return '<button class="gpfcell'+(own?' ship':'')+'" data-a="gpFleetPlace" data-v="'+V(k)+'" aria-label="Place ship at square '+(k+1)+'"></button>'; }).join('')+'</div><div class="gpdrawtools"><button class="gplink" data-a="gpFleetDir" data-v="'+V()+'">Direction: '+(st.dir==='h'?'Across ↔':'Down ↕')+'</button><button class="gplink" data-a="gpFleetRand" data-v="'+V()+'">Place for me</button></div><div class="tiny sub">Tap the square where the ship starts.</div>';
+  } else {
+   const over=!!st.winner;
+   status=over?(st.winner===1?'You won!':p.name+' won'):st.turn==='me'?'Your shot':p.name+' is aiming…';
+   const flat=st.theirShips.flat();
+   body='<div class="tiny sub">'+(over?'Both fleets revealed.':'Fire at '+esc(p.name)+'’s fleet')+'</div><div class="gpfleet fire">'+Array.from({length:25},(_,k)=>{ const s=st.myShots[k]; const show=over&&flat.includes(k)&&!s; return '<button class="gpfcell'+(s===2?' hit':s===1?' miss':'')+(show?' reveal':'')+'" data-a="gpFleetFire" data-v="'+V(k)+'" aria-label="Fire at square '+(k+1)+'"'+(s||over||st.turn!=='me'?' disabled':'')+'>'+(s===2?'✕':s===1?'•':'')+'</button>'; }).join('')+'</div>';
+   const mine=st.placed.flat();
+   body+='<div class="tiny sub mt8">Your fleet</div><div class="gpfleet mini">'+Array.from({length:25},(_,k)=>{ const s=st.theirShots[k]; return '<span class="gpfcell'+(mine.includes(k)?' ship':'')+(s===2?' hit':s===1?' miss':'')+'"></span>'; }).join('')+'</div>';
+   if(over) body+='<div class="gpresult">'+(st.winner===1?'You sank their fleet! 🎉':esc(p.name)+' sank your fleet.')+'</div>'+g31btn('Play again','gpReset',V(),'pri');
+  }
+ }
+ else if(g==='sttt'){
+  const over=!!st.win;
+  status=over?(st.win===3?'Draw':st.win===1?'You won!':p.name+' won'):st.turn==='me'?'Your turn':p.name+'’s turn';
+  body='<div class="gpsttt">'+Array.from({length:9},(_,b)=>{ const mn=st.mini[b]; const act=!over&&st.turn==='me'&&!mn&&(st.active<0||st.active===b); return '<div class="gpmini'+(act?' act':'')+(mn===1?' me':mn===2?' them':mn===3?' tie':'')+(st.win===1&&st.line.includes(b)?' winb':'')+'">'+(mn===1||mn===2?'<span class="gpminiwin">'+(mn===1?'✕':'◯')+'</span>':'')+Array.from({length:9},(_,c)=>{ const v=st.b[b*9+c]; return '<button class="gpstc'+(v===1?' me':v===2?' them':'')+'" data-a="gpSttt" data-v="'+V(b+'_'+c)+'" aria-label="Board '+(b+1)+' cell '+(c+1)+'"'+(v||!act?' disabled':'')+'>'+(v===1?'✕':v===2?'◯':'')+'</button>'; }).join('')+'</div>'; }).join('')+'</div>';
+  if(over) body+='<div class="gpresult">'+(st.win===3?'It is a draw!':st.win===1?'You win! 🎉':esc(p.name)+' wins this one.')+'</div>'+g31btn('Play again','gpReset',V(),'pri');
+  else body+='<div class="tiny sub center mt4">'+(st.turn==='me'?(st.active<0?'Play in any open board.':'Play in the highlighted board.'):'')+'</div>';
+ }
+ else if(g==='chess'){
+  const over=!!st.win;
+  status=over?(st.win===1?'You won!':p.name+' won'):st.turn==='me'?'Your turn':p.name+'’s turn';
+  const moves=st.turn==='me'&&!over?g31ckAll(st.b,1,st.mustCont):[];
+  const targets=st.sel!=null?moves.filter(m=>m.from===st.sel):[];
+  const movable=new Set(moves.map(m=>m.from));
+  body='<div class="gpck">'+Array.from({length:64},(_,k)=>{ const r=Math.floor(k/8),c=k%8; const v=st.b[k]; const tg=targets.find(m=>m.to===k); return '<button class="gpcks'+((r+c)%2?' d':'')+(st.sel===k?' sel':'')+(tg?' tgt':'')+(movable.has(k)&&st.sel==null?' can':'')+'" data-a="gpCk" data-v="'+V(k)+'" aria-label="Square '+(k+1)+'">'+(v?'<i class="ckp'+(v>0?' me':' them')+(Math.abs(v)===2?' king':'')+'">'+(Math.abs(v)===2?'♛':'')+'</i>':'')+'</button>'; }).join('')+'</div>';
+  if(over) body+='<div class="gpresult">'+(st.win===1?'You win! 🎉':esc(p.name)+' wins this one.')+'</div>'+g31btn('Play again','gpReset',V(),'pri');
+  else body+='<div class="tiny sub center mt4">'+(st.turn==='me'?(st.mustCont!=null?'Jump again with the same piece!':'Tap your piece, then a highlighted square.'):'')+'</div>';
+ }
+ return '<div class="gcardchat gp" data-gp="'+g+'" data-gpi="'+idx+'">'+g31Head(id,m,status)+body+g31Foot(id,idx)+'<div class="tiny sub gpnote">Test build: '+esc(p.name)+' plays along so you can try it solo.</div></div>';
+}
+
+/* ---- message list rendering: playable game cards ---- */
+const _msgsG31=msgsHTML;
+msgsHTML=function(id){
+ const ms=S.chats[id]||[];
+ if(!ms.some(m=>m.k==='gp'||m.k==='game')) return _msgsG31(id);
+ const copy=ms.map(m=>m.k==='gp'?{f:'me',k:'sys',t:'\u0001GP\u0001'}:m.k==='game'?{f:'me',k:'sys',t:'\u0001GI\u0001'}:m);
+ const save0=S.chats[id]; S.chats[id]=copy;
+ let html; try{ html=_msgsG31(id); } finally { S.chats[id]=save0; }
+ let gi=0, gp=0;
+ html=html.replace(/<div class="sys">\u0001GP\u0001<\/div>/g,()=>{ while(gp<ms.length&&ms[gp].k!=='gp') gp++; const i=gp++; return gpCard(id,i,ms[i]); });
+ html=html.replace(/<div class="sys">\u0001GI\u0001<\/div>/g,()=>{ while(gi<ms.length&&ms[gi].k!=='game') gi++; const i=gi++; return gameCard31(id,i,ms[i]); });
+ return html;
+};
+/* old invite cards (v=30) get a Play now button */
+function gameCard31(id,i,m){
+ const g=GAMES29[m.g]; if(!g) return ''; const p=P(id);
+ return '<div class="gcardchat"><div class="gch">'+svg('game')+'<b>Game invite</b><span class="gcst">'+esc(g.name)+'</span></div><div class="gcbody"><span class="gic">'+svg(g.ic)+'</span><span class="gtxt"><b>'+esc(g.name)+'</b><span>'+esc(g.d)+'</span></span></div><button class="gpb pri mt8" data-a="gpPlayInvite" data-v="'+id+'|'+i+'">Play now</button></div>';
+}
+ACT.gpPlayInvite=(v)=>{ const pp_=v.split('|'); const id=pp_[0], i=+pp_[1]; const m=g31msg(id,i); if(!m||m.k!=='game') return; m.k='gp'; m.st=g31New(m.g,id,g31hash(id+m.g+Date.now())); save(); refreshMsgs(id); g31Resume(id); };
+
+/* picker: starts a playable game */
+ACT.plusGames=id=>{
+ const p=P(id); closePlus(id); chatRerender();
+ const row=k=>{ const g=GAMES29[k]; return '<button class="gopt" data-a="gameSend" data-v="'+id+'|'+k+'"><span class="gic">'+svg(g.ic)+'</span><span class="gtxt"><b>'+esc(g.name)+'</b><span>'+esc(g.d)+'</span></span><span class="gpplay">Play</span></button>'; };
+ openSheet('<h2 class="hinfo">'+svg('game','style="width:20px;height:20px;display:inline;vertical-align:-3px;color:var(--acc-t)"')+' Games with '+esc(p.name)+'</h2><p class="sub small" style="margin:2px 0 6px">Free for everyone. Pick a game and play it right here in chat.</p><div class="gscroll">'+GAME_GROUPS30.map(([gk,gt])=>{ const keys=Object.keys(GAMES29).filter(k=>GAMES29[k].grp===gk); return '<div class="ggh">'+esc(gt)+'<i>'+keys.length+'</i></div><div class="glist">'+keys.map(row).join('')+'</div>'; }).join('')+'</div><div class="tiny sub center" style="margin-top:10px">Tap a game to start playing.</div><button class="btn quiet mt8" data-a="sheetclose">Cancel</button>',{});
+};
+ACT.gameSend=v=>{
+ const [id,k]=v.split('|'); if(!GAMES29[k]) return;
+ closeSheet(()=>{ g31Start(id,k); save(); refreshMsgs(id); g31Resume(id); });
+};
+ACT.gpReset=v=>{ const [id,i]=v.split('|'); const m=g31msg(id,+i); if(!m||m.k!=='gp') return; m.st=g31New(m.g,id,g31hash(id+m.g+Date.now()+Math.random())); save(); g31keep(()=>refreshMsgs(id)); g31Resume(id); };
+ACT.gpEnd=v=>{ const [id,i]=v.split('|'); const arr=S.chats[id]||[]; const m=arr[+i]; if(!m||m.k!=='gp') return; arr.splice(+i,1,{f:'me',k:'sys',t:'You ended '+GAMES29[m.g].name+'.'}); save(); g31keep(()=>refreshMsgs(id)); };
+
+/* answers games */
+ACT.gpAns=v=>{ const [id,i,k]=v.split('|'); const m=g31msg(id,+i); if(!m||m.k!=='gp'||m.st.done) return; const st=m.st; st.mine.push(+k); st.i++; if(st.i>=st.n) st.done=true; save(); vibe(6); g31keep(()=>refreshMsgs(id)); };
+ACT.gpTriviaTopic=v=>{ const [id,i,k]=v.split('|'); const m=g31msg(id,+i); if(!m||!m.st) return; m.st.topic=G31_TOPICS[+k]; m.st.ph='play'; save(); g31keep(()=>refreshMsgs(id)); };
+ACT.gpTriviaAns=v=>{ const [id,i,k]=v.split('|'); const m=g31msg(id,+i); if(!m||!m.st||m.st.picked!=null||m.st.ph!=='play') return; const st=m.st; const ans=G31_TRIVIA[st.qs[st.i]][2]; st.picked=+k; if(+k===ans) st.my++; const ok=st.res[st.i]; st.theirPick=ok?ans:(ans+1+Math.floor(Math.random()*3))%4; if(ok) st.their++; save(); g31keep(()=>refreshMsgs(id)); };
+ACT.gpTriviaNext=v=>{ const [id,i]=v.split('|'); const m=g31msg(id,+i); if(!m||!m.st||m.st.picked==null) return; const st=m.st; if(st.i<4){ st.i++; st.picked=null; st.theirPick=null; } else st.ph='over'; save(); g31keep(()=>refreshMsgs(id)); };
+/* hot seat */
+ACT.gpSeatSend=v=>{ const [id,i]=v.split('|'); const m=g31msg(id,+i); if(!m||!m.st||m.st.turn!=='me'||m.st.done) return; const inp=document.getElementById('gphs-'+i); const t=((inp&&inp.value)||'').trim(); if(!t){ toast('Type your answer first.'); return; } g31SeatNext(id,+i,m.st,'me',t); };
+ACT.gpSeatSkip=v=>{ const [id,i]=v.split('|'); const m=g31msg(id,+i); if(!m||!m.st||!m.st.skips||m.st.turn!=='me') return; m.st.skips--; m.st.i++; save(); g31keep(()=>refreshMsgs(id)); };
+function g31SeatNext(id,i,st,who,t){ st.ans.push({who,q:st.qs[st.i%st.qs.length],a:t}); st.i++; if(st.ans.length>=6){ st.done=true; st.turn=''; } else st.turn=who==='me'?'them':'me'; save(); g31keep(()=>refreshMsgs(id)); g31Resume(id); }
+/* draw & guess */
+ACT.gpDrawClear=v=>{ const [id,i]=v.split('|'); const m=g31msg(id,+i); if(!m||!m.st) return; m.st.strokes=[]; save(); g31PaintDraw(id,+i); };
+ACT.gpDrawDone=v=>{ const [id,i]=v.split('|'); const m=g31msg(id,+i); if(!m||!m.st||m.st.ph!=='draw') return; if(!m.st.strokes.length){ toast('Draw something first.'); return; } m.st.ph='theirGuess'; save(); g31keep(()=>refreshMsgs(id)); g31Resume(id); };
+ACT.gpDrawGuess=v=>{ const [id,i,k]=v.split('|'); const m=g31msg(id,+i); if(!m||!m.st||m.st.ph!=='guess') return; const st=m.st; st.myGuess=+k; if(+k===st.theirWord) st.myScore++; st.ph='over'; save(); g31keep(()=>refreshMsgs(id)); };
+/* four in a row */
+ACT.gpFour=v=>{ const pp_=v.split('|'); const id=pp_[0], i=+pp_[1], c=+pp_[2]; const m=g31msg(id,i); if(!m||!m.st) return; const st=m.st; if(st.win||st.turn!=='me') return; const r=g31DropRow(st.b,c); if(r<0) return; st.b[r*7+c]=1; st.last=r*7+c; const w=g31FourCheck(st.b); vibe(6); if(w){ st.win=w.w; st.line=w.line; st.turn=''; } else st.turn='them'; save(); g31keep(()=>refreshMsgs(id)); g31Resume(id); };
+/* word duel */
+ACT.gpWordKey=v=>{ const parts=v.split('|'); const id=parts[0], i=+parts[1], k=parts.slice(2).join('|'); const m=g31msg(id,i); if(!m||!m.st||m.st.done) return; const st=m.st;
+ if(k==='<') st.cur=st.cur.slice(0,-1);
+ else if(k==='>'){ if(st.cur.length<5){ toast('Need 5 letters.'); return; } const s=g31WordScore(st.cur,st.w); st.rows.push({g:st.cur,s}); if(st.cur===st.w){ st.done=true; st.won=true; } else if(st.rows.length>=6) st.done=true; st.cur=''; vibe(6); }
+ else if(/^[A-Z]$/.test(k)&&st.cur.length<5) st.cur+=k;
+ save(); g31keep(()=>refreshMsgs(id)); };
+/* dots */
+ACT.gpDots=v=>{ const [id,i,e]=v.split('|'); const m=g31msg(id,+i); if(!m||!m.st) return; const st=m.st; if(st.turn!=='me'||g31DotsDone(st)) return; const t=e[0], k=+e.slice(1); if(st[t][k]) return; const got=g31DotsApply(st,t,k,1); if(!got&&!g31DotsDone(st)) st.turn='them'; vibe(6); save(); g31keep(()=>refreshMsgs(id)); g31Resume(id); };
+/* fleet */
+ACT.gpFleetDir=v=>{ const [id,i]=v.split('|'); const m=g31msg(id,+i); if(!m||!m.st) return; m.st.dir=m.st.dir==='h'?'v':'h'; save(); g31keep(()=>refreshMsgs(id)); };
+ACT.gpFleetRand=v=>{ const [id,i]=v.split('|'); const m=g31msg(id,+i); if(!m||!m.st) return; m.st.placed=g31FleetRandom(Math.random); g31FleetBegin(id,+i,m.st); };
+ACT.gpFleetPlace=v=>{ const pp_=v.split('|'); const id=pp_[0], i=+pp_[1], k=+pp_[2]; const m=g31msg(id,i); if(!m||!m.st||m.st.ph!=='place') return; const st=m.st; const taken=new Set(st.placed.flat()); const cells=g31FleetPlace(st.ships[st.placed.length],st.dir,k,taken); if(!cells){ toast('That ship does not fit there. Try another square or direction.'); return; } st.placed.push(cells); if(st.placed.length>=st.ships.length) g31FleetBegin(id,i,st); else { save(); g31keep(()=>refreshMsgs(id)); } };
+function g31FleetBegin(id,i,st){ st.ph='play'; st.theirShips=g31FleetRandom(g31rnd(st.seed+3)); st.turn='me'; save(); g31keep(()=>refreshMsgs(id)); }
+ACT.gpFleetFire=v=>{ const pp_=v.split('|'); const id=pp_[0], i=+pp_[1], k=+pp_[2]; const m=g31msg(id,i); if(!m||!m.st||m.st.ph!=='play'||m.st.winner||m.st.turn!=='me') return; const st=m.st; if(st.myShots[k]) return; const flat=st.theirShips.flat(); st.myShots[k]=flat.includes(k)?2:1; vibe(6); if(flat.every(c=>st.myShots[c]===2)){ st.winner=1; st.turn=''; } else st.turn='them'; save(); g31keep(()=>refreshMsgs(id)); g31Resume(id); };
+/* super tic-tac-toe */
+ACT.gpSttt=v=>{ const [id,i,bc]=v.split('|'); const m=g31msg(id,+i); if(!m||!m.st||m.st.win||m.st.turn!=='me') return; const st=m.st; const [b,c]=bc.split('_').map(Number); if(!g31StttLegal(st).some(([bb,cc])=>bb===b&&cc===c)) return; g31StttPlace(st,b,c,1); if(!st.win) st.turn='them'; vibe(6); save(); g31keep(()=>refreshMsgs(id)); g31Resume(id); };
+/* checkers */
+ACT.gpCk=v=>{ const pp_=v.split('|'); const id=pp_[0], i=+pp_[1], k=+pp_[2]; const m=g31msg(id,i); if(!m||!m.st||m.st.win||m.st.turn!=='me') return; const st=m.st; const moves=g31ckAll(st.b,1,st.mustCont);
+ if(st.sel!=null){ const mv=moves.find(x=>x.from===st.sel&&x.to===k); if(mv){ const r=g31ckApply(st,mv); vibe(6); if(r.cont!=null){ st.mustCont=r.cont; st.sel=r.cont; } else { st.mustCont=null; st.sel=null; st.win=g31ckEnd(st); if(!st.win) st.turn='them'; } save(); g31keep(()=>refreshMsgs(id)); g31Resume(id); return; } }
+ if(g31ckSide(st.b[k])===1&&moves.some(x=>x.from===k)) st.sel=k; else st.sel=null;
+ save(); g31keep(()=>refreshMsgs(id)); };
+
+/* simulated match turns (test build) */
+function g31Resume(id){
+ (S.chats[id]||[]).forEach((m,i)=>{
+  if(m.k!=='gp'||!m.st||m._busy) return; const st=m.st, g=m.g;
+  const run=(ms,fn)=>{ m._busy=true; g31later(id,i,ms,(s,mm)=>{ mm._busy=false; fn(s); if(s.turn==='them'||s.ph==='theirGuess') setTimeout(()=>g31Resume(id),30); }); };
+  if((g==='four')&&st.turn==='them'&&!st.win) run(800,s=>{ const c=g31FourAI(s.b); if(c==null) return; const r=g31DropRow(s.b,c); s.b[r*7+c]=2; s.last=r*7+c; const w=g31FourCheck(s.b); if(w){ s.win=w.w; s.line=w.line; s.turn=''; } else s.turn='me'; });
+  else if(g==='dots'&&st.turn==='them'&&!g31DotsDone(st)) run(700,s=>{ let guard=0; while(s.turn==='them'&&!g31DotsDone(s)&&guard++<20){ const mv=g31DotsAI(s); if(!mv) break; const got=g31DotsApply(s,mv[0],mv[1],2); if(!got) s.turn='me'; } if(g31DotsDone(s)) s.turn=''; });
+  else if(g==='sttt'&&st.turn==='them'&&!st.win) run(700,s=>{ const mv=g31StttAI(s); if(!mv) return; g31StttPlace(s,mv[0],mv[1],2); s.turn=s.win?'':'me'; });
+  else if(g==='chess'&&st.turn==='them'&&!st.win) run(800,s=>{ let guard=0; do { const mv=g31ckAI(s); if(!mv){ s.win=1; break; } const r=g31ckApply(s,mv); s.aiCont=r.cont; } while(s.aiCont!=null&&guard++<6); s.aiCont=null; if(!s.win) s.win=g31ckEnd(s); s.turn=s.win?'':'me'; });
+  else if(g==='fleet'&&st.ph==='play'&&st.turn==='them'&&!st.winner) run(800,s=>{ const mine=s.placed.flat(); const hits=s.theirShots.map((x,k)=>x===2?k:-1).filter(k=>k>=0); let target=-1;
+    for(const h of hits){ const r=Math.floor(h/5),c=h%5; for(const [dr,dc] of [[0,1],[0,-1],[1,0],[-1,0]]){ const rr=r+dr,cc=c+dc; if(rr<0||rr>4||cc<0||cc>4) continue; const k=rr*5+cc; if(!s.theirShots[k]&&mine.includes(k)===mine.includes(h)&&Math.random()<0.8){ target=k; break; } } if(target>=0) break; }
+    if(target<0){ const free=s.theirShots.map((x,k)=>x?-1:k).filter(k=>k>=0); target=free[Math.floor(Math.random()*free.length)]; }
+    if(target==null||target<0) return; s.theirShots[target]=mine.includes(target)?2:1; if(mine.every(c=>s.theirShots[c]===2)){ s.winner=2; s.turn=''; } else s.turn='me'; });
+  else if(g==='hotseat'&&st.turn==='them'&&!st.done) run(1500,s=>{ const t=G31_SEAT_THEM[s.ans.length%G31_SEAT_THEM.length]; s.ans.push({who:'them',q:s.qs[s.i%s.qs.length],a:t}); s.i++; if(s.ans.length>=6){ s.done=true; s.turn=''; } else s.turn='me'; });
+  else if(g==='draw'&&st.ph==='theirGuess') run(1600,s=>{ const ok=Math.random()<0.6; s.theirGuess=ok?s.word:(s.word+1)%G31_DRAW.length; if(ok) s.theirScore++; s.ph='guess'; s.round=2; });
+ });
+}
+/* canvas painting + drawing input */
+function g31Shape(kind){
+ const S_={sun:[[[0.5,0.5,0.18]]],house:[],heart:[],star:[],tree:[],smiley:[]};
+ const circ=(cx,cy,r,n=28)=>Array.from({length:n+1},(_,k)=>[cx+r*Math.cos(k/n*2*Math.PI),cy+r*Math.sin(k/n*2*Math.PI)]);
+ if(kind==='sun'){ const rays=[]; for(let k=0;k<8;k++){ const a=k/8*2*Math.PI; rays.push([[0.5+0.25*Math.cos(a),0.5+0.25*Math.sin(a)],[0.5+0.36*Math.cos(a),0.5+0.36*Math.sin(a)]]); } return [circ(0.5,0.5,0.17),...rays]; }
+ if(kind==='house') return [[[0.25,0.85],[0.25,0.5],[0.75,0.5],[0.75,0.85],[0.25,0.85]],[[0.2,0.52],[0.5,0.2],[0.8,0.52]],[[0.44,0.85],[0.44,0.64],[0.56,0.64],[0.56,0.85]]];
+ if(kind==='heart'){ const pts=[]; for(let k=0;k<=40;k++){ const t=k/40*2*Math.PI; const x=16*Math.pow(Math.sin(t),3), y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t); pts.push([0.5+x/40,0.5-y/40]); } return [pts]; }
+ if(kind==='star'){ const pts=[]; for(let k=0;k<=10;k++){ const a=-Math.PI/2+k*Math.PI/5, r=k%2?0.15:0.36; pts.push([0.5+r*Math.cos(a),0.52+r*Math.sin(a)]); } return [pts]; }
+ if(kind==='tree') return [[[0.5,0.15],[0.25,0.55],[0.75,0.55],[0.5,0.15]],[[0.32,0.55],[0.2,0.78],[0.8,0.78],[0.68,0.55]],[[0.46,0.78],[0.46,0.92],[0.54,0.92],[0.54,0.78]]];
+ if(kind==='smiley') return [circ(0.5,0.5,0.36),circ(0.38,0.42,0.03,12),circ(0.62,0.42,0.03,12),Array.from({length:15},(_,k)=>{ const a=Math.PI*0.2+k/14*Math.PI*0.6; return [0.5+0.22*Math.cos(a),0.5+0.22*Math.sin(a)]; })];
+ return [];
+}
+function g31PaintDraw(id,i){
+ const cv=document.querySelector('canvas.gpcanvas[data-gi="'+i+'"]'); const m=g31msg(id,i); if(!cv||!m||!m.st) return;
+ const ctx=cv.getContext('2d'); const W=cv.width,H=cv.height; const dark=document.documentElement.classList.contains('dark');
+ ctx.clearRect(0,0,W,H); ctx.fillStyle=dark?'#221E30':'#F7F6FB'; ctx.fillRect(0,0,W,H);
+ ctx.lineWidth=4; ctx.lineCap='round'; ctx.lineJoin='round';
+ const stroke=(pts,color)=>{ if(!pts.length) return; ctx.strokeStyle=color; ctx.beginPath(); pts.forEach(([x,y],k)=>{ const X=x*W,Y=y*H; if(k) ctx.lineTo(X,Y); else ctx.moveTo(X,Y); }); ctx.stroke(); };
+ if(cv.dataset.their){ g31Shape(G31_DRAW[m.st.theirWord][0]).forEach(p=>stroke(p,dark?'#F2CE5A':'#C2410C')); }
+ else (m.st.strokes||[]).forEach(p=>stroke(p,dark?'#C9B2FF':'#4F0BC4'));
+}
+const _refreshG31=refreshMsgs;
+refreshMsgs=function(id){ _refreshG31(id); g31PaintAll(id); };
+function g31PaintAll(id){ document.querySelectorAll('canvas.gpcanvas').forEach(cv=>{ g31PaintDraw(cv.dataset.gid,+cv.dataset.gi); }); }
+let g31DrawCur=null;
+document.addEventListener('pointerdown',e=>{ const cv=e.target.closest&&e.target.closest('canvas.gpcanvas'); if(!cv||cv.classList.contains('locked')) return; const id=cv.dataset.gid, i=+cv.dataset.gi; const m=g31msg(id,i); if(!m||!m.st||m.st.ph!=='draw') return; e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(x){} const r=cv.getBoundingClientRect(); const pt=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]; m.st.strokes.push([pt]); g31DrawCur={id,i,cv}; g31PaintDraw(id,i); });
+document.addEventListener('pointermove',e=>{ if(!g31DrawCur) return; const {id,i,cv}=g31DrawCur; const m=g31msg(id,i); if(!m||!m.st) return; const r=cv.getBoundingClientRect(); const s=m.st.strokes[m.st.strokes.length-1]; if(s) s.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]); g31PaintDraw(id,i); });
+const g31DrawEnd=()=>{ if(!g31DrawCur) return; g31DrawCur=null; save(); };
+document.addEventListener('pointerup',g31DrawEnd); document.addEventListener('pointercancel',g31DrawEnd);
+/* after any render of a chat, paint canvases and resume pending match turns */
+const _renderG31=render;
+render=function(){ _renderG31(); const r=curRoute(); if(r.name==='chat'&&r.args[0]){ g31PaintAll(r.args[0]); g31Resume(r.args[0]); } };
+/* chats list preview for game messages */
+const _lastMsgG31=lastMsg;
+lastMsg=function(id){ const m=(S.chats[id]||[]).filter(x=>x.k!=='sys').slice(-1)[0]; if(m&&(m.k==='gp'||m.k==='game')&&GAMES29[m.g]) return (m.k==='gp'?'🎮 ':'🎮 Invite: ')+GAMES29[m.g].name; return _lastMsgG31(id); };
 
 })();
