@@ -2335,7 +2335,7 @@ const vibePaint=(el)=>{
 document.addEventListener('input',e=>{ const el=e.target; if(el&&el.matches&&el.matches('input.vibeslider')) vibePaint(el); });
 document.addEventListener('change',e=>{ const el=e.target; if(el&&el.matches&&el.matches('input.vibeslider')){ vibePaint(el); const a=(S.ans||{})[el.dataset.vibe]; if(a&&a.vibe!=null) keepScroll(()=>render()); } });
 ACT.photoPick=v=>{ const [id,i]=v.split('|'); const p=P(id); if(!canAnswer(p)) return; const a=ansOf(id); a.photos=a.photos||[]; const n=+i; a.photos=a.photos.includes(n)?a.photos.filter(x=>x!==n):a.photos.concat(n); save(); vibe(8); keepScroll(()=>render()); };
-ACT.promptPick=v=>{ const [id,i]=v.split('|'); const p=P(id); if(!canAnswer(p)) return; const a=ansOf(id); a.prompts=a.prompts||[]; const n=+i; a.prompts=a.prompts.includes(n)?a.prompts.filter(x=>x!==n):a.prompts.concat(n); save(); vibe(8); keepScroll(()=>render()); };
+ACT.promptLike=v=>{ const [id,i]=v.split('|'); const p=P(id); if(!canAnswer(p)) return; const a=ansOf(id); a.prompts=a.prompts||[]; const n=+i; a.prompts=a.prompts.includes(n)?a.prompts.filter(x=>x!==n):a.prompts.concat(n); save(); vibe(8); keepScroll(()=>render()); };
 
 /* ---------- full profile of a person: same locked top + movable sections, now with the new interactive cards ---------- */
 const _photoSlot27=photoSlot;
@@ -2367,7 +2367,7 @@ profileBody=function(p,isMe){
  L.interests=tags.length?'<section class="psec intc">'+sech('✨','Interests','plain')+'<div class="chips">'+take(tags,K('int'),6).map(t=>'<span class="tpill"><i>'+(TAG_EMO[t]||'✨')+'</i>'+esc(t)+'</span>').join('')+'</div>'+moreBtn(K('int'),tags.length,6)+'</section>':'';
  const a=ansOf(p.id);
  const M={};
- M.prompts=prompts.filter(x=>x[1]).map((x,i)=>{ const on=(a.prompts||[]).includes(i); return '<section class="psec qcard pq"><span class="qm">'+svg('quote')+'</span><div class="qq">'+esc(x[0])+'</div><div class="qa">'+esc(x[1])+'</div>'+(matched?'':'<button class="plike qlike'+(on?' on':'')+'" data-a="promptPick" data-v="'+p.id+'|'+i+'" aria-pressed="'+on+'" aria-label="Like this prompt answer">'+svg('heart','fill="currentColor"')+'</button>')+'</section>'; }).join('');
+ M.prompts=prompts.filter(x=>x[1]).map((x,i)=>{ const on=(a.prompts||[]).includes(i); return '<section class="psec qcard pq"><span class="qm">'+svg('quote')+'</span><div class="qq">'+esc(x[0])+'</div><div class="qa">'+esc(x[1])+'</div>'+(matched?'':'<button class="plike qlike'+(on?' on':'')+'" data-a="promptLike" data-v="'+p.id+'|'+i+'" aria-pressed="'+on+'" aria-label="Like this prompt answer">'+svg('heart','fill="currentColor"')+'</button>')+'</section>'; }).join('');
  M.voice=voiceBlock(p,false);
  M.poll=icPoll(p);
  M.dates=icDates(p);
