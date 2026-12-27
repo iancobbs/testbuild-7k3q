@@ -33,7 +33,7 @@ function syncFounding(){
  const lvl=Math.max(0,Math.min(4,TIER_RANK[S.tier]||0)); const cur=FB_ORDER.indexOf(S.foundingTier||'');
  if(lvl>cur) S.foundingTier=FB_ORDER[lvl];
 }
-const ROLE={diego:'First responder',kenji:'First responder',jess:'Nurse',dana:'Teacher',theo:'Teacher'};
+const ROLE={diego:'firefighter',kenji:'emt',jess:'nurse',priya:'doctor',dana:'teacher',theo:'teacher'};
 
 /* ---------- icons ---------- */
 const IC={
@@ -295,7 +295,7 @@ function evalP(p){
   miss(c.mode,fieldOk(p,k,c),!canF(k));
  }
  if(ver && F.likely && !p.reply) hidden=true;
- if(ver && F.verifiedOnly && !ROLE[p.id]) hidden=true;
+ if(ver && F.verifiedOnly && !personBadge(p)) hidden=true;
  if(S.blocked.includes(p.id)) hidden=true;
  const bonus=Math.min(8, favOverlaps(p).length*2);
  return {hidden,score:Math.min(99,Math.max(40,100-8*pref-12*deal)+bonus),pref,deal,bonus};
@@ -678,7 +678,7 @@ SCR.profile=(a,q)=>{
   <div class="top"><button class="ibtn" data-a="back" data-v="#/discover" aria-label="Back">${svg('back')}</button><div class="sp"></div><button class="ibtn" data-a="profMenu" data-v="${p.id}" aria-label="More options">${svg('dots')}</button></div>
   ${fbPhotoP(p.id)}
   <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</div>${p.nick?`<div style="opacity:.9">goes by ${esc(p.nick)}</div>`:''}<div style="opacity:.9;margin:2px 0 8px">${esc(p.city)}${p.live?'':' · '+miles(p.dist)}</div>
-  <div class="chips"><span class="tchip verified" style="background:#fff;color:var(--acc-t)">${e.score}% match</span>${p.reply?`<span class="tchip" style="background:#1F8A5F;color:#fff">Likely to reply</span>`:''}${ROLE[p.id]?`<span class="tchip" style="background:#fff;color:#181328">${ROLE[p.id]}</span>`:''}</div></div></div>
+  <div class="chips"><span class="tchip verified" style="background:#fff;color:var(--acc-t)">${e.score}% match</span>${p.reply?`<span class="tchip" style="background:#1F8A5F;color:#fff">Likely to reply</span>`:''}${personBadge(p)?sbChip(personBadge(p),'onphoto'):''}</div></div></div>
   <div class="pad" style="padding-bottom:6px">${p.standout&&!matched?`<div class="so" style="margin-bottom:12px;display:block"><span class="st" style="position:static">${svg('star','style="width:18px;height:18px;display:inline;color:#E0A81C"')}</span> <b>Front Row from ${esc(p.name)}</b><div class="quote" style="border-color:#E0A81C">“${esc(p.standout)}”</div></div>`:''}${profileBody(p,false)}</div>
   <div class="pad" style="padding-top:0">${matched?`<button class="btn" data-a="go" data-v="#/chat/${p.id}">Message ${esc(p.name)}</button>`:`<div class="profbar">
    <button class="act big pass" data-a="pPass" data-v="${p.id}" aria-label="Pass"><span class="c">${svg('x','stroke-width="3"')}</span>Pass</button>
@@ -1151,7 +1151,7 @@ SCR.filters=()=>{
   <div class="list">${FILTER_TOP.map(row).join('')}</div>
   ${moreOpen?`<div class="list">${FILTER_ALL.slice(FILTER_TOP.length).map(row).join('')}</div>`:''}
   <button class="btn sec sm" style="margin:0 auto 12px" data-a="moreFilters">${moreOpen?'Show fewer filters':'Show more filters'}</button>
-  <div class="list"><div class="li"><span class="t">Verified Only (role badges)<span class="s">First responders, nurses, teachers, military</span></span>${tog(ver&&F.verifiedOnly,'tgl','verifiedOnly',!ver,'Verified only role badges')}</div>
+  <div class="list"><div class="li sb-frow"><span class="t">Service Badges Only<span class="s">First responders, medical, teachers, military</span><button type="button" class="sb-link" data-a="sbInfo35">How Service Badges work</button></span>${tog(ver&&F.verifiedOnly,'tgl','verifiedOnly',!ver,'Service Badges Only')}</div>
    <div class="li"><span class="t">Likely to reply<span class="s">People who answer most chats within about 2 days</span></span>${tog(ver&&F.likely,'tgl','likely',!ver,'Likely to reply')}</div></div>
   <div style="height:70px"></div></div><div class="showbar"><div id="hiders" class="hiders">${n>0?'':hiderHTML()}</div><button class="btn" id="showN" data-a="go" data-v="#/discover">${n>0?`Show ${n} ${n===1?'person':'people'}`:'No one matches yet'}</button></div>`,
   after(){ syncRanges(); }};
@@ -3786,7 +3786,7 @@ function livePerson34(d,media){
  if(d.customOther) f.customOther={...d.customOther};
  const ic=liveIc34(inter);
  const p={id:d.uid,live:true,no:1,name:d.displayName||'Member',age:d.age||21,nick:x.nick||'',gender:d.gender||'',dist:0,city:d.city||'',
-  tier:'verified',verified:d.verified===true,reply:false,online:false,likesYou:false,bio:d.bio||'',interests:(d.interests||[]).slice(),job:f.job||'',f,
+  tier:'verified',verified:d.verified===true,roleBadges:Array.isArray(d.roleBadges)?d.roleBadges.slice():[],reply:false,online:false,likesYou:false,bio:d.bio||'',interests:(d.interests||[]).slice(),job:f.job||'',f,
   prompts,plan:x.plan||'',green:(d.greenFlags||[]).slice(),red:(d.redFlags||[]).slice(),friends:[],photo:urls[0],livePhotos:urls,captions:capList.slice(1),
   favs:x.favs||{},causes:x.causes||[],dateIdeas:ic.dates||(x.dateIdeas||[]),poll:ic.poll||null,
   order:order.filter((k,i,a)=>ORDER_KEYS.includes(k)&&a.indexOf(k)===i).concat(ORDER_KEYS.filter(k=>!order.includes(k))),
@@ -4043,6 +4043,366 @@ const _xprev34=ACT.explorePreview;
 ACT.explorePreview=k=>{ _xprev34(k); if(!CS34.includes(k)) return; const b=$('#layer [data-a=exploreCountIn]'); if(b) b.textContent='Notify me'; };
 
 window.__bangle.p3={L:L34,livePerson34,applyMyProfile34,wlState34,csState34,cityGoal34,vrec:vrec34,compressPhoto34,doLike:(id,n)=>doLike(id,n),sendMsg:id=>sendMsg(id),act:(n,v)=>ACT[n](v),people:()=>PEOPLE};
+
+/* ================= Phase 3 M2a (Dec 27 2026, v=35): Didit ID check + Service Badges ================= */
+const SB_GROUPS=[
+ ['First Responders',['firefighter','police','emt']],
+ ['Medical',['doctor','nurse','medical']],
+ ['Education',['teacher']],
+ ['Military',['military']]];
+const SB_ROLES={
+ firefighter:{t:'Firefighter',s:'Firefighter',e:'🚒',g:'resp',doc:'your department ID or union card'},
+ police:{t:'Police',s:'Police',e:'🚓',g:'resp',doc:'your department ID or union card'},
+ emt:{t:'EMT / Paramedic',s:'EMT / Paramedic',e:'🚑',g:'resp',doc:'your EMS ID or EMT/paramedic license'},
+ doctor:{t:'Doctor (MD/DO)',s:'Doctor',e:'🩺',g:'med',npi:true,doc:'your hospital ID or medical license'},
+ nurse:{t:'Nurse (RN/LPN/APRN)',s:'Nurse',e:'💉',g:'med',npi:true,doc:'your hospital ID or nursing license'},
+ medical:{t:'Medical Staff',s:'Medical Staff',e:'🏥',g:'med',npi:true,doc:'your work ID or license'},
+ teacher:{t:'Teacher / Educator',s:'Teacher',e:'🍎',g:'edu',doc:'your school ID or teaching license'},
+ military:{t:'Military / Veteran',s:'Military / Veteran',e:'🎖️',g:'mil',doc:'your military or veteran ID'}};
+const sbRoleKey=v=>{ if(SB_ROLES[v]) return v; const l=String(v||'').toLowerCase(); return Object.keys(SB_ROLES).find(k=>SB_ROLES[k].t.toLowerCase()===l||SB_ROLES[k].s.toLowerCase()===l)||''; };
+const sbChip=(k,cls='')=>{ const r=SB_ROLES[k]; return r?'<span class="sbchip '+cls+'" data-sb="'+k+'" aria-label="Service Badge: '+esc(r.s)+'"><span aria-hidden="true">'+r.e+'</span>'+esc(r.s)+svg('check','stroke-width="3"')+'</span>':''; };
+function sbS(){ if(!S.sb||typeof S.sb!=='object') S.sb={badges:{},req:null}; if(!S.sb.badges) S.sb.badges={}; return S.sb; }
+const myBadges=()=>isVer()?Object.keys(sbS().badges).filter(k=>SB_ROLES[k]):[];
+const myBadgeChips=(cls='')=>myBadges().map(k=>sbChip(k,cls)).join('');
+const personBadge=p=>{ if(!p) return ''; if(p.live) return p.verified&&Array.isArray(p.roleBadges)?(p.roleBadges.map(sbRoleKey).find(Boolean)||''):''; return ROLE[p.id]||''; };
+const capName=s=>String(s||'').toLowerCase().replace(/(^|[\s'-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+
+/* ---- Didit ---- */
+const diditIsLive=()=>!!(BB()&&BB().diditLive&&BB().diditLive());
+const badgeTestMode=()=>!diditIsLive();
+function sandboxLegal(){
+ const parts=String(S.me.name||'Alex').trim().split(/\s+/).filter(Boolean);
+ return {first:capName(parts[0]||'Alex'),last:parts.length>1?capName(parts[parts.length-1]):'Brooks'};
+}
+function legalName35(){
+ const v=S.idCheck;
+ if(v&&v.status==='approved'&&v.legalName&&v.legalName.first) return v.legalName;
+ if(badgeTestMode()&&isVer()) return sandboxLegal();
+ return null;
+}
+const fullLegal=n=>n?(n.first+' '+(n.last||'')).trim():'';
+const diditBanner=()=>diditIsLive()?'':'<div class="banner didit-test" role="note">TEST MODE · Didit sandbox. No real ID is read or kept, and nothing is charged.</div>';
+const diditTag='<div class="didit-tag"><span class="didit-mark" aria-hidden="true">D</span><span>ID check by <b>Didit</b></span></div>';
+const diditSteps=n=>'<ol class="didit-steps" aria-label="Verification steps">'+['ID photo','Selfie','Verified'].map((t,i)=>'<li class="'+(i+1<n?'done':i+1===n?'on':'')+'"'+(i+1===n?' aria-current="step"':'')+'><i>'+(i+1<n?'✓':i+1)+'</i>'+t+'</li>').join('')+'</ol>';
+const diditTop=to=>'<div class="row"><button type="button" class="ibtn" data-a="back" data-v="'+to+'" aria-label="Back">'+svg('back')+'</button></div>';
+let diditUnsub=null, diditBusy=false;
+function grantVerified35(){
+ if(!S.welcomed){ S.welcomed=true; if(rank()<1) S.tier='verified'; syncFounding(); S.bal.openers+=15;S.bal.boosts+=1;S.bal.standouts+=3;S.adFreeDays=10; vibe([20,30,40]); }
+ else if(rank()<1){ S.tier='verified'; syncFounding(); }
+ save();
+}
+function handleDiditStatus35(v){
+ if(!v) return;
+ const st=v.status;
+ if(st==='approved'){
+  S.idCheck={status:'approved',provider:'didit',mode:'live',legalName:v.legalName||null,at:Date.now()};
+  grantVerified35();
+  if(diditUnsub){ diditUnsub(); diditUnsub=null; }
+  if(curRoute().name==='verify') replaceHash('#/verify?s=done'); else softRender34();
+  return;
+ }
+ if(st==='declined'||st==='review'||st==='pending'||st==='error'){
+  S.idCheck={status:st,provider:'didit',mode:'live',at:Date.now()}; save();
+  const r=curRoute(); if(r.name==='verify'&&r.q.s==='live') render();
+ }
+}
+function watchDidit35(){ if(diditUnsub||!bbSignedIn()||!BB().subscribeDiditStatus) return; diditUnsub=BB().subscribeDiditStatus(handleDiditStatus35); }
+ACT.verifyGo=async()=>{
+ if(!S._face||diditBusy) return;
+ const B=BB();
+ if(!B||!B.startDiditVerification){ go('#/verify?s=id'); return; }
+ diditBusy=true;
+ let r; try{ r=await B.startDiditVerification({consent:true,callback:location.origin+location.pathname+'#/verify?s=live'}); } finally{ diditBusy=false; }
+ if(r&&r.sandbox){ go('#/verify?s=id'); return; }
+ if(!r||!r.ok){ toast((r&&r.message)||"Couldn't start the ID check. Please try again."); return; }
+ S.idCheck={status:'pending',provider:'didit',mode:'live',at:Date.now()}; save();
+ watchDidit35();
+ location.assign(r.url);
+};
+ACT.diditRetry35=async()=>{ const r=BB()&&BB().getDiditStatus?await BB().getDiditStatus():null; if(r&&r.ok) handleDiditStatus35(r.verification); render(); };
+SCR.verify=(a,q)=>{
+ const s=q.s, liveD=diditIsLive();
+ if(s==='live'){
+  const st=(S.idCheck&&S.idCheck.status)||'pending';
+  const msg={pending:['Finishing your ID check','Didit is checking your ID and selfie. This page updates by itself.'],review:['Your ID check is in review','We will unlock Verified as soon as the review is done.'],declined:["We couldn't verify your ID",'Please try again with a clear photo of your ID and a well-lit selfie.'],error:["Couldn't check your status",'Check your connection and try again.']}[st]||['Finishing your ID check','This page updates by itself.'];
+  return {tab:null,html:'<div class="pad center" style="padding-top:90px" role="status">'+diditTag+'<h1 class="mt16">'+msg[0]+'</h1><p class="sub mt8">'+msg[1]+'</p>'+(st==='declined'?'<button class="btn mt16" data-a="replace" data-v="#/verify">Try again</button>':'<button class="btn sec mt16" data-a="diditRetry35">Check again</button>')+'<button class="btn quiet mt8" data-a="go" data-v="#/discover">Back to Discover</button></div>',after(){ watchDidit35(); }};
+ }
+ if(liveD&&['id','selfie','idok','selfieok','checking'].includes(s)) return {redirect:'#/verify'};
+ if(s==='id') return {tab:null,html:'<div class="pad">'+diditTop('#/verify')+diditBanner()+diditTag+'<h1 class="mt8">Photo of your ID</h1><p class="sub mt4">Driver\'s license, state ID or passport.</p>'+diditSteps(1)
+  +'<button type="button" class="card center didit-drop" data-a="go" data-v="#/verify?s=idok"><span class="didit-ic">'+svg('camera')+'</span><b>Tap to use a sample ID</b><span class="sub small">Test mode: no real ID is read or kept</span></button></div>'};
+ if(s==='idok'){ const n=sandboxLegal(); return {tab:null,html:'<div class="pad">'+diditTop('#/verify?s=id')+diditBanner()+diditTag+'<h1 class="mt8">Check your ID photo</h1><p class="sub mt4">Make sure every corner is in the frame and the text is easy to read.</p>'+diditSteps(1)
+  +'<div class="didit-idcard" role="img" aria-label="Sample ID card for '+esc(fullLegal(n))+'"><div class="didit-idtop">SAMPLE ID</div><div class="didit-idbody"><span class="didit-idph" style="'+meAv()+'"></span><span><small>Name</small><b>'+esc(fullLegal(n))+'</b><small>Age</small><b>'+esc(S.me.age)+'</b></span></div></div>'
+  +'<button type="button" class="btn mt16" data-a="go" data-v="#/verify?s=selfie">Use this ID photo</button><button type="button" class="btn quiet mt8" data-a="back" data-v="#/verify?s=id">Retake</button></div>'}; }
+ if(s==='selfie') return {tab:null,html:'<div class="pad">'+diditTop('#/verify?s=idok')+diditBanner()+diditTag+'<h1 class="mt8">Quick selfie</h1><p class="sub mt4">Didit compares your selfie to your ID photo.</p>'+diditSteps(2)
+  +'<button type="button" class="card center didit-drop" data-a="go" data-v="#/verify?s=selfieok"><span class="didit-face" style="'+meAv()+'"></span><b>Tap to use a sample selfie</b><span class="sub small">Test mode: no camera is used</span></button></div>'};
+ if(s==='selfieok') return {tab:null,html:'<div class="pad">'+diditTop('#/verify?s=selfie')+diditBanner()+diditTag+'<h1 class="mt8">Check your selfie</h1><p class="sub mt4">Your whole face should be visible, with no sunglasses or hat.</p>'+diditSteps(2)
+  +'<div class="didit-pair"><div><span class="didit-mini" style="'+meAv()+'"></span><small>ID photo</small></div><div><span class="didit-face" style="'+meAv()+'"></span><small>Selfie</small></div></div>'
+  +'<button type="button" class="btn mt16" data-a="replace" data-v="#/verify?s=checking">Confirm and verify</button><button type="button" class="btn quiet mt8" data-a="back" data-v="#/verify?s=selfie">Retake</button></div>'};
+ if(s==='checking') return {tab:null,html:'<div class="pad center" style="padding-top:110px" role="status" aria-live="polite">'+diditTag+'<div class="didit-spin" aria-hidden="true"></div><h1 class="mt16">Checking with Didit…</h1><p class="sub mt8">Matching your selfie to your ID.</p></div>',
+  after(){ timer(()=>{ S.idCheck={status:'approved',provider:'didit',mode:'sandbox',legalName:sandboxLegal(),at:Date.now()}; grantVerified35(); replaceHash('#/verify?s=done'); },1300); }};
+ if(s==='done'){
+  if(liveD&&!(S.idCheck&&S.idCheck.status==='approved'&&S.idCheck.mode==='live')) return {redirect:'#/verify?s=live'};
+  if(!liveD&&!(S.idCheck&&S.idCheck.status==='approved')) S.idCheck={status:'approved',provider:'didit',mode:'sandbox',legalName:sandboxLegal(),at:Date.now()};
+  grantVerified35();
+  return {tab:null,html:'<div class="pad center" style="padding-top:30px"><div style="width:72px;margin:0 auto;color:var(--acc-t)"><span class="vbadge" style="width:72px;height:72px">'+svg('check','stroke-width="3" style="width:42px;height:42px"')+'</span></div>'
+   +'<h1 class="mt16">You\'re verified</h1><p class="sub mt4">Verified with Didit'+(liveD?'':' (test mode)')+'. Welcome Pack opened. These are in your account now.</p>'
+   +'<img class="band mt16" src="img/band-2.png" alt="Verified band">'
+   +'<div class="card mt16" style="text-align:left">'+['Verified badge','15 opening messages','1 Glow','3 Front Rows','10 ad-free days','App icon pack: pick yours in Me'].map(t=>'<div class="ck"><span class="vbadge">'+svg('check','stroke-width="3"')+'</span>'+t+'</div>').join('')+'</div>'
+   +'<button class="btn mt8" data-a="go" data-v="#/discover">Start swiping</button><button class="btn sec mt8" data-a="go" data-v="#/badges">Add a Service Badge</button></div>'};
+ }
+ return {tab:null,html:'<div class="pad" style="padding-top:10px">'+(S.signedUp?'<button class="ibtn" data-a="back" data-v="#/discover" aria-label="Close">'+svg('x')+'</button>':'')+diditBanner()+'<h1>Get Verified</h1><p class="sub mt4">Show people you\'re real. About two minutes.</p>'
+  +'<div class="card didit-card mt12" role="region" aria-label="Didit ID check">'+diditTag+'<p class="small" style="margin:8px 0 6px">Didit runs an encrypted ID + selfie check. Bangle deletes your ID photo and selfie after verification, and matches never see them.</p>'+diditSteps(0)+'</div>'
+  +'<div class="pack"><div class="label">VERIFIED WELCOME PACK</div><div class="row" style="align-items:baseline;gap:14px;margin:4px 0 10px"><span class="price">$1</span><span class="sub small">one time · one per person</span></div>'
+  +'<img class="band" src="img/band-2.png" alt="Verified band">'
+  +'<div style="margin-top:12px">'+['Verified badge (ID + selfie check)','15 opening messages','1 Glow','3 Front Rows','10 ad-free days','App icon pack (never sold)'].map(t=>'<div class="ck"><span class="vbadge">'+svg('check','stroke-width="3"')+'</span>'+t+'</div>').join('')+'</div>'
+  +'<hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><p class="sub" style="margin:0">Plus, <b style="color:var(--acc-t)">forever</b>: unlimited likes, every filter, Who liked you, Incognito and Travel.</p></div>'
+  +'<div class="card flat mt12"><b>Why we ask</b><div class="sub small mt4">To keep out scammers, fake accounts and bots. Bangle never keeps your ID photo, ID number, selfie or address. We save that you passed, your birth date for the age rules, and your legal name privately so we can match a Service Badge if you add one. Matches never see your legal name.</div></div>'
+  +'<div class="card mt16"><button class="check" data-a="faceScan" role="checkbox" aria-checked="'+(S._face?'true':'false')+'"><span class="cb'+(S._face?' on':'')+'">'+svg('check','stroke-width="3"')+'</span><span><b>I agree to a face scan</b><span class="sub small" style="display:block;margin-top:2px">We compare your selfie to your ID to check it\'s you, and to stop banned people coming back. We never sell it.</span></span></button></div>'
+  +'<button class="btn" data-a="verifyGo" '+(S._face?'':'disabled')+'>Get Verified for $1</button>'
+  +'<button class="btn quiet mt8" data-a="notNow"><span><b>Not now</b><br><span class="sub small" style="font-weight:400">Keep going on Free (GA)</span></span></button></div>'};
+};
+
+/* ---- NPI ---- */
+function npiValid35(n){
+ n=String(n||''); if(!/^[12]\d{9}$/.test(n)) return false;
+ const d='80840'+n; let sum=0;
+ for(let i=0;i<d.length;i++){ let x=+d[d.length-1-i]; if(i%2===1){ x*=2; if(x>9) x-=9; } sum+=x; }
+ return sum%10===0;
+}
+const NPI_SAMPLES35={ok:'1234567893',other:'1999999992',org:'1888888884'};
+const NPI_TAX35={doctor:['207Q00000X','Family Medicine','MD'],nurse:['363LF0000X','Nurse Practitioner, Family','APRN'],medical:['363A00000X','Physician Assistant','PA-C']};
+function sampleNpi35(n,role){
+ const me=legalName35()||sandboxLegal(); const tx=NPI_TAX35[role]||NPI_TAX35.doctor;
+ const base={created_epoch:'1161885579000',endpoints:[],identifiers:[],last_updated_epoch:'1764953073000',number:n,other_names:[],practiceLocations:[],
+  addresses:[{address_1:'100 SAMPLE ST',address_purpose:'LOCATION',address_type:'DOM',city:'DETROIT',country_code:'US',country_name:'United States',postal_code:'482010000',state:'MI'}]};
+ let r;
+ if(n===NPI_SAMPLES35.org) r={...base,enumeration_type:'NPI-2',basic:{organization_name:'SAMPLE CLINIC LLC',status:'A',enumeration_date:'2010-01-01'},taxonomies:[{code:'261Q00000X',desc:'Clinic/Center',primary:true,state:'MI',license:null,taxonomy_group:''}]};
+ else { const nm=n===NPI_SAMPLES35.other?{first:'Jordan',last:'Sample'}:me;
+  r={...base,enumeration_type:'NPI-1',basic:{first_name:nm.first.toUpperCase(),last_name:String(nm.last||'').toUpperCase(),credential:tx[2],status:'A',enumeration_date:'2012-06-01',last_updated:'2025-12-05',sole_proprietor:'NO'},taxonomies:[{code:tx[0],desc:tx[1],primary:true,state:'MI',license:null,taxonomy_group:''}]}; }
+ return {result_count:1,results:[r]};
+}
+const normName35=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+function checkNpi35(resp,legal,role){
+ const r=resp&&Array.isArray(resp.results)?resp.results[0]:null;
+ if(!r) return {ok:false,msg:'We couldn\'t find that NPI number. Check it and try again.'};
+ if(r.enumeration_type!=='NPI-1') return {ok:false,msg:'That NPI belongs to an organization. Use your own individual NPI.'};
+ const b=r.basic||{};
+ if(b.status&&b.status!=='A') return {ok:false,msg:'That NPI is not active.'};
+ if(!legal||!legal.first||!legal.last) return {ok:false,msg:'We need your verified legal name first.'};
+ if(normName35(b.first_name)!==normName35(legal.first)||normName35(b.last_name)!==normName35(legal.last)) return {ok:false,msg:'The name on that NPI doesn\'t match your verified legal name.'};
+ const taxes=Array.isArray(r.taxonomies)?r.taxonomies:[];
+ const fit={doctor:/^20/,nurse:/^(16|36[34])/,medical:/^[0-9A-Z]/}[role]||/^/;
+ const t=taxes.find(x=>x.primary&&fit.test(x.code||''))||taxes.find(x=>fit.test(x.code||''));
+ if(!t) return {ok:false,msg:'That NPI\'s specialty doesn\'t fit this badge. Try Medical Staff or use another way to verify.'};
+ return {ok:true,specialty:t.desc||'Medical provider',credential:b.credential||'',name:capName(b.first_name)+' '+capName(b.last_name)};
+}
+
+/* ---- Work email ---- */
+const PERSONAL35=['gmail.com','googlemail.com','yahoo.com','ymail.com','icloud.com','me.com','mac.com','outlook.com','hotmail.com','live.com','msn.com','aol.com','proton.me','protonmail.com','gmx.com','mail.com','comcast.net','att.net','verizon.net','sbcglobal.net'];
+/* Reviewed official domains. The live backend keeps the authoritative list. */
+const WORK_DOMAINS35={
+ resp:['detroitmi.gov','michigan.gov','detroitpolice.org','detroitfire.org'],
+ med:['hfhs.org','henryford.com','umich.edu','med.umich.edu','corewellhealth.org','beaumont.org','dmc.org','ascension.org','mayoclinic.org','mayoclinic.com','clevelandclinic.org','ccf.org','jhmi.edu','kp.org','hcahealthcare.com','va.gov'],
+ edu:['detroitk12.org','aaps.k12.mi.us','umich.edu','wayne.edu','msu.edu'],
+ mil:['va.gov','army.mil','navy.mil','us.af.mil','usmc.mil','uscg.mil','mail.mil']};
+const WORK_SAMPLE35={resp:'detroitmi.gov',med:'hfhs.org',edu:'aaps.k12.mi.us',mil:'army.mil'};
+function checkWorkEmail35(email,role){
+ const e=String(email||'').trim().toLowerCase();
+ const m=e.match(/^[a-z0-9._%+-]+@([a-z0-9-]+(\.[a-z0-9-]+)+)$/);
+ if(!m) return {ok:false,msg:'Enter a full work email, like you@school.org.'};
+ const d=m[1], g=(SB_ROLES[role]||{}).g;
+ const inList=l=>l.some(x=>d===x||d.endsWith('.'+x));
+ if(inList(PERSONAL35)) return {ok:false,msg:'Personal email can\'t be used. Use your official work email.'};
+ const mil=/\.mil$/.test(d), gov=/\.gov$/.test(d), edu=/\.edu$/.test(d), k12=/\.k12\.[a-z]{2}\.us$/.test(d), city=/(^|\.)(ci|co)\.[a-z0-9-]+\.[a-z]{2}\.us$/.test(d);
+ let ok=inList(WORK_DOMAINS35[g]||[]);
+ if(!ok){
+  if(g==='mil') ok=mil;
+  else if(g==='edu') ok=edu||k12||/(^|\.)[a-z0-9-]*(schools?|isd|usd|k12)[a-z0-9-]*\.(org|us|net)$/.test(d);
+  else if(g==='resp') ok=(gov&&!/^(va|ed)\.gov$/.test(d))||city||/(^|\.)[a-z0-9-]*(fire|police|sheriff|ems|rescue)[a-z0-9-]*\.(org|us|gov)$/.test(d);
+  else if(g==='med') ok=/(^|\.)(hhs|cdc|nih|ihs)\.gov$/.test(d)||/(^|\.)[a-z0-9-]*(hospital|health|medical|clinic)[a-z0-9-]*\.(org|gov|edu)$/.test(d);
+ }
+ if(!ok){ const known=mil||gov||edu||k12||city||Object.values(WORK_DOMAINS35).some(inList);
+  return {ok:false,msg:known?'That work email doesn\'t match this badge. Use the email for this job, or try the photo option.':'We don\'t recognize that work email yet. Try the photo option instead.'}; }
+ return {ok:true,email:e,domain:d};
+}
+
+/* ---- Service Badges screen ---- */
+const SBUI={role:'',lane:'',npi:'',email:'',code:'',sent:'',testCode:'',photo:'',err:'',busy:false,just:''};
+function sbReset(role){ Object.assign(SBUI,{role,lane:SB_ROLES[role]&&SB_ROLES[role].npi?'npi':'email',npi:'',email:'',code:'',sent:'',testCode:'',photo:'',err:'',busy:false}); }
+const sbPaint=()=>{ const a=document.activeElement; if(a&&a.blur&&a.closest&&a.closest('#view')) a.blur(); render(); };
+function sbGrant(role,info){ sbS().badges[role]={...info,at:Date.now()}; SBUI.just=role; save(); vibe([20,30,40]); replaceHash('#/badges'); }
+const sbErr=()=>SBUI.err?'<div class="sb-err" role="alert">'+esc(SBUI.err)+'</div>':'';
+const sbTest=t=>'<div class="sb-test" role="note"><b>Test mode</b> · '+t+'</div>';
+function sbApprovedCard(k){
+ const b=sbS().badges[k], r=SB_ROLES[k];
+ const how=b.via==='npi'?'NPI match'+(b.specialty?' · '+b.specialty:''):b.via==='email'?'Work email confirmed'+(b.domain?' · '+b.domain:''):b.via==='photo'?'Photo approved and deleted':'Approved';
+ return '<div class="card sb-done'+(SBUI.just===k?' just':'')+'" data-sbdone="'+k+'"><div class="row gap8"><span class="sb-em" aria-hidden="true">'+r.e+'</span><span class="sp"><b>'+esc(r.t)+'</b><span class="sub small" style="display:block">'+esc(how)+'</span></span><span class="chip g">Approved</span></div>'
+  +(badgeTestMode()?'<button type="button" class="sb-link mt8" data-a="sbRemove35" data-v="'+k+'">Remove (test mode)</button>':'')+'</div>';
+}
+function sbReqCard(){
+ const q=sbS().req; if(!q||!SB_ROLES[q.role]) return '';
+ const r=SB_ROLES[q.role];
+ return '<div class="card sb-req" data-sbreq="'+q.role+'"><div class="row gap8"><span class="sb-em" aria-hidden="true">'+r.e+'</span><span class="sp"><b>'+esc(r.t)+'</b><span class="sub small" style="display:block">Photo sent for review. It is deleted right after approval.</span></span><span class="chip sb-pend">Pending review</span></div>'
+  +'<div class="row gap8 mt12" style="flex-wrap:wrap"><button type="button" class="btn sec sm" data-a="sbCancelReq35">Cancel request</button>'+(badgeTestMode()?'<button type="button" class="sb-link" data-a="sbSimApprove35">Simulate approval (test mode)</button>':'')+'</div></div>';
+}
+SCR.badges=a=>{
+ const role=a&&a[0];
+ if(!isVer()) return {tab:null,html:topbar('Service Badges','#/me')+'<div class="pad" style="padding-top:0"><div class="card sb-gate center"><span class="didit-ic">'+svg('lock')+'</span><h2 class="mt8">Get Verified first</h2><p class="sub mt4">Service Badges need the $1 ID check first. We match your badge to the legal name from your ID.</p><button type="button" class="btn mt12" data-a="go" data-v="#/verify">Get Verified for $1</button></div>'
+  +SB_GROUPS.map(([g,ks])=>'<div class="label g sb-gl">'+g+'</div><div class="list">'+ks.map(k=>'<div class="li sb-locked"><span class="sb-em" aria-hidden="true">'+SB_ROLES[k].e+'</span><span class="t">'+esc(SB_ROLES[k].t)+'</span>'+svg('lock','class="chev"')+'</div>').join('')+'</div>').join('')+'</div>'};
+ if(role&&SB_ROLES[role]) return sbRoleScreen(role);
+ const legal=legalName35(), mine=myBadges();
+ return {tab:null,html:topbar('Service Badges','#/me')+'<div class="pad" style="padding-top:0">'
+  +'<p class="sub small" style="margin:0 4px 12px">Show the work you do. Each badge is matched to your verified legal name'+(legal?' (<b>'+esc(fullLegal(legal))+'</b>)':'')+'. Matches only see the badge.</p>'
+  +(badgeTestMode()?sbTest('try any badge here. Nothing is sent or charged.'):'')
+  +(mine.length?'<div class="label g sb-gl">YOUR BADGES</div>'+mine.map(sbApprovedCard).join('')+'<button type="button" class="btn sec sm" style="margin:0 0 14px" data-a="go" data-v="#/preview">See it on my profile</button>':'')
+  +sbReqCard()
+  +SB_GROUPS.map(([g,ks])=>'<section aria-label="'+g+'"><div class="label g sb-gl">'+g+'</div><div class="list">'+ks.map(k=>{ const r=SB_ROLES[k], has=mine.includes(k), pend=sbS().req&&sbS().req.role===k;
+    return '<button type="button" class="li" data-a="go" data-v="#/badges/'+k+'"><span class="sb-em" aria-hidden="true">'+r.e+'</span><span class="t">'+esc(r.t)+'<span class="s">'+(r.npi?'NPI number, work email or photo':'Work email or photo')+'</span></span>'+(has?'<span class="chip g">Approved</span>':pend?'<span class="chip sb-pend">Pending</span>':'')+svg('chev','class="chev"')+'</button>'; }).join('')+'</div></section>').join('')
+  +'</div>'};
+};
+function sbRoleScreen(role){
+ if(SBUI.role!==role) sbReset(role);
+ const r=SB_ROLES[role];
+ if(myBadges().includes(role)) return {tab:null,html:topbar(r.s,'#/badges')+'<div class="pad" style="padding-top:0">'+sbApprovedCard(role)+'</div>'};
+ const lanes=(r.npi?[['npi','NPI number']]:[]).concat([['email','Work email'],['photo','Photo']]);
+ if(!lanes.some(l=>l[0]===SBUI.lane)) SBUI.lane=lanes[0][0];
+ let body='';
+ if(SBUI.lane==='npi'){
+  const liveN=!!(BB()&&BB().npiLive&&BB().npiLive());
+  body='<div class="label">INSTANT CHECK</div><h2 class="mt4">Look up your NPI</h2><p class="sub small mt4">We check the official U.S. NPI Registry and match it to your verified legal name.</p>'
+   +(liveN?'':sbTest('use the sample NPI <button type="button" class="sb-link" data-a="sbNpiSample35">'+NPI_SAMPLES35.ok+'</button> to see an approval.'))
+   +'<div class="field"><label for="sbNpi">10-digit NPI number</label><input id="sbNpi" type="text" inputmode="numeric" autocomplete="off" maxlength="10" data-sb35="npi" value="'+esc(SBUI.npi)+'" placeholder="1234567893"></div>'+sbErr()
+   +'<button type="button" class="btn" data-a="sbNpi35"'+(SBUI.busy?' disabled':'')+'>'+(SBUI.busy?'Checking…':'Check my NPI')+'</button>';
+ } else if(SBUI.lane==='email'){
+  const liveE=!!(BB()&&BB().workEmailLive&&BB().workEmailLive());
+  if(!SBUI.sent) body='<div class="label">INSTANT CHECK</div><h2 class="mt4">Confirm your work email</h2><p class="sub small mt4">We send a 6-digit code to your official work email. Personal email doesn\'t count, and your email stays private.</p>'
+   +(liveE?'':sbTest('try <button type="button" class="sb-link" data-a="sbEmailSample35">me@'+WORK_SAMPLE35[r.g]+'</button>'))
+   +'<div class="field"><label for="sbEmail">Work email</label><input id="sbEmail" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" data-sb35="email" value="'+esc(SBUI.email)+'" placeholder="you@'+WORK_SAMPLE35[r.g]+'"></div>'+sbErr()
+   +'<button type="button" class="btn" data-a="sbSend35"'+(SBUI.busy?' disabled':'')+'>'+(SBUI.busy?'Sending…':'Send 6-digit code')+'</button>';
+  else body='<div class="label">INSTANT CHECK</div><h2 class="mt4">Enter your code</h2><p class="sub small mt4">We sent a 6-digit code to <b>'+esc(SBUI.sent)+'</b>.</p>'
+   +(liveE?'':sbTest('your code is <b class="sb-code" id="sbTestCode">'+SBUI.testCode+'</b>'))
+   +'<div class="field"><label for="sbCode">6-digit code</label><input id="sbCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-sb35="code" value="'+esc(SBUI.code)+'" placeholder="000000"></div>'+sbErr()
+   +'<button type="button" class="btn" data-a="sbCode35"'+(SBUI.busy?' disabled':'')+'>Confirm code</button><div class="row gap8 mt8" style="justify-content:center"><button type="button" class="sb-link" data-a="sbResend35">Resend code</button><button type="button" class="sb-link" data-a="sbChangeEmail35">Change email</button></div>';
+ } else {
+  body='<div class="label">PHOTO BACKUP</div><h2 class="mt4">Upload a photo</h2><p class="sub small mt4">Use '+esc(r.doc)+'. Your name should be readable.</p>'
+   +'<div class="sb-privacy" role="note">'+svg('shield')+'<span>Cover any SSN or badge numbers you don\'t want shown. Matched to your verified name and deleted right after review.</span></div>'
+   +(SBUI.photo?'<img class="sb-prev" src="'+SBUI.photo+'" alt="Your uploaded badge photo">':'')
+   +'<label class="btn sec sb-file" for="sbFile">'+svg('camera','style="width:18px;height:18px"')+(SBUI.photo?'Choose a different photo':'Choose a photo')+'</label><input id="sbFile" class="sb-filein" type="file" accept="image/*">'
+   +sbErr()+'<button type="button" class="btn mt12" data-a="sbSubmit35"'+(SBUI.photo&&!SBUI.busy?'':' disabled')+'>'+(SBUI.busy?'Sending…':'Send for review')+'</button>';
+ }
+ return {tab:null,html:topbar(r.s,'#/badges')+'<div class="pad" style="padding-top:0"><div class="row gap8" style="margin:0 4px 12px"><span class="sb-em" aria-hidden="true">'+r.e+'</span><span class="sub small">Matching to <b>'+esc(fullLegal(legalName35())||'your verified name')+'</b></span></div>'
+  +'<div class="seg sb-lanes" role="tablist" aria-label="How to verify">'+lanes.map(([k,t])=>'<button type="button" role="tab" aria-selected="'+(SBUI.lane===k)+'" class="'+(SBUI.lane===k?'on':'')+'" data-a="sbLane35" data-v="'+k+'">'+t+'</button>').join('')+'</div>'
+  +'<div class="card mt12 sb-lane" data-lane="'+SBUI.lane+'">'+body+'</div></div>'};
+}
+document.addEventListener('input',e=>{ const el=e.target; const k=el&&el.dataset&&el.dataset.sb35; if(!k) return;
+ if(k==='npi'||k==='code'){ const v=el.value.replace(/\D/g,'').slice(0,k==='npi'?10:6); if(v!==el.value) el.value=v; }
+ SBUI[k]=el.value; });
+document.addEventListener('change',async e=>{ const el=e.target; if(!el||el.id!=='sbFile') return; const f=el.files&&el.files[0]; if(!f) return;
+ SBUI.err='';
+ if(f.type&&!f.type.startsWith('image/')){ SBUI.err='Please pick a photo.'; sbPaint(); return; }
+ try{ SBUI.photo=await compressPhoto34(f); }catch(err){ SBUI.photo=''; SBUI.err='We couldn\'t open that photo. Try another one.'; }
+ sbPaint(); });
+ACT.sbLane35=k=>{ SBUI.lane=k; SBUI.err=''; sbPaint(); };
+ACT.sbNpiSample35=()=>{ SBUI.npi=NPI_SAMPLES35.ok; SBUI.err=''; sbPaint(); };
+ACT.sbEmailSample35=()=>{ SBUI.email='me@'+WORK_SAMPLE35[SB_ROLES[SBUI.role].g]; SBUI.err=''; sbPaint(); };
+const sbFail=m=>{ SBUI.err=m; SBUI.busy=false; sbPaint(); };
+ACT.sbNpi35=async()=>{
+ if(SBUI.busy||!isVer()) return; const role=SBUI.role, n=SBUI.npi.replace(/\D/g,'');
+ if(n.length!==10) return sbFail('Enter all 10 digits of your NPI.');
+ if(!npiValid35(n)) return sbFail('That doesn\'t look like a valid NPI number. Check the digits.');
+ SBUI.err=''; SBUI.busy=true; sbPaint();
+ let resp;
+ if(BB()&&BB().npiLive&&BB().npiLive()){ const r=await BB().lookupNpi(n,role); if(!r||!r.ok) return sbFail((r&&r.message)||'Couldn\'t check that NPI right now.'); resp=r.response; }
+ else if(badgeTestMode()){ await new Promise(z=>setTimeout(z,400)); resp=sampleNpi35(n,role); }
+ else return sbFail('The NPI check isn\'t available yet. Try another way.');
+ const c=checkNpi35(resp,legalName35(),role); SBUI.busy=false;
+ if(!c.ok) return sbFail(c.msg);
+ sbGrant(role,{via:'npi',specialty:c.specialty+(c.credential?' ('+c.credential+')':'')});
+};
+ACT.sbSend35=async()=>{
+ if(SBUI.busy||!isVer()) return; const role=SBUI.role; const c=checkWorkEmail35(SBUI.email,role);
+ if(!c.ok) return sbFail(c.msg);
+ SBUI.err=''; SBUI.busy=true; sbPaint();
+ if(BB()&&BB().workEmailLive&&BB().workEmailLive()){ const r=await BB().sendWorkEmailCode(c.email,role); if(!r||!r.ok) return sbFail((r&&r.message)||'Couldn\'t send the code.'); SBUI.testCode=''; }
+ else if(badgeTestMode()){ await new Promise(z=>setTimeout(z,300)); SBUI.testCode=String(100000+Math.floor(Math.random()*900000)); }
+ else return sbFail('Work email codes aren\'t available yet. Try another way.');
+ SBUI.sent=c.email; SBUI.code=''; SBUI.busy=false; sbPaint();
+};
+ACT.sbResend35=()=>{ SBUI.email=SBUI.sent; ACT.sbSend35(); };
+ACT.sbChangeEmail35=()=>{ SBUI.sent=''; SBUI.code=''; SBUI.err=''; sbPaint(); };
+ACT.sbCode35=async()=>{
+ if(SBUI.busy||!isVer()||!SBUI.sent) return; const role=SBUI.role, code=SBUI.code.replace(/\D/g,'');
+ if(code.length!==6) return sbFail('Enter the 6-digit code.');
+ const domain=SBUI.sent.split('@')[1];
+ if(BB()&&BB().workEmailLive&&BB().workEmailLive()){ SBUI.busy=true; const r=await BB().confirmWorkEmailCode(SBUI.sent,code,role); SBUI.busy=false; if(!r||!r.ok) return sbFail((r&&r.message)||'That code doesn\'t match.'); }
+ else if(!badgeTestMode()||code!==SBUI.testCode) return sbFail('That code doesn\'t match. Check it and try again.');
+ SBUI.sent=''; SBUI.testCode=''; SBUI.err='';
+ sbGrant(role,{via:'email',domain});
+};
+ACT.sbSubmit35=async()=>{
+ if(SBUI.busy||!isVer()||!SBUI.photo) return; const role=SBUI.role;
+ SBUI.busy=true; SBUI.err=''; sbPaint();
+ let synced=false;
+ if(bbSignedIn()&&BB().submitServiceBadgeRequest){ const r=await BB().submitServiceBadgeRequest(role,SBUI.photo); if(!r||!r.ok) return sbFail((r&&r.message)||'Couldn\'t send your photo. Please try again.'); synced=true; }
+ else if(!badgeTestMode()) return sbFail('Please sign in to your account first.');
+ sbS().req={role,status:'pending',at:Date.now(),synced,photo:synced?'':SBUI.photo};
+ SBUI.photo=''; SBUI.busy=false; save(); replaceHash('#/badges');
+};
+ACT.sbCancelReq35=async()=>{ const q=sbS().req; if(q&&q.synced&&bbSignedIn()) await BB().deleteServiceBadgeRequest(); sbS().req=null; save(); render(); toast('Request canceled and photo deleted.'); };
+ACT.sbSimApprove35=async()=>{ const q=sbS().req; if(!q||!badgeTestMode()) return; if(q.synced&&bbSignedIn()) await BB().deleteServiceBadgeRequest(); sbS().req=null; sbGrant(q.role,{via:'photo'}); };
+ACT.sbRemove35=k=>{ if(!badgeTestMode()) return; delete sbS().badges[k]; save(); render(); toast('Service Badge removed.'); };
+
+/* ---- entry points + display ---- */
+const sbSub=()=>{ if(!isVer()) return 'Unlocks after the $1 ID check'; const m=myBadges(); if(m.length) return m.map(k=>SB_ROLES[k].s).join(', '); if(sbS().req) return 'Pending review'; return 'First responders, medical, teachers, military'; };
+const _me35=SCR.me;
+SCR.me=a=>{ const out=_me35(a); if(!out||!out.html||(a&&a[0])) return out;
+ const row=li('Service Badges',esc(sbSub()),'','go','#/badges').replace('class="li"','class="li sb-meli"');
+ const i=out.html.indexOf('<div class="list">'); if(i>=0) out.html=out.html.slice(0,i+18)+row+out.html.slice(i+18);
+ const chips=myBadgeChips('onphoto'); if(chips){ const anchor='<div style="opacity:.9">goes by '+esc(S.me.nick)+'</div>'; out.html=out.html.replace(anchor,anchor+'<div class="chips sb-row">'+chips+'</div>'); }
+ return out; };
+const _prev35=SCR.preview;
+SCR.preview=()=>{ const out=_prev35(); const chips=myBadgeChips(); if(chips&&out.html) out.html=out.html.replace('this is how others see you</div>','this is how others see you</div><div class="chips sb-row sb-prevrow">'+chips+'</div>'); return out; };
+const _set35=SCR.settings;
+SCR.settings=()=>{ const out=_set35(); if(!out||!out.html) return out;
+ const anchor='<div class="label g" style="margin:2px 4px 6px">PRIVACY</div>';
+ out.html=out.html.replace(anchor,'<div class="label g" style="margin:2px 4px 6px">VERIFICATION</div><div class="list">'+li('ID check',isVer()?'Verified with Didit':'Not verified yet · $1',isVer()?'<span class="chip g">Verified</span>':'','go',isVer()?'#/me/band':'#/verify')+li('Service Badges',esc(sbSub()),'','go','#/badges')+'</div>'+anchor);
+ return out; };
+const _card35=cardHTML;
+cardHTML=(p,e,i)=>{ const h=_card35(p,e,i); const k=personBadge(p); return k?h.replace('<div class="chips">','<div class="chips">'+sbChip(k,'onphoto')):h; };
+const _disc35=SCR.discover;
+SCR.discover=()=>{ const out=_disc35(); if(isVer()&&S.filt.verifiedOnly&&out.html) out.html=out.html.replace('<div id="deckwrap">','<button type="button" class="sb-on" data-a="sbInfo35">'+svg('shield')+'Service Badges Only is on</button><div id="deckwrap">'); return out; };
+const _exp35=SCR.explore;
+SCR.explore=()=>{ const out=_exp35(); if(!out||!out.html) return out; const on=isVer()&&S.filt.verifiedOnly;
+ const card='<div class="card sb-explore"><div class="row gap8"><span class="sp"><b>Service Badges Only</b><span class="sub small" style="display:block">See first responders, medical, teachers and military in Discover.</span></span>'+tog(on,'tgl','verifiedOnly',!isVer(),'Service Badges Only')+'</div><button type="button" class="sb-link mt8" data-a="sbInfo35">How Service Badges work</button></div>';
+ out.html=out.html.replace('More ways to meet people.</p>','More ways to meet people.</p>'+card); return out; };
+ACT.sbInfo35=()=>{ const ver=isVer();
+ openSheet('<h2>Service Badges Only</h2><p class="sub" style="margin:4px 0 12px">This filter shows people with a Service Badge: first responders, medical staff, teachers and educators, and military and veterans. Each badge is matched to the legal name from their $1 ID check.</p>'
+  +(ver?'<button type="button" class="btn" data-a="sheetgo" data-v="#/badges">'+(myBadges().length?'See my Service Badges':'Add my Service Badge')+'</button>'
+   :'<p class="sub small" style="margin:0 0 12px">Get Verified for $1 to use this filter and add your own Service Badge.</p><button type="button" class="btn" data-a="sheetgo" data-v="#/verify">Get Verified for $1</button><button type="button" class="btn sec mt8" data-a="sheetgo" data-v="#/badges">See Service Badges</button>')
+  +'<button type="button" class="btn quiet mt8" data-a="sheetclose">Close</button>'); };
+const _tgl35=ACT.tgl;
+ACT.tgl=k=>{ if(k==='verifiedOnly'&&!isVer()){ ACT.sbInfo35(); return; } return _tgl35(k); };
+
+/* ---- live sync ---- */
+
+const _pull35=pullLiveState;
+pullLiveState=async function(){
+ await _pull35();
+ if(!bbSignedIn()||!BB().getDiditStatus) return;
+ const uid=BB().state.uid; if(L34.sbUid===uid) return; L34.sbUid=uid;
+ try{
+  const [v,rq,lp]=await Promise.all([BB().getDiditStatus(),BB().getServiceBadgeRequest(),BB().loadProfile(uid)]);
+  if(v&&v.ok&&v.verification.status==='approved'){ S.idCheck={status:'approved',provider:'didit',mode:'live',legalName:v.verification.legalName||null,at:Date.now()}; if(rank()<1){ S.tier='verified'; S.welcomed=true; } }
+  else if(diditIsLive()) watchDidit35();
+  if(lp&&lp.ok&&lp.profile&&Array.isArray(lp.profile.roleBadges)) lp.profile.roleBadges.map(sbRoleKey).filter(Boolean).forEach(k=>{ if(!sbS().badges[k]) sbS().badges[k]={via:'live',at:Date.now()}; });
+  if(rq&&rq.ok){ const q=rq.request; if(q&&q.status==='pending'&&SB_ROLES[q.role]) sbS().req={role:q.role,status:'pending',at:Date.now(),synced:true,photo:''}; else if(sbS().req&&sbS().req.synced) sbS().req=null; }
+  save(); softRender34(['me','badges','settings','preview']);
+ }catch(e){}
+};
+const _del35=ACT.confirmDeleteAccount;
+ACT.confirmDeleteAccount=async()=>{ const r=await _del35(); if(!S.signedUp){ delete S.sb; delete S.idCheck; if(diditUnsub){ diditUnsub(); diditUnsub=null; } save(); } return r; };
+window.__bangle.p35={npiValid35,checkNpi35,checkWorkEmail35,sampleNpi35,NPI_SAMPLES35,personBadge,deck:()=>deck().map(p=>p.id),handleDiditStatus35};
+
 /* first paint happened before these Phase 3 pieces were wired */
 if(location.hash) render();
 })();

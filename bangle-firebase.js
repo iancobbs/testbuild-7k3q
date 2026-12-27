@@ -372,7 +372,7 @@ async function deleteBangleData(uid) {
     for (const c of (st.waitlistCities || [])) { try { await setWaitlist(c, false); } catch (e) {} }
     for (const c of (st.notifyKeys || [])) { const [city, f] = String(c).split("__"); try { await setNotifyMe(city, f, false); } catch (e) {} }
   } catch (e) {}
-  for (const path of [["bangle_out_tonight", uid], ["bangle_verify_requests", uid], ["bangle_profiles", uid]]) {
+  for (const path of [["bangle_out_tonight", uid], ["bangle_verify_requests", uid], ["bangle_verifications", uid], ["bangle_service_badge_requests", uid], ["bangle_profiles", uid]]) {
     try { await deleteDoc(doc(db, ...path)); } catch (e) {}
   }
   try { await deleteQueryDocs(collection(db, "bangle_private", uid, "blocks")); } catch (e) {}
@@ -1009,7 +1009,102 @@ async function setNotifyMe(city, feature, on = true) {
   } catch (e) { return fail(e); }
 }
 
+// ---- Didit ID verification + Service Badges (Dec 27 2026, v=35) ----
+// Live slots (set before the app loads; each is a Bangle backend URL, never a vendor API key):
+//   window.BANGLE_DIDIT_ENDPOINT       POST -> { url, sessionId }   (creates a Didit session server-side)
+//   window.BANGLE_NPI_PROXY            GET  ?number=... -> CMS NPPES v2.1 JSON (the CMS API blocks browser CORS)
+//   window.BANGLE_WORK_EMAIL_ENDPOINT  POST { action:'send'|'confirm', email, role, code }
+// Results are written by the server into bangle_verifications/{uid} and bangle_profiles/{uid}.roleBadges.
+const slot = (k) => { const v = typeof window !== "undefined" ? window[k] : ""; return typeof v === "string" && /^https:\/\//.test(v) ? v : ""; };
+export const SERVICE_BADGE_ROLES = ["firefighter", "police", "emt", "doctor", "nurse", "medical", "teacher", "military"];
+async function authedFetch(url, body) {
+  if (!live()) throw Object.assign(new Error("signin"), { code: "signin" });
+  const token = await auth.currentUser.getIdToken();
+  const res = await withTimeout(fetch(url, {
+    method: body ? "POST" : "GET",
+    headers: { Authorization: "Bearer " + token, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  }), 15000);
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, data };
+}
+const diditLive = () => !!slot("BANGLE_DIDIT_ENDPOINT");
+async function startDiditVerification(opts = {}) {
+  const url = slot("BANGLE_DIDIT_ENDPOINT");
+  if (!url) return { ok: true, sandbox: true, provider: "didit", status: "sandbox" };
+  if (!live()) return { ok: false, sandbox: false, message: "Please sign in to your account first." };
+  try {
+    const { status, data } = await authedFetch(url, { callback: opts.callback || "", consent: opts.consent === true });
+    if (status >= 400 || !data.url || !/^https:\/\//.test(data.url)) return { ok: false, sandbox: false, message: "Couldn't start the ID check. Please try again." };
+    return { ok: true, sandbox: false, provider: "didit", url: data.url, sessionId: data.sessionId || "", status: "pending" };
+  } catch (e) { return { ok: false, sandbox: false, message: "Couldn't reach the ID check. Please try again." }; }
+}
+function diditStatusOf(d) {
+  if (!d) return { status: "none" };
+  const raw = String(d.status || "").toLowerCase();
+  const status = raw === "approved" || raw === "verified" ? "approved" : raw === "declined" || raw === "rejected" ? "declined" : raw === "in review" || raw === "review" ? "review" : "pending";
+  return { status, provider: d.provider || "didit", legalName: d.legalName || null, sessionId: d.sessionId || "" };
+}
+async function getDiditStatus() {
+  if (!live()) return demo(null, { verification: { status: "none" } });
+  try { const s = await getDoc(doc(db, "bangle_verifications", auth.currentUser.uid)); return { ok: true, verification: diditStatusOf(s.exists() ? s.data() : null) }; }
+  catch (e) { return fail(e); }
+}
+function subscribeDiditStatus(cb) {
+  if (!live()) return () => {};
+  return onSnapshot(doc(db, "bangle_verifications", auth.currentUser.uid), (s) => cb(diditStatusOf(s.exists() ? s.data() : null)), () => cb({ status: "error" }));
+}
+const npiLive = () => !!slot("BANGLE_NPI_PROXY");
+async function lookupNpi(number, role = "") {
+  const url = slot("BANGLE_NPI_PROXY");
+  if (!url) return { ok: false, sandbox: true };
+  try {
+    const u = url + (url.includes("?") ? "&" : "?") + "number=" + encodeURIComponent(number) + (role ? "&role=" + encodeURIComponent(role) : "");
+    const { status, data } = await authedFetch(u);
+    if (status >= 400) return { ok: false, message: "Couldn't check that NPI right now. Please try again." };
+    return { ok: true, response: data };
+  } catch (e) { return { ok: false, message: "Couldn't reach the NPI check. Please try again." }; }
+}
+const workEmailLive = () => !!slot("BANGLE_WORK_EMAIL_ENDPOINT");
+async function sendWorkEmailCode(email, role) {
+  const url = slot("BANGLE_WORK_EMAIL_ENDPOINT");
+  if (!url) return { ok: false, sandbox: true };
+  try { const { status, data } = await authedFetch(url, { action: "send", email, role }); return status < 400 && data.ok !== false ? { ok: true } : { ok: false, message: data.message || "Couldn't send the code. Please try again." }; }
+  catch (e) { return { ok: false, message: "Couldn't send the code. Please try again." }; }
+}
+async function confirmWorkEmailCode(email, code, role) {
+  const url = slot("BANGLE_WORK_EMAIL_ENDPOINT");
+  if (!url) return { ok: false, sandbox: true };
+  try { const { status, data } = await authedFetch(url, { action: "confirm", email, code, role }); return status < 400 && data.ok === true ? { ok: true } : { ok: false, message: data.message || "That code doesn't match." }; }
+  catch (e) { return { ok: false, message: "Couldn't check the code. Please try again." }; }
+}
+async function submitServiceBadgeRequest(role, photo) {
+  if (!live()) return demo();
+  if (!SERVICE_BADGE_ROLES.includes(role)) return { ok: false, message: "Pick a Service Badge first." };
+  if (typeof photo !== "string" || !photo.startsWith("data:image/jpeg;base64,") || photo.length > MEDIA_MAX) return { ok: false, message: "Please pick a photo." };
+  try {
+    const ref = doc(db, "bangle_service_badge_requests", auth.currentUser.uid);
+    const cur = await getDoc(ref);
+    if (cur.exists()) await deleteDoc(ref);
+    await setDoc(ref, { role, photo, status: "pending", createdAt: serverTimestamp() });
+    return { ok: true };
+  } catch (e) { return fail(e); }
+}
+async function getServiceBadgeRequest() {
+  if (!live()) return demo(null, { request: null });
+  try { const s = await getDoc(doc(db, "bangle_service_badge_requests", auth.currentUser.uid)); return { ok: true, request: s.exists() ? s.data() : null }; }
+  catch (e) { return fail(e); }
+}
+async function deleteServiceBadgeRequest() {
+  if (!live()) return demo();
+  try { await deleteDoc(doc(db, "bangle_service_badge_requests", auth.currentUser.uid)); return { ok: true }; }
+  catch (e) { return fail(e); }
+}
+
 export const BangleBackend = {
+  diditLive, startDiditVerification, getDiditStatus, subscribeDiditStatus, diditStatusOf,
+  npiLive, lookupNpi, workEmailLive, sendWorkEmailCode, confirmWorkEmailCode,
+  submitServiceBadgeRequest, getServiceBadgeRequest, deleteServiceBadgeRequest, SERVICE_BADGE_ROLES,
   init, subscribe, get state() { return state(); },
   get auth() { return auth; }, get db() { return db; },
   getIdNumber, formatIdNumber,
