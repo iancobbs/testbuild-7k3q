@@ -1323,3 +1323,15 @@ html.dark hr{border-color:var(--line)!important}
 html.dark .gpstc{background:#2E2940;border-color:#3E3854}
 html.dark .gpwc{border-color:#4A4460}
 html.dark .gpk{background:#2E2940}
+
+/* v=33 (Dec 27 2026): Profile order drag-and-drop handle */
+.ordm .grip{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;width:34px;height:40px;margin:-8px 0 -8px -8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:none;font-size:0;letter-spacing:0}
+.ordm .grip i{display:block;width:16px;height:2px;border-radius:2px;background:#A9A3C4}
+.ordm{transition:background-color .15s,box-shadow .15s}
+.ordm.dragging{background:var(--acc-soft);box-shadow:0 10px 26px rgba(40,24,90,.22);position:relative;z-index:3;border-radius:12px;transform:scale(1.015)}
+.ordm.dragging .grip{cursor:grabbing}
+.ordm.dragging .grip i{background:var(--acc-t)}
+.ordlist.isdragging{overflow:visible}
+html.dark .ordm .grip i{background:#7E789A}
+html.dark .ordm.dragging{background:#2E2748;box-shadow:0 10px 26px rgba(0,0,0,.6)}
+html.dark .ordm.dragging .grip i{background:var(--acc-t)}

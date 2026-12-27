@@ -128,8 +128,10 @@ function migrateFrontDoor(){
  if(S.signedUp&&!a.signedIn){ S.signedUp=false; }
  }
 /* 05b: move answers saved by older test builds onto the new height, body type and order fields */
-const ORDER_KEYS=['prompts','voice','poll','dates','flags','favs','plan','friends'];
-const ORDER_NAMES={prompts:'Prompts',voice:'Voice prompt',poll:'Pick the best one (poll)',dates:'Date ideas',flags:'Green and red flags',favs:'My Favorites',plan:'My 5-year plan',friends:'From friends'};
+/* v=33 (Dec 27 2026): only Band and Basics stay locked at the top; About me, Background, Lifestyle, Family and future and Interests can be moved too. */
+const ORDER_KEYS=['about','background','lifestyle','family','interests','prompts','voice','poll','dates','flags','favs','plan','friends'];
+const ORDER_NEW33=['about','background','lifestyle','family','interests'];
+const ORDER_NAMES={about:'About me',background:'Background',lifestyle:'Lifestyle',family:'Family and future',interests:'Interests',prompts:'Prompts',voice:'Voice prompt',poll:'Pick the best one (poll)',dates:'Date ideas',flags:'Green and red flags',favs:'My Favorites',plan:'My 5-year plan',friends:'From friends'};
 const OLD_H={'Under 5\'4"':[55,63,62],'5\'4" to 5\'8"':[64,68,66],'5\'8" to 6\'0"':[68,72,71],'Over 6\'0"':[72,84,74]};
 function migrate(){
  const m=S.me, f=m.f;
@@ -143,7 +145,10 @@ function migrate(){
  if(!m.captions||typeof m.captions!=='object') m.captions={};
  if(!Array.isArray(m.order)) m.order=ORDER_KEYS.slice();
  if(f.politics&&!FBY.politics.opts.includes(f.politics)) delete f.politics;
- m.order=m.order.filter(k=>ORDER_KEYS.includes(k)); ORDER_KEYS.forEach(k=>{ if(!m.order.includes(k)) m.order.push(k); });
+ m.order=m.order.filter((k,i,a)=>ORDER_KEYS.includes(k)&&a.indexOf(k)===i);
+ /* older saves only ordered the 8 add-on sections: put the newly movable sections in front, in their old top-of-profile order */
+ if(!ORDER_NEW33.some(k=>m.order.includes(k))) m.order=ORDER_NEW33.concat(m.order);
+ ORDER_KEYS.forEach(k=>{ if(!m.order.includes(k)) m.order.push(k); });
  (S.statements||[]).forEach(st=>{ if(!st.rel&&['Best friend','Friend','Family','Coworker','Roommate'].includes(st.when)) st.rel=st.when; });
  if(!S.dayPass) S.dayPass={likesDay:'',likes:0,wly:0,filters:0};
 }
@@ -622,6 +627,7 @@ function polExtra(){
  const note=!v?'Pick an answer above to show it.':v==='Prefer not to say'?'"Prefer not to say" always stays private.':on?'Shown in Background on your profile.':'Hidden. Only you can see it.';
  return `<div class="pol-vis"><span class="t"><b>Visible on profile</b><span class="s">${note}</span></span>${tog(on,'polVis','','','Visible on profile')}</div>`;
 }
+function profileOrder(){ const o=Array.isArray(S.me.order)?S.me.order.filter((k,i,a)=>ORDER_KEYS.includes(k)&&a.indexOf(k)===i):[]; ORDER_KEYS.forEach(k=>{ if(!o.includes(k)) o.push(k); }); return o; }
 function profileBody(p,isMe){
  const f=isMe?S.me.f:p.f, id=isMe?'me':p.id, matched=!isMe&&S.matches.includes(p.id);
  const K=k=>secKey(p,isMe,k);
@@ -652,11 +658,13 @@ function profileBody(p,isMe){
  M.favs=favProfileBlock(p,isMe);
  M.plan=plan?`<section class="psec planc"><div class="plank">My 5-year plan</div><p>${esc(plan)}</p></section>`:'';
  M.friends=fr.length?`<section class="psec friendsc"><div class="row" style="margin:2px 2px 10px"><h2 class="sp">From friends</h2><span class="small sub">${fr.length} of 5 shown</span></div>${fr.map((x,i)=>{ const first=x.n.split(' ')[0]; const lab=x.web?'<span class="tchip webf">Friend, not on Bangle</span>':(x.v?`<span class="tchip verified">${svg('check','stroke-width="3"')}Verified</span>`:'<span class="tchip free">Not verified</span>'); return `<div class="note${i%2?' alt':''}"><div class="notet">${esc(x.t)}</div><div class="notesig">— ${esc(x.rel?first+', '+lc(x.rel):x.n)}</div><div class="notelab">${lab}</div></div>`; }).join('')}<div class="center small sub" style="margin:4px 0 10px">Written by friends. ${isMe?'You':esc(p.name)} chose to show these.</div>${isMe?'':`<div class="center"><button class="small" style="color:#D5283A;padding:6px" data-a="reportOpen" data-v="${p.id}">Report a statement</button></div>`}</section>`:'';
- const order=isMe?(S.me.order||ORDER_KEYS):ORDER_KEYS;
+ const order=isMe?profileOrder():ORDER_KEYS;
  /* photos: main photo is the hero (or first here for your own preview); the rest go between sections */
  const nPh=isMe?S.me.photos.length:3; let next=1; const ph=()=>{ if(next>=nPh) return ''; return photoSlot(p,isMe,next++,matched); };
- const top=[isMe?photoSlot(p,true,0,false):'',L.band,L.about,L.basics,ph(),L.background,L.lifestyle,L.family,L.interests,ph()];
- const moved=[]; order.forEach((k,i)=>{ if(M[k]){ moved.push(M[k]); if(moved.length%2===0) moved.push(ph()); } });
+ /* v=33: locked top is Band, then Basics. About me and the other sections follow the person's own order. */
+ const top=[isMe?photoSlot(p,true,0,false):'',L.band,L.basics,ph()];
+ const ALL=Object.assign({},L,M); delete ALL.band; delete ALL.basics;
+ const moved=[]; order.forEach((k,i)=>{ if(ALL[k]){ moved.push(ALL[k]); if(moved.length%2===0) moved.push(ph()); } });
  let rest=''; while(next<nPh) rest+=ph();
  return top.join('')+moved.join('')+rest;
 }
@@ -943,12 +951,12 @@ SCR.edit=(a)=>a[0]==='fav'?SCR.favpicker(a[1]):a[0]==='order'?SCR.order():a[0]?S
  <button class="secrow" data-a="go" data-v="#/edit/order" style="margin-bottom:12px"><span class="ic">${svg('sliders')}</span><span class="t"><b>Profile order</b><span>Choose the order of your sections</span></span>${svg('chev','style="width:16px;color:#aaa6bf"')}</button>
  <div class="card row"><div class="sp"><b>Friend's take</b><div class="sub small">A friend writes a blurb. You approve it. ${S.statements.filter(s=>s.state==='pending').length} waiting · ${S.statements.filter(s=>s.state==='shown').length} of 5 showing</div></div><button class="btn sm" data-a="go" data-v="#/statements">Review</button></div>
  <p class="center sub tiny">Every field is optional. Changes save on this phone as you go.</p></div>`});
-SCR.order=()=>{ const o=S.me.order;
- return {tab:null,html:`${topbar('Profile order','#/edit')}<div class="pad" style="padding-top:0"><p class="sub small" style="margin:0 4px 10px">These always stay at the top, in this order. Each shows a few items, then opens with a tap.</p>
- <div class="list">${['Band','About me','Basics','Background','Lifestyle','Family and future','Interests'].map(n=>`<div class="li ordl"><span class="t">${n}</span>${svg('lock','style="width:16px;color:#aaa6bf"')}</div>`).join('')}</div>
+SCR.order=()=>{ const o=profileOrder(); S.me.order=o;
+ return {tab:null,html:`${topbar('Profile order','#/edit')}<div class="pad" style="padding-top:0"><p class="sub small" style="margin:0 4px 10px">These always stay at the top, in this order.</p>
+ <div class="list">${['Band','Basics'].map(n=>`<div class="li ordl"><span class="t">${n}</span>${svg('lock','style="width:16px;color:#aaa6bf"')}</div>`).join('')}</div>
  <p class="sub small" style="margin:6px 4px 10px">Put the rest in any order you like. Your photos sit between them.</p>
- <div class="list">${o.map((k,i)=>`<div class="li ordm"><span class="grip" aria-hidden="true">⋮⋮</span><span class="t">${ORDER_NAMES[k]}</span><button class="ibtn" data-a="ordMove" data-v="${k}|-1" ${i===0?'disabled':''} aria-label="Move ${ORDER_NAMES[k]} up">${svg('up')}</button><button class="ibtn" data-a="ordMove" data-v="${k}|1" ${i===o.length-1?'disabled':''} aria-label="Move ${ORDER_NAMES[k]} down">${svg('down')}</button></div>`).join('')}</div>
- <p class="tiny sub center">In the real app you drag them. Here, use the arrows.</p><button class="btn sec" data-a="go" data-v="#/preview">Preview my profile</button><button class="btn mt8" data-a="back" data-v="#/edit">Done</button></div>`}; };
+ <div class="list ordlist" id="ordlist">${o.map((k,i)=>`<div class="li ordm" data-ord="${k}"><span class="grip" data-grip="1" role="button" aria-label="Drag to move ${ORDER_NAMES[k]}"><i></i><i></i><i></i></span><span class="t">${ORDER_NAMES[k]}</span><button class="ibtn" data-a="ordMove" data-v="${k}|-1" ${i===0?'disabled':''} aria-label="Move ${ORDER_NAMES[k]} up">${svg('up')}</button><button class="ibtn" data-a="ordMove" data-v="${k}|1" ${i===o.length-1?'disabled':''} aria-label="Move ${ORDER_NAMES[k]} down">${svg('down')}</button></div>`).join('')}</div>
+ <p class="tiny sub center">Drag the handle or use the arrows to reorder.</p><button class="btn sec" data-a="go" data-v="#/preview">Preview my profile</button><button class="btn mt8" data-a="back" data-v="#/edit">Done</button></div>`}; };
 function photosRow(){
  const ph=S.me.photos; let h='<div class="photos">';
  const caps=S.me.captions||{};
@@ -1058,10 +1066,7 @@ function addonsBody(){
  <div class="fcard"><div class="fl">Red flags <span class="hint">3 max</span></div>${flagInputs('red')}</div>
  <div class="fcard"><div class="fl">Voice prompt <span class="hint">one, up to 30s</span></div>
   ${m.voice&&m.voice.prompt?`<button class="ppick" data-a="promptPick" data-v="v" aria-label="Voice prompt: ${esc(m.voice.prompt)}. Tap to change"><span>${esc(m.voice.prompt)}</span><em>Change</em></button><div class="sub small">Up to 30 seconds. In the test build, tap play on your profile to hear a sample.</div><button class="btn sec sm mt8" data-a="clearVoice">Remove</button>`:`<div class="sub small">Pick a prompt from the list, or write your own, then record your answer. Up to 30 seconds. The test build plays a sample instead of recording.</div><button class="btn sec sm mt8" data-a="promptPick" data-v="v">Pick a voice prompt</button>`}</div>
- <div class="fcard"><div class="fl">Pick the best one <span class="hint">a poll, 2 or 3 options</span></div>
-  ${m.poll&&m.poll.q?`<div class="pollk2">Question</div><input type="text" class="pollqin" value="${esc(m.poll.q)}" data-in="pollq" maxlength="80" aria-label="Poll question" placeholder="Ask a question"><div class="pollk2 mt12">Options</div>${(m.poll.opts||[]).map((o,i)=>`<div class="pollopti"><span class="pnum">${i+1}</span><input type="text" value="${esc(o)}" data-in="pollopt" data-v="${i}" maxlength="40" aria-label="Option ${i+1}" placeholder="Option ${i+1}"></div>`).join('')}${(m.poll.opts||[]).length<3?`<button class="btn sec sm mt8" data-a="addPollOpt">Add an option</button>`:''}<button class="btn quiet sm mt8" data-a="clearPoll">Remove poll</button>`:`<div class="sub small">Ask people to pick their favorite.</div><button class="btn sec sm" data-a="addPoll">Add a sample poll</button>`}</div>
- <div class="fcard"><div class="fl">Date ideas <span class="hint">up to 5</span></div>
-  ${(function(){ const ideas=(m.dateIdeas&&m.dateIdeas.length?m.dateIdeas.slice():(m.date?[m.date]:[''])); if(ideas.length<5) ideas.push(''); return ideas.slice(0,5).map((d,i)=>`<input type="text" style="margin-bottom:6px" value="${esc(d||'')}" data-in="dateIdea" data-v="${i}" placeholder="Tacos on a patio?" maxlength="100" aria-label="Date idea ${i+1}">`).join(''); })()}</div>`;
+`;
 }
 
 const flagInputs=k=>[0,1,2].map(i=>`<input type="text" style="margin-bottom:6px" value="${esc((S.me[k]||[])[i]||'')}" data-in="flag" data-v="${k}|${i}" placeholder="${k==='green'?'A green flag':'A red flag'}" maxlength="30" aria-label="${k} flag ${i+1}">`).join('');
@@ -2860,9 +2865,14 @@ function ic31Valid(t,d){
 }
 const ic31Refresh=()=>{ const a=document.activeElement; const key=a&&a.dataset&&a.dataset.in==='ic31'?a.dataset.v:null; const pos=key?a.selectionStart:0; ic31Sheet(); if(key){ const n=$('#layer [data-in=ic31][data-v="'+key+'"]'); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} } } };
 ACT.ic31Open=t=>{ ic31Open(t); };
-ACT.ic31Mode=m=>{ if(!ic31Draft) return; ic31Draft.mode=m; if(m==='custom'&&ic31Draft.bank<0&&!ic31Draft.had){ /* keep blank */ } ic31Sheet(); if(m==='custom'){ const f=$('#layer .ic31in'); if(f) setTimeout(()=>f.focus(),50); } };
-ACT.ic31Bank=i=>{ const D=ic31Draft; if(!D) return; i=+i; const keepPick={}; if(D.t==='vibe') keepPick.pick=D.d.pick; D.bank=i; D.d=Object.assign(ic31FromBank(D.t,i),keepPick); ic31Sheet(); };
-ACT.ic31BankDate=i=>{ const D=ic31Draft; if(!D) return; const x=IC31_BANK.dates[+i]; D.d.items=(D.d.items||[]).filter(Boolean); const k=D.d.items.indexOf(x); if(k>=0) D.d.items.splice(k,1); else { if(D.d.items.length>=5){ toast('Up to 5 date ideas.'); return; } D.d.items.push(x); } ic31Sheet(); };
+ACT.ic31Mode=m=>{ if(!ic31Draft) return; const D=ic31Draft;
+ /* Leaving Write your own: remember the unsaved custom edits. Coming back: keep them only if nothing was picked on Pick one since; otherwise start from the current pick. */
+ if(D.mode==='custom'&&m!=='custom'){ D.customSnap=clone(D.d); }
+ if(m==='custom'&&D.mode!=='custom'&&D.customSnap&&!D.pickDirty){ D.d=clone(D.customSnap); }
+ if(m==='custom') D.pickDirty=false;
+ D.mode=m; ic31Sheet(); if(m==='custom'){ const f=$('#layer .ic31in'); if(f) setTimeout(()=>f.focus(),50); } };
+ACT.ic31Bank=i=>{ const D=ic31Draft; if(!D) return; i=+i; D.pickDirty=true; const keepPick={}; if(D.t==='vibe') keepPick.pick=D.d.pick; D.bank=i; D.d=Object.assign(ic31FromBank(D.t,i),keepPick); ic31Sheet(); };
+ACT.ic31BankDate=i=>{ const D=ic31Draft; if(!D) return; D.pickDirty=true; const x=IC31_BANK.dates[+i]; D.d.items=(D.d.items||[]).filter(Boolean); const k=D.d.items.indexOf(x); if(k>=0) D.d.items.splice(k,1); else { if(D.d.items.length>=5){ toast('Up to 5 date ideas.'); return; } D.d.items.push(x); } ic31Sheet(); };
 ACT.ic31AddOpt=()=>{ const D=ic31Draft; if(!D||D.d.opts.length>=3) return; D.d.opts.push(''); ic31Sheet(); };
 ACT.ic31Lie=i=>{ if(ic31Draft){ ic31Draft.d.lie=+i; ic31Sheet(); } };
 ACT.ic31Top=i=>{ if(ic31Draft){ ic31Draft.d.top=+i; ic31Sheet(); } };
@@ -2890,6 +2900,7 @@ document.addEventListener('input',e=>{
   else if(f.startsWith('it')) d.items[+f.slice(2)]=v;
   else if(f.startsWith('dt')) { d.items=d.items||[]; d.items[+f.slice(2)]=v; }
   const b=$('#layer [data-a=ic31Save]'); if(b) b.disabled=!!ic31Valid(ic31Draft.t,d);
+  if(ic31Draft.mode==='custom') ic31Draft.customSnap=clone(d); else ic31Draft.pickDirty=true;
  }
  if(el.matches&&el.matches('[data-ic31range]')&&ic31Draft){ ic31Draft.d.pick=+el.value; const n=document.getElementById('ic31vn'); if(n) n.textContent=el.value; }
 });
@@ -3339,5 +3350,85 @@ render=function(){ _renderG31(); const r=curRoute(); if(r.name==='chat'&&r.args[
 /* chats list preview for game messages */
 const _lastMsgG31=lastMsg;
 lastMsg=function(id){ const m=(S.chats[id]||[]).filter(x=>x.k!=='sys').slice(-1)[0]; if(m&&(m.k==='gp'||m.k==='game')&&GAMES29[m.g]) return (m.k==='gp'?'🎮 ':'🎮 Invite: ')+GAMES29[m.g].name; return _lastMsgG31(id); };
+
+
+/* ===================== v=33 (Dec 27 2026): Phase 2 cleanup ===================== */
+/* 1. Typing fix: never rebuild the screen while a text box has focus (for example when the
+   sign-in backend finishes loading a moment after the page opens). The refresh waits until
+   the person leaves the text box, so the cursor never jumps and words never scramble. */
+const isTypingField33=el=>{
+ if(!el||!el.tagName) return false;
+ if(el.isContentEditable) return true;
+ if(el.tagName==='TEXTAREA') return true;
+ if(el.tagName!=='INPUT') return false;
+ const t=(el.getAttribute('type')||'text').toLowerCase();
+ return ['text','search','tel','email','url','password','number'].includes(t);
+};
+let deferredRender33=false;
+const _render33=render;
+render=function(){
+ const a=document.activeElement;
+ if(a&&a.isConnected&&isTypingField33(a)&&location.hash===lastKey&&(a.closest('#view')||a.closest('#layer'))){
+  deferredRender33=true; return;
+ }
+ deferredRender33=false;
+ return _render33();
+};
+const flushDeferredRender33=()=>{ setTimeout(()=>{
+ if(!deferredRender33) return;
+ const a=document.activeElement;
+ if(a&&a.isConnected&&isTypingField33(a)) return;
+ deferredRender33=false; render();
+},60); };
+document.addEventListener('focusout',flushDeferredRender33,true);
+window.__bangle.deferredRender=()=>deferredRender33;
+window.__bangle.render=render;
+
+/* 4. Profile order: real drag-and-drop on the grip handle (touch, pen and mouse). */
+let ordDrag33=null;
+const ordRows33=list=>Array.from(list.querySelectorAll('.ordm'));
+function ordAutoScroll33(){
+ const D=ordDrag33; if(!D) return;
+ const view=document.getElementById('view'); if(!view){ D.raf=0; return; }
+ const vr=view.getBoundingClientRect(); const y=D.y; let dy=0;
+ if(y<vr.top+80) dy=-Math.ceil((vr.top+80-y)/6); else if(y>vr.bottom-80) dy=Math.ceil((y-(vr.bottom-80))/6);
+ if(dy){ const was=view.scrollTop; view.scrollTop=was+dy; if(view.scrollTop!==was) ordPlace33(y); D.raf=requestAnimationFrame(ordAutoScroll33); } else D.raf=0;
+}
+function ordPlace33(y){
+ const D=ordDrag33, list=D.list, row=D.row;
+ const others=ordRows33(list).filter(r=>r!==row);
+ let before=null;
+ for(const r of others){ const b=r.getBoundingClientRect(); if(y<b.top+b.height/2){ before=r; break; } }
+ if(before){ if(row.nextElementSibling!==before) list.insertBefore(row,before); }
+ else if(list.lastElementChild!==row) list.appendChild(row);
+}
+document.addEventListener('pointerdown',e=>{
+ const grip=e.target.closest&&e.target.closest('.ordm .grip'); if(!grip) return;
+ if(e.pointerType==='mouse'&&e.button!==0) return;
+ const row=grip.closest('.ordm'), list=row&&row.closest('.ordlist'); if(!list) return;
+ e.preventDefault();
+ ordDrag33={grip,row,list,id:e.pointerId,y:e.clientY,startY:e.clientY,raf:0};
+ row.classList.add('dragging'); list.classList.add('isdragging');
+ try{ grip.setPointerCapture(e.pointerId); }catch(err){}
+},true);
+document.addEventListener('pointermove',e=>{
+ const D=ordDrag33; if(!D||e.pointerId!==D.id) return;
+ e.preventDefault();
+ D.y=e.clientY;
+ ordPlace33(e.clientY);
+ if(!D.raf) D.raf=requestAnimationFrame(ordAutoScroll33);
+},{passive:false});
+function ordEnd33(e){
+ const D=ordDrag33; if(!D||(e&&e.pointerId!==D.id)) return;
+ ordDrag33=null; if(D.raf) cancelAnimationFrame(D.raf);
+ D.row.classList.remove('dragging'); D.list.classList.remove('isdragging');
+ const keys=ordRows33(D.list).map(r=>r.dataset.ord);
+ const changed=keys.join('|')!==(S.me.order||[]).join('|');
+ if(keys.length){ S.me.order=keys; save(); }
+ if(changed) vibe(6);
+ render();
+}
+document.addEventListener('pointerup',ordEnd33);
+document.addEventListener('pointercancel',ordEnd33);
 
 })();
