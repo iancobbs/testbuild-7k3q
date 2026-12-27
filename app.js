@@ -99,7 +99,7 @@ const defState=()=>({
  unread:{kenji:1},closed:['nia','leo','andre'],blocked:[],reports:[],
  bal:{standouts:0,boosts:0,spotlights:0,openers:0},weeklyStandout:1,foundingTier:'',showFounding:true,so:{day:'',sig:'',ids:[]},soAct:{},adFree:false,adFreeDays:0,
  notify:{outTonight:false,double:false,events:false,group:false},
- account:{signedIn:true,provider:'Phone number',idNum:482193,linked:['Phone number'],everSignedIn:false},
+ account:{signedIn:true,provider:'Phone number',idNum:1,linked:['Phone number'],everSignedIn:false},
  statements:[
   {id:'s1',name:'Jordan P.',v:true,rel:'Best friend',when:'Joined with your link · 2 days ago',text:'Best dad I know. He\'ll talk your ear off about tacos, then quietly fix whatever you were stressing about.',state:'pending'},
   {id:'s2',name:'Keisha W.',v:true,rel:'Friend',when:'Friend',text:'Marc is the friend who shows up with soup when you\'re sick. Fair warning: he will bring up pancakes within five minutes.',state:'shown'},
@@ -356,10 +356,10 @@ const tierChip=(p)=>{
 const miles=d=>d<=1?'1 mile away':d+' miles away';
 const timeNow=()=>{const d=new Date();let h=d.getHours(),m=d.getMinutes();const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap;};
 const photoCrops=['center 18%','center 8%','center 40%'];
-const bgPhoto=(p,i=0)=>{ const sizes=['cover','auto 150%','auto 112%']; const pos=['center 20%','50% 12%','50% 50%']; return `background-image:url(${p.photo});background-size:${sizes[i%3]};background-position:${pos[i%3]}`; };
+const bgPhoto=(p,i=0)=>{ if(p.livePhotos&&p.livePhotos.length){ return 'background-image:url('+p.livePhotos[i%p.livePhotos.length]+');background-size:cover;background-position:center 20%'; } const sizes=['cover','auto 150%','auto 112%']; const pos=['center 20%','50% 12%','50% 50%']; return `background-image:url(${p.photo});background-size:${sizes[i%3]};background-position:${pos[i%3]}`; };
 const avStyle=(p)=>`background-image:url(${p.photo})`;
-const meAv=()=>`background-image:url(img/${S.me.photos[0]||'marcus'}.jpg)`;
-const photoUrl=n=>'img/'+n+'.jpg';
+const meAv=()=>`background-image:url(${photoUrl(S.me.photos[0]||'marcus')})`;
+const photoUrl=n=>{ n=String(n||'marcus'); if(n.startsWith('data:image/')) return n; const up=S.me.photoData&&S.me.photoData[n]; if(up) return up; if(n.startsWith('up-')) return 'img/icon-violet.png'; return 'img/'+n+'.jpg'; };
 
 /* ---------- small view helpers ---------- */
 const back=(to,right='')=>`<div class="top"><button class="ibtn" data-a="back" data-v="${to}" aria-label="Back">${svg('back')}</button>`;
@@ -400,10 +400,12 @@ function bodyGridHtml({sex,opts,selected,multi,action,fieldKey}){
 /* ---------- Official Sign-in Button Stack (Apple, Google, Steady Hand ID) ---------- */
 const APPLE_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.48c-.02-2.01 1.64-2.98 1.72-3.03-.94-1.37-2.4-1.56-2.91-1.58-1.24-.13-2.42.73-3.05.73-.63 0-1.6-.71-2.63-.69-1.35.02-2.6.79-3.3 2-.14.24-1.42 2.47-.34 5.93.53 1.68 1.48 3.57 2.54 3.5 1.01-.04 1.4-.66 2.63-.66 1.22 0 1.57.66 2.64.64 1.09-.02 1.78-1.69 2.45-2.67.77-1.13 1.09-2.22 1.11-2.28-.02-.01-2.13-.82-2.16-3.25zM14.35 6.46c.56-.68.94-1.62.84-2.56-.81.03-1.8.54-2.38 1.22-.52.6-.98 1.56-.85 2.48.91.07 1.83-.46 2.39-1.14z"/></svg>';
 const GOOGLE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3.1-4.3 3.1-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.5l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.9v2.6C4.6 19.7 8 22 12 22z"/><path fill="#FBBC05" d="M6.2 13.7c-.2-.6-.3-1.2-.3-1.7s.1-1.1.3-1.7V7.7H2.9C2.3 9 2 10.5 2 12s.3 3 .9 4.3l3.3-2.6z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9C17 3 14.7 2 12 2 8 2 4.6 4.3 2.9 7.7l3.3 2.6C7 7.8 9.3 6 12 6z"/></svg>';
+const X_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L1.6 2H8l4.4 5.9L18.9 2zm-1.1 18.1h1.7L7.1 3.8H5.3l12.5 16.3z"/></svg>';
 function authStackHtml(actionName){
  return `<div class="auth-stack">
   <button type="button" class="auth-btn auth-btn-apple" data-a="${actionName}" data-v="Apple">${APPLE_SVG}<span>Sign in with Apple</span></button>
   <button type="button" class="auth-btn auth-btn-google" data-a="${actionName}" data-v="Google">${GOOGLE_SVG}<span>Sign in with Google</span></button>
+  <button type="button" class="auth-btn auth-btn-x" data-a="${actionName}" data-v="X">${X_SVG}<span>Sign in with X</span></button>
   <button type="button" class="shid-btn" data-a="${actionName}" data-v="Steady Hand ID"><img class="shid-btn__icon" src="assets/shid/sha-id-hand-white.svg" alt="" aria-hidden="true"><span>Sign in with Steady Hand ID</span></button>
  </div>`;
 }
@@ -443,12 +445,12 @@ let cardHTML=(p,e,i)=>{
  const pi=photoIdx[p.id]||0;
  return `<div class="pcard" data-id="${p.id}" data-i="${i}" style="z-index:${10-i}">
  <div class="ph" style="${bgPhoto(p,pi)}"></div><div class="shade"></div>
- <div class="bars">${[0,1,2].map(k=>`<i class="${k===pi?'on':''}"></i>`).join('')}</div>
+ <div class="bars">${(p.livePhotos&&p.livePhotos.length?p.livePhotos.map((_,k)=>k):[0,1,2]).map(k=>`<i class="${k===pi?'on':''}"></i>`).join('')}</div>
  ${fbPhotoP(p.id)}
  <div class="tr">${e.score}% match</div>
  <div class="stamp like">LIKE</div><div class="stamp nope">PASS</div>
  <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</div>
-  ${p.nick?`<div class="go">goes by ${esc(p.nick)}</div>`:''}<div class="loc">${svg('pin','style="display:inline;width:14px;height:14px;vertical-align:-2px"')} ${esc(p.city)} · ${miles(p.dist)}</div>
+  ${p.nick?`<div class="go">goes by ${esc(p.nick)}</div>`:''}<div class="loc">${svg('pin','style="display:inline;width:14px;height:14px;vertical-align:-2px"')} ${esc(p.city)}${p.live?'':' · '+miles(p.dist)}</div>
   <div class="chips">${p.reply?`<span class="chip g">${svg('chat','style="width:12px;height:12px"')} Likely to reply</span>`:''}<span class="chip">Looking for: ${esc(lc((p.f.looking||'Long-term').split(',')[0]))}</span>${p.interests.slice(0,3).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div></div>
  </div>`;
 };
@@ -499,7 +501,7 @@ function bindCard(el,p){
  el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
 }
 function cyclePhoto(p,dir,el){
- const i=((photoIdx[p.id]||0)+dir+3)%3; photoIdx[p.id]=i;
+ const nP=p.livePhotos&&p.livePhotos.length?p.livePhotos.length:3; const i=((photoIdx[p.id]||0)+dir+nP)%nP; photoIdx[p.id]=i;
  const ph=$('.ph',el); if(ph) ph.setAttribute('style',bgPhoto(p,i));
  $$('.bars i',el).forEach((b,k)=>b.classList.toggle('on',k===i)); vibe(8);
 }
@@ -542,6 +544,7 @@ function afterListAct(msg){
  else { render(); toast(msg); }
 }
 
+SCR.waitlist=()=>({tab:null,html:''});
 /* --- explore --- */
 SCR.explore=()=>{
  const cards=[
@@ -674,7 +677,7 @@ SCR.profile=(a,q)=>{
  return {tab:null,html:`<div class="hero" style="${bgPhoto(p,0)}"><div class="shade"></div>
   <div class="top"><button class="ibtn" data-a="back" data-v="#/discover" aria-label="Back">${svg('back')}</button><div class="sp"></div><button class="ibtn" data-a="profMenu" data-v="${p.id}" aria-label="More options">${svg('dots')}</button></div>
   ${fbPhotoP(p.id)}
-  <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</div>${p.nick?`<div style="opacity:.9">goes by ${esc(p.nick)}</div>`:''}<div style="opacity:.9;margin:2px 0 8px">${esc(p.city)} · ${miles(p.dist)}</div>
+  <div class="info"><div class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}</div>${p.nick?`<div style="opacity:.9">goes by ${esc(p.nick)}</div>`:''}<div style="opacity:.9;margin:2px 0 8px">${esc(p.city)}${p.live?'':' · '+miles(p.dist)}</div>
   <div class="chips"><span class="tchip verified" style="background:#fff;color:var(--acc-t)">${e.score}% match</span>${p.reply?`<span class="tchip" style="background:#1F8A5F;color:#fff">Likely to reply</span>`:''}${ROLE[p.id]?`<span class="tchip" style="background:#fff;color:#181328">${ROLE[p.id]}</span>`:''}</div></div></div>
   <div class="pad" style="padding-bottom:6px">${p.standout&&!matched?`<div class="so" style="margin-bottom:12px;display:block"><span class="st" style="position:static">${svg('star','style="width:18px;height:18px;display:inline;color:#E0A81C"')}</span> <b>Front Row from ${esc(p.name)}</b><div class="quote" style="border-color:#E0A81C">“${esc(p.standout)}”</div></div>`:''}${profileBody(p,false)}</div>
   <div class="pad" style="padding-top:0">${matched?`<button class="btn" data-a="go" data-v="#/chat/${p.id}">Message ${esc(p.name)}</button>`:`<div class="profbar">
@@ -945,7 +948,7 @@ SCR.band=()=>{ const t=tierObj(); return {tab:null,html:`<div class="bandshow"><
 
 /* --- edit profile --- */
 SCR.edit=(a)=>a[0]==='fav'?SCR.favpicker(a[1]):a[0]==='order'?SCR.order():a[0]?SCR.editsec(a):({tab:null,html:`${topbar('Edit profile','#/me','<button class="tact" data-a="back" data-v="#/me" style="font-weight:700;color:var(--acc-t);padding:8px 10px">Done</button>')}<div class="pad" style="padding-top:0">
- <div class="label g" style="margin:2px 0 8px">PHOTOS · 3 MINIMUM, UP TO 9</div>${photosRow()}<p class="sub tiny mt8">Tap a photo to add a caption. Drag to reorder is in the real app. Here, tap + to add a sample photo. Videos up to 60 seconds in the real app.</p>
+ <div class="label g" style="margin:2px 0 8px">PHOTOS · 3 MINIMUM, UP TO 9</div>${photosRow()}<p class="sub tiny mt8">Tap + to add a photo from your phone. Tap a photo to add a caption, move it or remove it.</p>
  ${S.me.photos.length<6?`<div class="tip">${svg('bulb')}<span>Profiles with 6 photos get nearly 2x the likes of profiles with 3. You have ${S.me.photos.length}.</span></div>`:''}
  <div class="list mt12">${SECTIONS.map(s=>{const [d,t]=secProgress(s.k);return `<button class="secrow" data-a="go" data-v="#/edit/${s.k}"><span class="ic">${svg(s.icon)}</span><span class="t"><b>${s.label}</b><span>${s.sub}</span></span><span class="n">${d} of ${t} done${['interests','addons','favorites'].includes(s.k)?'':'<em>used by filters</em>'}</span>${svg('chev','style="width:16px;color:#aaa6bf"')}</button>`;}).join('')}</div>
  <button class="secrow" data-a="go" data-v="#/edit/order" style="margin-bottom:12px"><span class="ic">${svg('sliders')}</span><span class="t"><b>Profile order</b><span>Choose the order of your sections</span></span>${svg('chev','style="width:16px;color:#aaa6bf"')}</button>
@@ -1065,7 +1068,7 @@ function addonsBody(){
  <div class="fcard"><div class="fl">Green flags <span class="hint">3 max</span></div>${flagInputs('green')}</div>
  <div class="fcard"><div class="fl">Red flags <span class="hint">3 max</span></div>${flagInputs('red')}</div>
  <div class="fcard"><div class="fl">Voice prompt <span class="hint">one, up to 30s</span></div>
-  ${m.voice&&m.voice.prompt?`<button class="ppick" data-a="promptPick" data-v="v" aria-label="Voice prompt: ${esc(m.voice.prompt)}. Tap to change"><span>${esc(m.voice.prompt)}</span><em>Change</em></button><div class="sub small">Up to 30 seconds. In the test build, tap play on your profile to hear a sample.</div><button class="btn sec sm mt8" data-a="clearVoice">Remove</button>`:`<div class="sub small">Pick a prompt from the list, or write your own, then record your answer. Up to 30 seconds. The test build plays a sample instead of recording.</div><button class="btn sec sm mt8" data-a="promptPick" data-v="v">Pick a voice prompt</button>`}</div>
+  ${m.voice&&m.voice.prompt?`<button class="ppick" data-a="promptPick" data-v="v" aria-label="Voice prompt: ${esc(m.voice.prompt)}. Tap to change"><span>${esc(m.voice.prompt)}</span><em>Change</em></button><div id="vrec34">${vrecHtml34()}</div><button class="btn quiet sm mt8" data-a="clearVoice">Remove voice prompt</button>`:`<div class="sub small">Pick a prompt from the list, or write your own, then record your answer. Up to 30 seconds.</div><button class="btn sec sm mt8" data-a="promptPick" data-v="v">Pick a voice prompt</button>`}</div>
 `;
 }
 
@@ -1224,9 +1227,9 @@ SCR.settings=()=>{
    <span class="acct-av" aria-hidden="true">${svg('person')}</span>
    <div class="acct-meta">
     <div class="acct-title">Account</div>
-    <div class="acct-sub"><span>ID #${S.account.idNum}</span><span class="acct-pill${S.account.signedIn?' in':''}">${S.account.signedIn?'Signed in · '+esc(S.account.provider||'Account'):'Signed out'}</span></div>
+    <div class="acct-sub"><span class="acct-id">${idLabel34()}</span><span class="acct-pill${acctIn34()?' in':''}">${acctIn34()?'Signed in':'Guest'}</span></div>
    </div>
-   <button type="button" class="acct-btn" data-a="openAccountManage">Manage</button>
+   ${acctIn34()?'<button type="button" class="acct-btn" data-a="openAccountManage">Manage</button>':'<button type="button" class="acct-btn" data-a="openSignIn34">Sign in</button>'}
   </div>
   <div class="list"><div class="li"><span class="t">Phone number</span><span class="v">${esc(S.phone)}</span></div><button class="li" data-a="openRedeem"><span class="t">Redeem code<span class="s">Enter a coupon code or a subscriber perk code</span></span>${svg('chev','class="chev"')}</button><button class="li" data-a="previewSignIn"><span class="t">Preview sign-in screen<span class="s">See the Sign in screen people get when they open Bangle</span></span>${svg('chev','class="chev"')}</button><button class="li" data-a="go" data-v="#/shop"><span class="t">My band</span><span class="v">${t.code}</span>${svg('chev','class="chev"')}</button></div>
   ${accountActionsHTML()}
@@ -1530,7 +1533,7 @@ ACT.btFiltSex=sex=>{ S._btFiltSex=sex; render(); };
 /* ---------- Phase 3: real sign-in through the shared Steady Hand ID backend, with demo fallback ---------- */
 const BB=()=>window.BangleBackend;
 const bbLive=()=>!!(BB()&&BB().state&&BB().state.mode==='live');
-const PROV_NAME={'google.com':'Google','apple.com':'Apple','password':'Steady Hand ID','phone':'Phone number'};
+const PROV_NAME={'google.com':'Google','apple.com':'Apple','twitter.com':'X','password':'Steady Hand ID','phone':'Phone number'};
 function syncAccountFromBackend(){
  const b=BB(); if(!b||!b.state||b.state.mode!=='live') return false;
  const st=b.state;
@@ -1539,9 +1542,9 @@ function syncAccountFromBackend(){
  return true;
 }
 async function refreshIdNum(){
- try{ const n=BB()&&await BB().getIdNumber(); if(n){ S.account.idNum=n; save(); render(); } }catch(e){}
+ try{ const n=BB()&&await BB().getIdNumber(); if(n){ S.account.idNum=n; S.account.idLive=true; save(); softRender34(['settings']); } }catch(e){} finally{ idLoading34=false; if(curRoute().name==='settings') softRender34(['settings']); }
 }
-window.addEventListener('bangle-backend-ready',()=>{ if(syncAccountFromBackend()){ save(); render(); refreshIdNum(); } pullLiveState(); });
+window.addEventListener('bangle-backend-ready',()=>{ if(syncAccountFromBackend()){ save(); softRender34(); refreshIdNum(); } else { idLoading34=false; softRender34(['settings']); } pullLiveState(); });
 
 const emailFormHtml=(mode)=>'<div class="shid-email" style="margin-top:12px;text-align:left">'
  +'<div class="field"><label for="shidEmail">Email</label><input id="shidEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>'
@@ -1556,7 +1559,7 @@ const emailFormHtml=(mode)=>'<div class="shid-email" style="margin-top:12px;text
    Sign in is the first thing after the intro logos and how-to. Four equal ways in:
    Continue with phone number (phone + 6-digit text code), Apple, Google, Steady Hand ID.
    No guest dating: there is no "Continue as guest". Settings -> Account is for Connected accounts. */
-const PROV_IDS={'Phone number':'phone','Apple':'apple.com','Google':'google.com','Steady Hand ID':'password'};
+const PROV_IDS={'Phone number':'phone','Apple':'apple.com','X':'twitter.com','Google':'google.com','Steady Hand ID':'password'};
 const PHONE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>';
 const SI={panel:null,step:'number',num:'',emailMode:'signin',link:null,confirm:null,busy:false};
 const siPreview=()=>!!curRoute().q.preview && S.signedUp && S.account.signedIn;
@@ -1576,6 +1579,7 @@ function signInStackHtml(){
   ${SI.panel==='phone'?phonePanelHtml('signin'):''}
   <button type="button" class="auth-btn auth-btn-apple" data-a="signInProvider" data-v="Apple">${APPLE_SVG}<span>Sign in with Apple</span></button>
   <button type="button" class="auth-btn auth-btn-google" data-a="signInProvider" data-v="Google">${GOOGLE_SVG}<span>Sign in with Google</span></button>
+  <button type="button" class="auth-btn auth-btn-x" data-a="signInProvider" data-v="X">${X_SVG}<span>Sign in with X</span></button>
   <button type="button" class="shid-btn" data-a="signInProvider" data-v="Steady Hand ID"><img class="shid-btn__icon" src="assets/shid/sha-id-hand-white.svg" alt="" aria-hidden="true"><span>Sign in with Steady Hand ID</span></button>
   ${SI.panel==='email'?emailFormHtml(SI.emailMode):''}
  </div>`;
@@ -1618,11 +1622,12 @@ function frontSignInHtml(q){
   ${preview?`<button type="button" class="btn sec mt8" data-a="previewDone">Back to Settings</button>`:''}
  </div>`;
 }
-function rerenderSignIn(){ const y=$('#view').scrollTop; render(); $('#view').scrollTop=y; }
+function rerenderSignIn(){ if(SI.sheet&&$('#layer .signin34')){ openSignInSheet34(); return; } const y=$('#view').scrollTop; render(); $('#view').scrollTop=y; }
 const phoneErr=msg=>{ const e=$('#phoneErr'); if(e) e.textContent=msg||''; };
 
 /* where to go after signing in from the front door */
 function enterAfterSignIn(label,demo){
+ if(SI.sheet&&S.signedUp){ finishSheetSignIn34(label,demo); return; }
  const firstTime=!S.account.everSignedIn;
  S.account={...S.account,signedIn:true,provider:label,everSignedIn:true};
  const L=linkedList(); if(!L.includes(label)) L.push(label);
@@ -1680,18 +1685,18 @@ ACT.phoneVerify=async()=>{
 /* ---------- Connected accounts (Settings -> Account -> Manage) ---------- */
 function connectedSheetHtml(){
  const L=linkedList();
- const rows=['Phone number','Apple','Google','Steady Hand ID'].map(m=>{
+ const rows=['Phone number','Apple','Google','X','Steady Hand ID'].map(m=>{
   const on=L.includes(m);
   const detail=m==='Phone number'&&on&&S.phone?`<span class="s">${esc(S.phone)}</span>`:'';
-  return `<div class="li conn-row"><span class="conn-ic" aria-hidden="true">${m==='Apple'?APPLE_SVG:m==='Google'?GOOGLE_SVG:m==='Phone number'?PHONE_SVG:`<img src="assets/shid/sha-id-hand-white.svg" alt="" style="width:24px;height:24px;background:#1FA7B8;border-radius:7px;padding:2px">`}</span><span class="t">${m}${detail}</span>${on?`<span class="acct-pill in">Connected</span>`:`<button type="button" class="acct-btn" data-a="connectMethod" data-v="${m}">Connect</button>`}</div>`;
+  return `<div class="li conn-row"><span class="conn-ic" aria-hidden="true">${m==='Apple'?APPLE_SVG:m==='Google'?GOOGLE_SVG:m==='X'?X_SVG:m==='Phone number'?PHONE_SVG:`<img src="assets/shid/sha-id-hand-white.svg" alt="" style="width:24px;height:24px;background:#1FA7B8;border-radius:7px;padding:2px">`}</span><span class="t">${m}${detail}</span>${on?`<span class="acct-pill in">Connected</span>`:`<button type="button" class="acct-btn" data-a="connectMethod" data-v="${m}">Connect</button>`}</div>`;
  }).join('');
  const phoneLink=SI.link==='Phone number'&&SI.panel==='phone'?phonePanelHtml('link'):'';
  const emailLink=SI.link==='Steady Hand ID'?emailFormHtml('link'):'';
  return '<h2>Connected accounts</h2><p class="sub small" style="margin:4px 0 10px">Sign-in methods connected to your Bangle account. Connect another so you can always get back in.</p>'
-  +'<div class="list"><div class="li"><span class="t">Account ID</span><span class="v">ID #'+S.account.idNum+'</span></div><div class="li"><span class="t">Status</span><span class="v">Signed in · '+esc(S.account.provider||'Account')+'</span></div></div>'
+  +'<div class="list"><div class="li"><span class="t">Account ID</span><span class="v">'+idLabel34()+'</span></div><div class="li"><span class="t">Status</span><span class="v">Signed in · '+esc(S.account.provider||'Account')+'</span></div></div>'
   +'<div class="label g" style="margin:12px 4px 6px">SIGN-IN METHODS</div><div class="list conn-list">'+rows+'</div>'
   +phoneLink+emailLink
-  +'<p class="sub tiny" style="margin:12px 4px 0">Sign out, Take a break, Pause account and Delete account are in Settings, under Account actions.</p><button type="button" class="btn quiet mt8" data-a="sheetclose">Close</button>';
+  +'<p class="sub tiny" style="margin:12px 4px 0">Sign out, Take a break and Pause account are in Settings, under Account actions.</p><button type="button" class="btn quiet mt8 acct-del" data-a="askDeleteAccount">Delete my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Close</button>';
 }
 function openConnectedSheet(){ openSheet(connectedSheetHtml()); }
 ACT.connectMethod=async m=>{
@@ -1699,7 +1704,7 @@ ACT.connectMethod=async m=>{
  if(m==='Phone number'){ SI.link='Phone number'; SI.panel='phone'; SI.step='number'; SI.num=''; openConnectedSheet(); return; }
  if(m==='Steady Hand ID'){ SI.link='Steady Hand ID'; SI.panel=null; openConnectedSheet(); return; }
  if(bbLive()){
-  const r=m==='Apple'?await BB().signInWithApple():await BB().signInWithGoogle();
+  const r=await BB().connectProvider(m);
   if(!(r&&r.ok)){ toast((r&&r.message)||('Could not connect '+m+'.')); return; }
  }
  linkedList().push(m); save();
@@ -1746,7 +1751,7 @@ ACT.signInProvider=async prov=>{
  if(prov==='Steady Hand ID'){ SI.panel=SI.panel==='email'?null:'email'; SI.emailMode='signin'; rerenderSignIn(); return; }
  if(!bbLive()){ enterAfterSignIn(prov,true); return; }
  toast('Opening '+prov+'...');
- const r=prov==='Apple'?await BB().signInWithApple():await BB().signInWithGoogle();
+ const r=await providerSignIn34(prov);
  handleAuthResult(r,prov);
 };
 ACT.shidSignIn=async()=>{
@@ -1792,7 +1797,7 @@ ACT.confirmDeleteAccount=async()=>{
   if(r.needsReauth){ closeSheet(()=>toast('For safety, please sign in again, then delete your account.')); return; }
   if(!r.ok){ closeSheet(()=>toast(r.message||'Could not delete the account. Please try again.')); return; }
  }
- S.account={signedIn:false,provider:'',live:false,linked:[],everSignedIn:false,idNum:Math.floor(100000+Math.random()*900000)};
+ S.account={signedIn:false,provider:'',live:false,linked:[],everSignedIn:false,idNum:1};
  S.signedUp=false;
  S.acctStatus={status:'active',breakLen:'',breakUntil:0,awayNote:'',pausedAt:0,pausePaidBand:false};
  save();
@@ -2004,7 +2009,7 @@ ACT.promptPick=v=>{ S._pp=v; const voice=v==='v'; const cur=voice?(S.me.voice&&S
  const used=voice?[]:S.me.prompts.map(p=>p[0]).filter(x=>x!==cur);
  openSheet(`<h2>${voice?'Pick a voice prompt':'Pick a prompt'}</h2><p class="sub small" style="margin:0 0 8px">${voice?'You record your answer, up to 30 seconds.':'You write your answer next.'}</p><div class="plist">${PROMPTS.map(x=>`<button class="ropt${x===cur?' on':''}" data-a="promptSet" data-v="${esc(x)}" ${used.includes(x)?'disabled':''}><span class="rad${x===cur?' on':''}"></span>${esc(x)}${used.includes(x)?' <span class="tiny sub">(already used)</span>':''}</button>`).join('')}</div>
  <div class="field mt8"><label for="ownp">Write your own</label><input id="ownp" type="text" maxlength="60" data-in="ownPrompt" value="" placeholder="Like: The best taco in Detroit is"></div><button class="btn sec" data-a="promptOwn">Use my own prompt</button><button class="btn quiet mt8" data-a="sheetclose">Cancel</button>`); };
-function applyPrompt(x){ const v=S._pp; if(v==='v'){ S.me.voice={prompt:x,sec:(S.me.voice&&S.me.voice.sec)||12}; } else { const i=v.split('|')[1]; if(i==='new'){ if(S.me.prompts.length<3) S.me.prompts.push([x,'']); } else S.me.prompts[+i][0]=x; } save(); closeSheet(()=>{ render(); setTimeout(()=>toast(v==='v'?'Voice prompt set. The test build plays a sample.':'Prompt set. Now write your answer.'),60); }); }
+function applyPrompt(x){ const v=S._pp; if(v==='v'){ S.me.voice=Object.assign({},S.me.voice||{},{prompt:x,sec:(S.me.voice&&S.me.voice.sec)||12}); } else { const i=v.split('|')[1]; if(i==='new'){ if(S.me.prompts.length<3) S.me.prompts.push([x,'']); } else S.me.prompts[+i][0]=x; } save(); closeSheet(()=>{ render(); setTimeout(()=>toast(v==='v'?'Voice prompt set. Tap Record to add your voice.':'Prompt set. Now write your answer.'),60); }); }
 ACT.promptSet=x=>applyPrompt(x);
 ACT.promptOwn=()=>{ const t=(S._ownP||'').trim(); if(t.length<3){ toast('Type your own prompt first.'); return; } S._ownP=''; applyPrompt(t); };
 ACT.moreFilters=()=>{ S._moreF=!S._moreF; render(); };
@@ -2145,7 +2150,7 @@ SCR.events=()=>{ const s=evS(); const list=EVENTS.filter(e=>e.tab===s.tab); cons
   +'<p class="center sub tiny" style="margin-top:10px">Preview with sample events and sample people.</p></div>'}; };
 SCR.event=a=>{ const e=EV(a[0]); if(!e) return {redirect:'#/events'}; const s=evS(); const past=e.tab==='past'; const me=!!s.checked[e.id];
  const ids=e.going.filter(id=>!S.blocked.includes(id));
- const tile=(id,you)=>{ const p=you?null:P(id); const name=you?S.me.name:p.name, age=you?S.me.age:p.age; const img=you?'img/'+(S.me.photos[0]||'marcus')+'.jpg':p.photo;
+ const tile=(id,you)=>{ const p=you?null:P(id); const name=you?S.me.name:p.name, age=you?S.me.age:p.age; const img=you?photoUrl(S.me.photos[0]||'marcus'):p.photo;
   return '<div class="evp'+(you?' you':'')+'"'+(you?'':' data-a="go" data-v="#/profile/'+id+'" role="button" tabindex="0"')+'><div class="evph" style="background-image:url('+img+')">'+(you?'<span class="evyou">You</span>':((past||me)?'<span class="evck">Checked in</span>':''))+'</div><div class="evpn"><b>'+esc(name)+', '+age+'</b>'+(you?'':vb())+'</div></div>'; };
  const ci=past||me;
  return {tab:'explore',html:topbar('Event','#/events','<span class="sp"></span>'+evHeart(e).replace('class="evheart','class="evheart top'))+'<div class="evhero" style="background:'+e.bg+'">'+(e.stamp?'<img src="img/wrist-stamp.png" alt="Wrist Stamp">':'<span class="evavs big">'+e.going.slice(0,3).map(x=>'<i style="background-image:url(img/'+x+'.jpg)"></i>').join('')+'</span>')+'</div>'
@@ -2287,11 +2292,11 @@ function icPoll(p){
  }).join('')+(ok?'<div class="tiny sub mt4">Tap an answer. It goes out with your Like.</div>':'')+'</section>';
 }
 function icWyr(p){
- const c=ic27(p); if(!c) return ''; const a=ansOf(p.id), ok=canAnswer(p);
+ const c=ic27(p); if(!c||!c.wyr) return ''; const a=ansOf(p.id), ok=canAnswer(p);
  return '<section class="psec icard wyr" data-ic="wyr"><div class="ick">Would you rather</div><div class="wyrrow">'+c.wyr.map((o,i)=>'<button class="wyro'+(a.wyr===i?' on':'')+'" '+(ok?'data-a="icPick" data-v="'+p.id+'|wyr|'+i+'"':'')+' aria-pressed="'+(a.wyr===i)+'"><span class="wyrl">'+(i?'B':'A')+'</span><span>'+esc(o)+'</span></button>'+(i===0?'<span class="wyror">or</span>':'')).join('')+'</div></section>';
 }
 function icTtl(p){
- const c=ic27(p); if(!c) return ''; const a=ansOf(p.id), ok=canAnswer(p); const matched=!ok;
+ const c=ic27(p); if(!c||!c.ttl) return ''; const a=ansOf(p.id), ok=canAnswer(p); const matched=!ok;
  return '<section class="psec icard ttl" data-ic="ttl"><div class="ick">Two truths and a lie</div><div class="icsub">'+(matched?'Here is the lie.':'Tap the one you think is the lie.')+'</div>'+c.ttl.map((o,i)=>{
   let cls='', tag='';
   if(matched){ if(i===c.lie){ cls=' reveal'; tag='<span class="ictag">The lie</span>'; } if(a.ttl===i) tag+='<span class="ictag me">Your pick</span>'; }
@@ -2300,7 +2305,7 @@ function icTtl(p){
  }).join('')+(matched?'':lockNote(p.id,'ttl'))+'</section>';
 }
 function icHot(p){
- const c=ic27(p); if(!c) return ''; const a=ansOf(p.id), ok=canAnswer(p);
+ const c=ic27(p); if(!c||!c.hot) return ''; const a=ansOf(p.id), ok=canAnswer(p);
  return '<section class="psec icard hot" data-ic="hot"><div class="ick">Hot take</div><div class="hotq">“'+esc(c.hot)+'”</div><div class="hotrow">'+[['agree','Agree'],['disagree','Disagree'],['debate','Debate me']].map(([k,l])=>'<button class="hoto'+(a.hot===k?' on':'')+'" '+(ok?'data-a="icPick" data-v="'+p.id+'|hot|'+k+'"':'')+' aria-pressed="'+(a.hot===k)+'">'+l+'</button>').join('')+'</div></section>';
 }
 function icVibe(p){
@@ -2315,7 +2320,7 @@ function icVibe(p){
  +(ok&&!locked?'<div class="tiny sub mt4">Slide to your number, then tap Lock in. It goes out with your Like.</div>':'')+'</section>';
 }
 function icGuess(p){
- const c=ic27(p); if(!c) return ''; const a=ansOf(p.id), ok=canAnswer(p); const matched=!ok;
+ const c=ic27(p); if(!c||!c.guess) return ''; const a=ansOf(p.id), ok=canAnswer(p); const matched=!ok;
  return '<section class="psec icard guess" data-ic="guess"><div class="ick">Guess my #1</div><div class="icsub">'+esc(c.guess.q)+'</div>'+c.guess.items.map((o,i)=>{
   let cls='', tag='';
   if(matched){ if(i===c.guess.top){ cls=' reveal'; tag='<span class="ictag">Their #1</span>'; } if(a.guess===i) tag+='<span class="ictag me">Your pick</span>'; }
@@ -2345,7 +2350,7 @@ ACT.promptLike=v=>{ const [id,i]=v.split('|'); const p=P(id); if(!canAnswer(p)) 
 /* ---------- full profile of a person: same locked top + movable sections, now with the new interactive cards ---------- */
 const _photoSlot27=photoSlot;
 photoSlot=function(p,isMe,i,matched){
- if(isMe||i>2) return _photoSlot27(p,isMe,i,matched);
+ if(isMe||(i>2&&!(p.livePhotos&&p.livePhotos.length))) return _photoSlot27(p,isMe,i,matched);
  const cap=(p.captions||[])[i-1]||''; const on=((((S.ans||{})[p.id])||{}).photos||[]).includes(i);
  return '<figure class="pphoto"><div class="pimg" style="'+bgPhoto(p,i)+'"></div>'+recentPill(p,'onphoto')+(cap?'<figcaption>'+esc(cap)+'</figcaption>':'')+(matched?'':'<button class="plike'+(on?' on':'')+'" data-a="photoPick" data-v="'+p.id+'|'+i+'" aria-pressed="'+on+'" aria-label="Like this photo of '+esc(p.name)+'">'+svg('heart','fill="currentColor"')+'</button>')+'</figure>';
 };
@@ -2382,10 +2387,14 @@ profileBody=function(p,isMe){
  M.friends=fr.length?'<section class="psec friendsc"><div class="row" style="margin:2px 2px 10px"><h2 class="sp">From friends</h2><span class="small sub">'+fr.length+' of 5 shown</span></div>'+fr.map((x,i)=>{ const first=x.n.split(' ')[0]; const lab=x.web?'<span class="tchip webf">Friend, not on Bangle</span>':(x.v?'<span class="tchip verified">'+svg('check','stroke-width="3"')+'Verified</span>':'<span class="tchip free">Not verified</span>'); return '<div class="note'+(i%2?' alt':'')+'"><div class="notet">'+esc(x.t)+'</div><div class="notesig">— '+esc(x.rel?first+', '+lc(x.rel):x.n)+'</div><div class="notelab">'+lab+'</div></div>'; }).join('')+'<div class="center small sub" style="margin:4px 0 10px">Written by friends. '+esc(p.name)+' chose to show these.</div><div class="center"><button class="small" style="color:#D5283A;padding:6px" data-a="reportOpen" data-v="'+p.id+'">Report a statement</button></div></section>':'';
  /* new interactive cards (Dec 22 2026) */
  M.wyr=icWyr(p); M.ttl=icTtl(p); M.hot=icHot(p); M.vibe=icVibe(p); M.guess=icGuess(p);
- const base=isMe?(S.me.order||ORDER_KEYS):ORDER_KEYS;
+ const base=isMe?(S.me.order||ORDER_KEYS):(p.live&&Array.isArray(p.order)&&p.order.length?p.order:ORDER_KEYS);
  const order=[]; base.forEach(k=>{ order.push(k); if(k==='poll') order.push('wyr','ttl','hot','vibe','guess'); });
  ['wyr','ttl','hot','vibe','guess'].forEach(k=>{ if(!order.includes(k)) order.push(k); });
- const nPh=3; let next=1; const ph=()=>{ if(next>=nPh) return ''; return photoSlot(p,false,next++,matched); };
+ const nPh=p.livePhotos&&p.livePhotos.length?p.livePhotos.length:3;
+ if(p.live){ const ph0=()=>{ if(next>=nPh) return ''; return photoSlot(p,false,next++,matched); }; let next=1;
+  const ALL=Object.assign({},L,M); delete ALL.band; delete ALL.basics; const out=[L.band,L.basics,ph0()]; let n=0;
+  order.forEach(k=>{ if(ALL[k]){ out.push(ALL[k]); n++; if(n%2===0) out.push(ph0()); } });
+  while(next<nPh) out.push(ph0()); return out.join(''); } let next=1; const ph=()=>{ if(next>=nPh) return ''; return photoSlot(p,false,next++,matched); };
  const top=[L.band,L.about,L.basics,ph(),L.background,L.lifestyle,L.family,L.interests,ph()];
  const moved=[]; order.forEach(k=>{ if(M[k]){ moved.push(M[k]); if(moved.length%2===0) moved.push(ph()); } });
  let rest=''; while(next<nPh) rest+=ph();
@@ -3431,4 +3440,609 @@ function ordEnd33(e){
 document.addEventListener('pointerup',ordEnd33);
 document.addEventListener('pointercancel',ordEnd33);
 
+
+/* ===================== v=34 (Dec 27 2026): Phase 3 Milestone 1 ===================== */
+/* Background refreshes never close an open sheet and never interrupt typing (render() already waits while typing). */
+var softPending34=false;
+function softRender34(only){
+ const r=curRoute();
+ if(only&&!only.includes(r.name)) return;
+ if(sheetOpen||(typeof vrec34!=='undefined'&&vrec34&&vrec34.state==='rec')){ softPending34=true; return; }
+ softPending34=false; render();
+}
+window.addEventListener('popstate',()=>{ setTimeout(()=>{ if(softPending34&&!sheetOpen) softRender34(); },120); });
+
+/* ---------- 1. Account row + Sign in sheet ---------- */
+var idLoading34=true;
+function idLabel34(){
+ const a=S.account||{};
+ if(idLoading34!==false&&window.BANGLE_LIVE_BACKEND===true&&!window.BangleBackendState&&a.live) return 'Loading your ID...';
+ const n=a.idLive&&a.idNum?a.idNum:1;
+ return 'ID #'+String(n).replace(/\D/g,'').padStart(9,'0');
+}
+function acctIn34(){ const a=S.account||{}; if(bbSignedIn()) return true; return !!(a.signedIn&&a.demoSigned&&!bbLive()); }
+function providerSignIn34(prov){ const B=BB(); return prov==='Apple'?B.signInWithApple():prov==='X'?B.signInWithX():B.signInWithGoogle(); }
+function signInSheet34(){
+ const stack=authStackHtml('signInProvider');
+ return '<div class="signin34"><h2>Sign in</h2><p class="sub small" style="margin:4px 0 4px">Sign in to back up your data on all your devices.</p>'
+  +stack+(SI.panel==='email'?emailFormHtml(SI.emailMode):'')
+  +'<button type="button" class="auth-guest" data-a="guest34">Continue as guest</button></div>';
+}
+function openSignInSheet34(){
+ const cur=$('#layer .sheet');
+ if(cur&&cur.querySelector('.signin34')){ cur.innerHTML='<div class="grab"></div>'+signInSheet34(); return; }
+ openSheet(signInSheet34());
+}
+ACT.openSignIn34=()=>{ SI.sheet=true; SI.link=null; SI.panel=null; SI.emailMode='signin'; openSignInSheet34(); };
+ACT.guest34=()=>{ SI.sheet=false; SI.panel=null; closeSheet(()=>toast('You are browsing as a guest. Sign in any time to save your profile online.')); };
+function finishSheetSignIn34(label,demo){
+ SI.sheet=false; SI.panel=null;
+ S.account={...S.account,signedIn:true,provider:label,everSignedIn:true,linked:[label],demoSigned:!!demo};
+ save();
+ closeSheet(()=>{ render(); setTimeout(()=>toast('Signed in with '+label+(demo?' (demo).':'.')),80); });
+ if(!demo) pullLiveState();
+}
+const _enter34=enterAfterSignIn;
+enterAfterSignIn=function(label,demo){ if(!(SI.sheet&&S.signedUp)){ S.account.demoSigned=!!demo; } return _enter34(label,demo); };
+const _finish34=finishSignIn;
+finishSignIn=function(label){ _finish34(label); if(bbSignedIn()) pullLiveState(); };
+window.addEventListener('popstate',()=>{ setTimeout(()=>{ if(SI.sheet&&!$('#layer .signin34')&&!window._bbPending){ SI.sheet=false; SI.panel=null; } },50); });
+window.addEventListener('hashchange',()=>{ SI.sheet=false; });
+const _signOut34=ACT.signOutAccount;
+ACT.signOutAccount=async()=>{ stopLive34(); S.account.idLive=false; S.account.demoSigned=false; return _signOut34(); };
+const _del34=ACT.confirmDeleteAccount;
+ACT.confirmDeleteAccount=async()=>{ stopLive34(); const r=await _del34(); if(bbSignedIn()) pullLiveState(); return r; };
+
+/* ---------- 2. Real photo uploads ---------- */
+const PHOTO_MAX34=9;
+function photoData34(){ if(!S.me.photoData||typeof S.me.photoData!=='object') S.me.photoData={}; return S.me.photoData; }
+function photosTools34(){
+ if(bbSignedIn()||S.me.photos.length>=PHOTO_MAX34) return '';
+ return '<button type="button" class="ph-sample34" data-a="addSamplePhoto34">Add sample photo</button>';
+}
+photosRow=function(){
+ const ph=S.me.photos; const caps=S.me.captions||{}; let h='<div class="photos">';
+ ph.slice(0,PHOTO_MAX34).forEach((n,i)=>{ const c=caps[n]; const capH='<span class="phcap'+(c?'':' add')+'">'+(c?esc(c):'+ Caption')+'</span>';
+  const lab='Photo '+(i+1)+', '+(c?'caption: '+esc(c):'add a caption');
+  h+=n.startsWith('sample')?'<button class="ph sample" data-a="capOpen" data-v="'+esc(n)+'" aria-label="'+lab+'"><span class="nn">'+(i+1)+'</span>'+svg('camera')+capH+'</button>'
+   :'<button class="ph'+(n.startsWith('up-')?' uploaded':'')+'" style="background-image:url('+photoUrl(n)+')" data-a="capOpen" data-v="'+esc(n)+'" aria-label="'+lab+'"><span class="nn">'+(i+1)+'</span>'+capH+'</button>'; });
+ if(ph.length<PHOTO_MAX34) h+='<button class="ph add" data-a="addPhoto" aria-label="Add a photo from your phone">'+svg('plus')+'</button>';
+ return h+'</div>'+photosTools34();
+};
+ACT.addSamplePhoto34=()=>{ if(S.me.photos.length>=PHOTO_MAX34) return; let k=S.me.photos.length+1; while(S.me.photos.includes('sample'+k)) k++; S.me.photos.push('sample'+k); save(); render(); toast('Sample photo added.'); };
+function photoInput34(){
+ let inp=document.getElementById('photoFile34');
+ if(!inp){ inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.multiple=true; inp.id='photoFile34'; inp.hidden=true; inp.setAttribute('aria-hidden','true'); document.body.appendChild(inp);
+  inp.addEventListener('change',()=>{ const files=Array.from(inp.files||[]); inp.value=''; if(files.length) addPhotoFiles34(files); }); }
+ return inp;
+}
+ACT.addPhoto=()=>{ if(S.me.photos.length>=PHOTO_MAX34){ toast('You already have 9 photos.'); return; } photoInput34().click(); };
+function loadImage34(file){
+ return new Promise((res,rej)=>{ const url=URL.createObjectURL(file); const im=new Image();
+  im.onload=()=>res({im,url}); im.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('bad image')); }; im.src=url; });
+}
+async function compressPhoto34(file){
+ const {im,url}=await loadImage34(file);
+ try{
+  let max=900, q=0.78, out='';
+  for(let tries=0;tries<6;tries++){
+   const w0=im.naturalWidth||im.width, h0=im.naturalHeight||im.height; if(!w0||!h0) throw new Error('empty image');
+   const sc=Math.min(1,max/Math.max(w0,h0)); const w=Math.max(1,Math.round(w0*sc)), h=Math.max(1,Math.round(h0*sc));
+   const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const cx=cv.getContext('2d');
+   cx.fillStyle='#fff'; cx.fillRect(0,0,w,h); cx.drawImage(im,0,0,w,h);
+   out=cv.toDataURL('image/jpeg',q);
+   if(out.length*0.75<=150*1024) break;
+   if(q>0.6) q-=0.08; else max=Math.round(max*0.85);
+  }
+  return out;
+ } finally { URL.revokeObjectURL(url); }
+}
+async function addPhotoFiles34(files){
+ let added=0, bad=0;
+ for(const f of files){
+  if(S.me.photos.length>=PHOTO_MAX34){ toast('You can have up to 9 photos.'); break; }
+  if(f.type&&!f.type.startsWith('image/')){ bad++; continue; }
+  try{
+   const data=await compressPhoto34(f);
+   const id='up-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+   photoData34()[id]=data; S.me.photos.push(id);
+   try{ localStorage.setItem(KEY,JSON.stringify(S)); }
+   catch(e){ S.me.photos.pop(); delete photoData34()[id]; toast('This phone is out of space for more photos.'); break; }
+   added++;
+  }catch(e){ bad++; }
+ }
+ save(); render();
+ if(added) toast(added===1?'Photo added.':added+' photos added.');
+ else if(bad) toast("That photo couldn't be opened. Try a different one.");
+}
+const _capOpen34=ACT.capOpen;
+ACT.capOpen=n=>{
+ _capOpen34(n);
+ const sh=$('#layer .sheet'); if(!sh) return;
+ const i=S.me.photos.indexOf(n), len=S.me.photos.length; if(i<0) return;
+ const box=document.createElement('div'); box.className='phctl34';
+ box.innerHTML='<div class="label g" style="margin:14px 0 6px">PHOTO '+(i+1)+' OF '+len+'</div><div class="phctl-row">'
+  +'<button type="button" class="btn sec sm" data-a="photoMove34" data-v="first"'+(i===0?' disabled':'')+'>Move to first</button>'
+  +'<button type="button" class="btn sec sm" data-a="photoMove34" data-v="-1"'+(i===0?' disabled':'')+'>Move left</button>'
+  +'<button type="button" class="btn sec sm" data-a="photoMove34" data-v="1"'+(i===len-1?' disabled':'')+'>Move right</button>'
+  +'<button type="button" class="btn quiet sm phdel34" data-a="photoRemove34">Remove photo</button></div>';
+ sh.appendChild(box);
+};
+ACT.photoMove34=d=>{
+ const ph=S.me.photos, i=ph.indexOf(S._capFor); if(i<0) return;
+ const j=d==='first'?0:i+(+d); if(j<0||j>=ph.length||j===i) return;
+ const [n]=ph.splice(i,1); ph.splice(j,0,n); save(); vibe(6);
+ closeSheet(()=>{ render(); setTimeout(()=>toast(j===0?'Moved to first.':'Moved to photo '+(j+1)+'.'),60); });
+};
+ACT.photoRemove34=()=>{
+ const n=S._capFor, ph=S.me.photos, i=ph.indexOf(n); if(i<0) return;
+ const data=photoData34()[n], cap=(S.me.captions||{})[n];
+ ph.splice(i,1); delete photoData34()[n]; if(S.me.captions) delete S.me.captions[n]; save();
+ closeSheet(()=>{ render(); setTimeout(()=>toast('Photo removed.',{action:'Undo',ms:5000,fn:()=>{ if(S.me.photos.length>=PHOTO_MAX34) return; S.me.photos.splice(Math.min(i,S.me.photos.length),0,n); if(data) photoData34()[n]=data; if(cap){ S.me.captions=S.me.captions||{}; S.me.captions[n]=cap; } save(); render(); }}),60); });
+};
+const _photos34=SCR.photos;
+SCR.photos=()=>{ const out=_photos34(); if(out&&out.html) out.html=out.html.replace('<div class="label g">YOUR PHOTOS</div>','<div class="label g">YOUR PHOTOS</div><p class="sub tiny mt4" style="margin-bottom:0">Tap + to add a photo from your phone. Tap a photo to move or remove it.</p>'); return out; };
+
+/* ---------- 3. Real 30-second voice prompt recording ---------- */
+var vrec34={state:'idle',stream:null,rec:null,chunks:[],t0:0,tick:null,draft:null,draftSec:0,msg:'',secs:0};
+const VMAX34=30;
+function vfmt34(n){ return '0:'+String(Math.max(0,Math.min(59,Math.floor(n)))).padStart(2,'0'); }
+function vrecHtml34(){
+ const V=vrec34||{state:'idle'}; const v=S.me.voice||{};
+ const msg=V.msg?'<div class="vrec-msg" role="alert">'+esc(V.msg)+'</div>':'';
+ if(V.state==='rec') return '<div class="vrec on"><div class="vrec-top"><span class="vrec-dot" aria-hidden="true"></span><b>Recording</b><span class="sp"></span><span class="vrec-time" id="vrecTime">'+vfmt34(V.secs)+' / 0:30</span></div><div class="vrec-bar"><i id="vrecBar" style="width:'+(V.secs/VMAX34*100)+'%"></i></div><div class="vrec-btns"><button type="button" class="btn sm danger" data-a="vrecStop34">Stop</button></div></div>';
+ if(V.state==='wait') return '<div class="vrec"><div class="sub small">Asking for your microphone…</div></div>';
+ if(V.state==='draft') return '<div class="vrec"><div class="vrec-top"><b>New recording</b><span class="sp"></span><span class="vrec-time">'+vfmt34(V.draftSec)+' / 0:30</span></div><div class="vrec-btns"><button type="button" class="btn sec sm" data-a="vrecPlay34" data-v="draft">Play back</button><button type="button" class="btn sec sm" data-a="vrecStart34">Re-record</button><button type="button" class="btn sm" data-a="vrecSave34">Save</button></div>'+msg+'</div>';
+ if(v.audio) return '<div class="vrec"><div class="vrec-top"><b>Your recording</b><span class="sp"></span><span class="vrec-time">'+vfmt34(v.sec)+' / 0:30</span></div><div class="vrec-btns"><button type="button" class="btn sec sm" data-a="vrecPlay34" data-v="saved">Play back</button><button type="button" class="btn sec sm" data-a="vrecStart34">Re-record</button></div>'+msg+'</div>';
+ return '<div class="vrec"><div class="vrec-top"><span class="sub small">Record your answer, up to 30 seconds.</span><span class="sp"></span><span class="vrec-time">0:00 / 0:30</span></div><div class="vrec-btns"><button type="button" class="btn sm" data-a="vrecStart34">'+svg('mic','style="width:16px;height:16px;margin-right:6px"')+'Record</button></div>'+msg+'</div>';
+}
+function vrecPaint34(){ const el=$('#vrec34'); if(el) el.innerHTML=vrecHtml34(); }
+function vrecRelease34(){ const V=vrec34; clearInterval(V.tick); V.tick=null; if(V.stream){ V.stream.getTracks().forEach(t=>{ try{ t.stop(); }catch(e){} }); V.stream=null; } }
+function vrecFail34(msg){ vrecRelease34(); vrec34.state=vrec34.draft?'draft':'idle'; vrec34.msg=msg; vrecPaint34(); }
+function blobToData34(b){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result)); r.onerror=()=>rej(r.error); r.readAsDataURL(b); }); }
+ACT.vrecStart34=async()=>{
+ const V=vrec34; if(V.state==='rec'||V.state==='wait') return;
+ stopVoiceAudio34(); V.msg='';
+ const md=navigator.mediaDevices;
+ if(!md||!md.getUserMedia||typeof window.MediaRecorder!=='function'){ vrecFail34("This device can't record audio here. Your voice prompt will play a sample for now."); return; }
+ V.state='wait'; vrecPaint34();
+ let stream;
+ try{ stream=await md.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}}); }
+ catch(e){ const n=e&&e.name; vrecFail34(n==='NotAllowedError'||n==='SecurityError'?'Microphone access is off. Allow the microphone for Bangle in your settings, then try again.':n==='NotFoundError'?"We couldn't find a microphone on this device.":"We couldn't start the microphone. Please try again."); return; }
+ if(!$('#vrec34')){ stream.getTracks().forEach(t=>t.stop()); V.state='idle'; return; }
+ V.stream=stream;
+ const types=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];
+ const mime=types.find(t=>{ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } });
+ let rec;
+ try{ rec=new MediaRecorder(stream,Object.assign({audioBitsPerSecond:24000},mime?{mimeType:mime}:{})); }
+ catch(e){ try{ rec=new MediaRecorder(stream); }catch(e2){ vrecFail34("This device can't record audio here. Your voice prompt will play a sample for now."); return; } }
+ V.rec=rec; V.chunks=[];
+ rec.ondataavailable=ev=>{ if(ev.data&&ev.data.size) V.chunks.push(ev.data); };
+ rec.onerror=()=>vrecFail34('Recording stopped unexpectedly. Please try again.');
+ rec.onstop=async()=>{
+  const secs=Math.max(1,Math.min(VMAX34,Math.round((Date.now()-V.t0)/1000)));
+  vrecRelease34(); V.rec=null;
+  if(V.cancel){ V.cancel=false; V.state='idle'; return; }
+  const type=rec.mimeType||mime||'audio/webm';
+  const blob=new Blob(V.chunks,{type});
+  if(!blob.size){ vrecFail34("We didn't catch any sound. Please try again."); return; }
+  try{ let d=await blobToData34(blob); if(!d.startsWith('data:audio/')) d=d.replace(/^data:[^,]*,/,'data:audio/webm;base64,');
+   if(d.length>390000){ vrecFail34('That recording is too large. Try a shorter one.'); return; }
+   V.draft=d; V.draftSec=secs; V.state='draft'; V.msg=''; vrecPaint34();
+  }catch(e){ vrecFail34("We couldn't keep that recording. Please try again."); }
+ };
+ try{ rec.start(500); }catch(e){ vrecFail34("We couldn't start recording. Please try again."); return; }
+ V.t0=Date.now(); V.secs=0; V.state='rec'; vrecPaint34();
+ V.tick=setInterval(()=>{ const s=(Date.now()-V.t0)/1000; V.secs=Math.min(VMAX34,s); const t=$('#vrecTime'), b=$('#vrecBar'); if(t) t.textContent=vfmt34(V.secs)+' / 0:30'; if(b) b.style.width=(V.secs/VMAX34*100)+'%'; if(s>=VMAX34) ACT.vrecStop34(); },200);
+};
+ACT.vrecStop34=()=>{ const V=vrec34; clearInterval(V.tick); V.tick=null; if(V.rec&&V.rec.state!=='inactive'){ try{ V.rec.stop(); }catch(e){ vrecFail34('Recording stopped unexpectedly. Please try again.'); } } };
+ACT.vrecSave34=()=>{
+ const V=vrec34; if(!V.draft||!S.me.voice) return;
+ stopVoiceAudio34();
+ S.me.voice=Object.assign({},S.me.voice,{audio:V.draft,sec:V.draftSec});
+ V.draft=null; V.state='idle'; V.msg=''; save(); vrecPaint34(); toast('Voice prompt saved.');
+};
+let voiceAudio34=null, voiceWho34=null;
+function stopVoiceAudio34(){
+ if(voiceAudio34){ try{ voiceAudio34.pause(); }catch(e){} voiceAudio34=null; }
+ if(voiceWho34){ const wv=$('#wv-'+voiceWho34), el=$('#vt-'+voiceWho34); const v=voiceWho34==='me'?S.me.voice:(P(voiceWho34)||{}).voice; if(wv) wv.classList.remove('playing'); if(el&&v) el.textContent=vfmt34(v.sec); voiceWho34=null; }
+}
+function playAudio34(src,onEnd,onTime){
+ stopVoiceAudio34();
+ const a=new Audio(src); voiceAudio34=a;
+ a.onended=()=>{ if(voiceAudio34===a){ stopVoiceAudio34(); onEnd&&onEnd(); } };
+ if(onTime) a.ontimeupdate=()=>onTime(a.currentTime);
+ const p=a.play(); if(p&&p.catch) p.catch(()=>{ if(voiceAudio34===a){ stopVoiceAudio34(); toast("Couldn't play that recording."); } });
+ return a;
+}
+ACT.vrecPlay34=which=>{
+ if(voiceAudio34){ stopVoiceAudio34(); return; }
+ const src=which==='draft'?vrec34.draft:(S.me.voice&&S.me.voice.audio); if(!src) return;
+ playAudio34(src);
+};
+const _playVoice34=ACT.playVoice;
+ACT.playVoice=who=>{
+ const v=who==='me'?S.me.voice:(P(who)||{}).voice; if(!v) return;
+ if(!v.audio){ stopVoiceAudio34(); return _playVoice34(who); }
+ if(_voiceTimer){ clearInterval(_voiceTimer); _voiceTimer=null; }
+ if(voiceWho34===who){ stopVoiceAudio34(); return; }
+ $$('.wave.playing').forEach(w=>w.classList.remove('playing'));
+ playAudio34(v.audio,null,t=>{ const el=$('#vt-'+who); if(el) el.textContent=vfmt34(Math.max(0,Math.ceil((v.sec||0)-t))); });
+ voiceWho34=who; const wv=$('#wv-'+who); if(wv) wv.classList.add('playing');
+};
+const _clearVoice34=ACT.clearVoice;
+ACT.clearVoice=()=>{ stopVoiceAudio34(); if(vrec34.rec){ vrec34.cancel=true; ACT.vrecStop34(); } vrec34.draft=null; vrec34.state='idle'; vrec34.msg=''; _clearVoice34(); };
+window.addEventListener('hashchange',()=>{
+ stopVoiceAudio34();
+ if(location.hash!=='#/edit/addons'){ if(vrec34.rec){ vrec34.cancel=true; ACT.vrecStop34(); } if(vrec34.state!=='draft'){ vrec34.state='idle'; vrec34.msg=''; } }
+});
+/* Me tab: play your own voice prompt */
+const _me34=SCR.me;
+SCR.me=a=>{ const out=_me34(a); if(!out||!out.html||(a&&a[0])) return out; const vb34=voiceBlock(null,true); if(!vb34) return out;
+ const i=out.html.indexOf('<div class="list">'); if(i>=0) out.html=out.html.slice(0,i)+'<div class="mevoice34">'+vb34+'</div>'+out.html.slice(i); return out; };
+
+/* ---------- 4. Live multi-user sync ---------- */
+const DEMO_PEOPLE34=PEOPLE.slice();
+const L34={uid:null,unsubs:[],msgSubs:{},matchOf:{},media:{},likes:{},count:0,city:null,wl:{},cs:{}};
+const isLive34=id=>{ const p=P(id); return !!(p&&p.live); };
+function interactive34(){
+ const out={}; IC31_TYPES.forEach(([t])=>{ const c=ic31Get(t); if(c&&!c.removed) out[t]=clone(c); }); return out;
+}
+liveProfileDoc=function(){
+ const m=S.me||{}, f={...(m.f||{})};
+ const co={...(m.customOther||{})}; if(m.politicsOther&&!co.politics) co.politics=m.politicsOther;
+ const photos=(m.photos||[]).slice(0,9).map(String);
+ const green=(m.green||[]).filter(Boolean).slice(0,3).map(String), red=(m.red||[]).filter(Boolean).slice(0,3).map(String);
+ const prompts=(m.prompts||[]).slice(0,6).filter(p=>Array.isArray(p));
+ const v=m.voice&&m.voice.prompt?{prompt:String(m.voice.prompt).slice(0,80),sec:Math.max(1,Math.min(30,Math.round(+m.voice.sec||12))),hasAudio:!!m.voice.audio}:null;
+ const doc={
+  displayName:String(m.name||'Member').slice(0,40), age:Math.round(+m.age||0), adultConfirmed:true,
+  gender:String(m.gender||''), interestedIn:[...((S.filt&&S.filt.interestedIn&&S.filt.interestedIn.vals)||[])].slice(0,10),
+  city:String(m.city||'').slice(0,80), bio:String(m.bio||'').slice(0,1000),
+  photos, photoCount:photos.length,
+  fields:f, customOther:co, politicsVisible:typeof polShown==='function'?!!polShown():S.me.politicsVisible!==false,
+  prompts:prompts.map(p=>p[0]+' | '+p[1]), promptPairs:prompts.map(p=>({q:String(p[0]||''),a:String(p[1]||'')})),
+  interests:(m.interests||[]).slice(0,10).map(String),
+  greenFlags:green, redFlags:red, flags:{green,red},
+  order:profileOrder(), interactive:interactive34(), voice:v,
+  extras:{nick:m.nick||'', captions:m.captions||{}, plan:m.plan||'', dateIdeas:m.dateIdeas||[], favs:m.favs||{}, causes:m.causes||[]},
+  showOnlineNow:!!S.showOnline, showFoundingBadge:S.showFounding!==false, incognito:!!S.incognito,
+ };
+ return JSON.parse(JSON.stringify(doc));
+};
+window.__bangle.liveProfileDoc=liveProfileDoc;
+function myMedia34(){
+ const out={}; const pd=photoData34();
+ (S.me.photos||[]).forEach(id=>{ if(pd[id]) out[id]=pd[id]; });
+ if(S.me.voice&&S.me.voice.audio) out.voice=S.me.voice.audio;
+ return out;
+}
+async function syncMedia34(){
+ const want=myMedia34();
+ for(const id of Object.keys(want)){
+  if(L34.media[id]===want[id]) continue;
+  const r=await BB().saveMedia(id,id==='voice'?'voice':'photo',want[id]);
+  if(r&&r.ok) L34.media[id]=want[id]; else bbSync.lastError=(r&&(r.message||r.reason))||'media not saved';
+ }
+ for(const id of Object.keys(L34.media)){ if(!want[id]){ const r=await BB().deleteMedia(id); if(r&&r.ok) delete L34.media[id]; } }
+}
+const _push34=pushLiveProfile;
+pushLiveProfile=async function(force){
+ if(!bbSignedIn()) return;
+ if(bbSync.pulledFor!==BB().state.uid||L34.pulling) return;
+ await _push34(force);
+ if(!bbSync.lastError) await syncMedia34();
+};
+const EXTRA34=['nick','captions','order','plan','dateIdeas','favs','causes','voice','poll'];
+function splitProfile34(d){
+ const f={...(d.fields||{})}; const x={...(d.extras||{})};
+ EXTRA34.forEach(k=>{ if(k in f){ if(x[k]===undefined) x[k]=f[k]; delete f[k]; } });
+ const order=Array.isArray(d.order)?d.order:(Array.isArray(x.order)?x.order:ORDER_KEYS.slice());
+ const voice=d.voice!==undefined?d.voice:(x.voice||null);
+ const prompts=Array.isArray(d.promptPairs)?d.promptPairs.map(p=>[p.q||'',p.a||'']):(d.prompts||[]).map(s=>{ const t=String(s); const i=t.indexOf(' | '); return i<0?[t,'']:[t.slice(0,i),t.slice(i+3)]; });
+ const inter=d.interactive||(x.poll?{poll:x.poll}:{});
+ return {f,x,order,voice,prompts,inter};
+}
+function applyMyProfile34(d,media){
+ const {f,x,order,voice,prompts,inter}=splitProfile34(d);
+ const m=S.me; media=media||{};
+ m.name=d.displayName||m.name; m.age=d.age||m.age; m.gender=d.gender||m.gender; m.city=d.city||m.city; m.bio=d.bio||'';
+ m.f=f; m.customOther={...(d.customOther||{})};
+ m.nick=x.nick||''; m.captions={...(x.captions||{})}; m.plan=x.plan||''; m.dateIdeas=(x.dateIdeas||[]).slice(); m.date=m.dateIdeas[0]||'';
+ m.favs=clone(x.favs||{}); m.causes=(x.causes||[]).slice();
+ m.photoData={}; Object.keys(media).forEach(k=>{ if(k.startsWith('up-')) m.photoData[k]=media[k]; });
+ m.photos=(d.photos||[]).filter(id=>!String(id).startsWith('up-')||m.photoData[id]).slice(0,9);
+ m.order=order.slice(); m.prompts=prompts; m.interests=(d.interests||[]).slice();
+ m.green=(d.greenFlags||[]).slice(); m.red=(d.redFlags||[]).slice();
+ m.voice=voice&&voice.prompt?Object.assign({prompt:voice.prompt,sec:voice.sec||12},media.voice?{audio:media.voice}:{}):null;
+ m.icards={}; IC31_TYPES.forEach(([t])=>{ if(inter[t]) m.icards[t]=clone(inter[t]); });
+ m.poll=inter.poll?{q:inter.poll.q,opts:(inter.poll.opts||[]).slice()}:null; if(!inter.poll) m.icards.poll={removed:true};
+ if(inter.dates){ m.dateIdeas=(inter.dates.items||[]).slice(); m.date=m.dateIdeas[0]||''; } else if(d.interactive){ m.dateIdeas=[]; m.date=''; m.icards.dates={removed:true}; }
+ m.politicsVisible=d.politicsVisible!==false;
+ if(Array.isArray(d.interestedIn)&&d.interestedIn.length) S.filt.interestedIn.vals=d.interestedIn.slice();
+ S.showOnline=!!d.showOnlineNow; S.incognito=!!d.incognito;
+ migrate();
+}
+function liveIc34(inter){
+ const c={}; if(!inter) return c;
+ if(inter.poll&&inter.poll.q) c.poll={q:inter.poll.q,opts:(inter.poll.opts||[]).filter(Boolean)};
+ if(inter.wyr&&inter.wyr.a&&inter.wyr.b) c.wyr=[inter.wyr.a,inter.wyr.b];
+ if(inter.ttl&&Array.isArray(inter.ttl.items)){ c.ttl=inter.ttl.items.slice(); c.lie=+inter.ttl.lie||0; }
+ if(inter.hot&&inter.hot.q) c.hot=inter.hot.q;
+ if(inter.vibe&&inter.vibe.q) c.vibe={q:inter.vibe.q,lo:inter.vibe.lo||'',hi:inter.vibe.hi||'',pick:+inter.vibe.pick||5};
+ if(inter.guess&&Array.isArray(inter.guess.items)) c.guess={q:inter.guess.q||'',items:inter.guess.items.slice(),top:+inter.guess.top||0};
+ if(inter.dates&&Array.isArray(inter.dates.items)) c.dates=inter.dates.items.filter(Boolean);
+ return c;
+}
+const safeImg34=s=>typeof s==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s)?s:'';
+const safeAudio34=s=>typeof s==='string'&&/^data:audio\/[a-z0-9.+-]+(;[a-z0-9=.,-]+)*;base64,[A-Za-z0-9+/=]+$/i.test(s)?s:'';
+function livePerson34(d,media){
+ const {f,x,order,voice,prompts,inter}=splitProfile34(d); media=media||{};
+ const ids=(d.photos||[]).map(String); const caps=x.captions||{};
+ const urls=[], capList=[];
+ ids.forEach(id=>{ let u=''; if(id.startsWith('up-')) u=safeImg34(media[id]); else if(/^[a-z0-9-]+$/.test(id)&&!id.startsWith('sample')) u='img/'+id+'.jpg'; if(u){ urls.push(u); capList.push(caps[id]||''); } });
+ if(!urls.length) urls.push('img/icon-violet.png');
+ if(d.politicsVisible===false) delete f.politics;
+ if(d.customOther) f.customOther={...d.customOther};
+ const ic=liveIc34(inter);
+ const p={id:d.uid,live:true,no:1,name:d.displayName||'Member',age:d.age||21,nick:x.nick||'',gender:d.gender||'',dist:0,city:d.city||'',
+  tier:'verified',verified:d.verified===true,reply:false,online:false,likesYou:false,bio:d.bio||'',interests:(d.interests||[]).slice(),job:f.job||'',f,
+  prompts,plan:x.plan||'',green:(d.greenFlags||[]).slice(),red:(d.redFlags||[]).slice(),friends:[],photo:urls[0],livePhotos:urls,captions:capList.slice(1),
+  favs:x.favs||{},causes:x.causes||[],dateIdeas:ic.dates||(x.dateIdeas||[]),poll:ic.poll||null,
+  order:order.filter((k,i,a)=>ORDER_KEYS.includes(k)&&a.indexOf(k)===i).concat(ORDER_KEYS.filter(k=>!order.includes(k))),
+  voice:voice&&voice.prompt?{prompt:voice.prompt,sec:voice.sec||12,audio:safeAudio34(media.voice)||undefined}:null};
+ IC27[p.id]=ic;
+ const lk=L34.likes[p.id]; if(lk) markLiker34(p,lk);
+ return p;
+}
+function markLiker34(p,lk){
+ p.likesYou=true; p.standout=lk.kind==='frontRow'?(lk.note||'Sent you a Front Row'):undefined;
+ const ans=(lk.answers||[]).filter(a=>a&&a.t);
+ if(ans.length){ THEIR27[p.id]={answers:ans}; SPARK_THEM[p.id]={liked:ans[0].t,items:ans.slice(1).map(a=>[a.k,a.t])}; }
+ else { delete THEIR27[p.id]; delete SPARK_THEM[p.id]; }
+}
+function upsertPerson34(p){ const i=PEOPLE.findIndex(q=>q.id===p.id); if(i>=0) PEOPLE[i]=p; else PEOPLE.push(p); return p; }
+async function fetchPerson34(uid,d){
+ if(!d){ const r=await BB().loadProfile(uid); if(!r||!r.ok||!r.profile) return null; d=r.profile; }
+ const needMedia=(d.photos||[]).some(id=>String(id).startsWith('up-'))||(d.voice&&d.voice.hasAudio);
+ let media={}; if(needMedia){ const r=await BB().loadMedia(uid); if(r&&r.ok) media=r.media; }
+ return livePerson34(d,media);
+}
+function stopLive34(){
+ L34.unsubs.forEach(u=>{ try{ u(); }catch(e){} }); L34.unsubs=[];
+ Object.values(L34.msgSubs).forEach(u=>{ try{ u(); }catch(e){} }); L34.msgSubs={};
+ L34.uid=null; L34.wlAll=false; L34.seenInit={}; L34.matchOf={}; L34.media={}; L34.likes={}; L34.count=0; L34.wl={}; L34.cs={};
+ bbSync.pulledFor=null; bbSync.lastProfile=''; bbSync.lastStatus='';
+ PEOPLE.splice(0,PEOPLE.length,...DEMO_PEOPLE34);
+}
+/* Live people only exist after the backend loads; drop stale live ids from the saved state until then. */
+(function cleanStale34(){
+ const known=id=>!!P(id);
+ S.matches=(S.matches||[]).filter(known); S.liked=(S.liked||[]).filter(known); S.passed=(S.passed||[]).filter(known);
+ S.blocked=(S.blocked||[]).filter(known); S.closed=(S.closed||[]).filter(known); S.hist=(S.hist||[]).filter(h=>known(h.id));
+ Object.keys(S.chats||{}).forEach(k=>{ if(!known(k)) delete S.chats[k]; });
+ Object.keys(S.unread||{}).forEach(k=>{ if(!known(k)) delete S.unread[k]; });
+ if(S.so&&Array.isArray(S.so.ids)) S.so.ids=S.so.ids.filter(known);
+})();
+
+const _pull34=pullLiveState;
+pullLiveState=async function(){
+ if(!bbSignedIn()) return;
+ const uid=BB().state.uid; if(L34.uid===uid) return;
+ if(L34.uid) stopLive34();
+ L34.uid=uid; L34.pulling=true;
+ try{
+  const lp=await BB().loadProfile(uid);
+  if(L34.uid!==uid) return;
+  if(lp&&lp.ok&&lp.profile){
+   const mr=await BB().loadMedia(uid); const media=mr&&mr.ok?mr.media:{};
+   L34.media={...media};
+   if(S.account.syncedUid!==uid){ applyMyProfile34(lp.profile,media); bbSync.lastProfile=JSON.stringify(liveProfileDoc()); }
+   else bbSync.lastProfile='';
+   S.account.syncedUid=uid;
+  } else if(lp&&lp.ok){ S.account.syncedUid=uid; }
+  L34.pulling=false;
+  if(lp&&lp.ok&&!lp.profile){ await pushLiveProfile(true); }
+  bbSync.pulledFor=null;
+  const keep=bbSync.lastProfile;
+  await _pull34();
+  bbSync.lastProfile=keep;
+  scheduleLiveSync();
+  await startLive34(uid);
+ }catch(e){ L34.pulling=false; bbSync.lastError=String(e&&e.message||e); }
+};
+async function startLive34(uid){
+ const feed=await BB().queryDiscoverFeed({limit:40});
+ if(L34.uid!==uid) return;
+ const docs=(feed&&feed.ok&&feed.profiles)||[];
+ const people=(await Promise.all(docs.map(d=>fetchPerson34(d.uid,d).catch(()=>null)))).filter(Boolean);
+ if(L34.uid!==uid) return;
+ L34.count=people.length;
+ PEOPLE.splice(0,PEOPLE.length,...people,...(people.length<5?DEMO_PEOPLE34:DEMO_PEOPLE34.filter(p=>S.matches.includes(p.id))));
+ L34.unsubs.push(BB().subscribeIncomingLikes(async list=>{
+  if(L34.uid!==uid) return;
+  const next={}; list.forEach(l=>{ next[l.fromUid]=l; });
+  Object.keys(L34.likes).forEach(id=>{ if(!next[id]){ const p=P(id); if(p&&p.live){ p.likesYou=false; p.standout=undefined; } } });
+  L34.likes=next;
+  for(const id of Object.keys(next)){ let p=P(id); if(!p){ p=await fetchPerson34(id); if(p&&L34.uid===uid) upsertPerson34(p); } if(p&&p.live) markLiker34(p,next[id]); }
+  softRender34(['likes','discover']);
+ }));
+ L34.unsubs.push(BB().subscribeMatches(async list=>{
+  if(L34.uid!==uid) return;
+  const active=new Set();
+  for(const mt of list){
+   const other=(mt.members||[]).find(x=>x!==uid); if(!other) continue;
+   active.add(other); L34.matchOf[other]=mt.id;
+   let p=P(other); if(!p){ p=await fetchPerson34(other); if(L34.uid!==uid) return; if(!p) continue; upsertPerson34(p); }
+   if(!S.matches.includes(other)){ S.matches.push(other); S.liked=S.liked.filter(x=>x!==other); }
+   S.chats[other]=S.chats[other]||[];
+   if(!L34.msgSubs[other]) L34.msgSubs[other]=BB().subscribeMessages(mt.id,msgs=>onLiveMsgs34(other,msgs));
+  }
+  Object.keys(L34.matchOf).forEach(id=>{ if(!active.has(id)){ if(L34.msgSubs[id]){ L34.msgSubs[id](); delete L34.msgSubs[id]; } delete L34.matchOf[id]; S.matches=S.matches.filter(x=>x!==id); } });
+  save(); softRender34(['chats','likes','discover']);
+ }));
+ await loadCounters34();
+ softRender34(['discover','likes','chats','me','explore','settings','standouts','edit','preview','photos']);
+}
+function msgTime34(ts){ const d=ts&&ts.toDate?ts.toDate():new Date(); let h=d.getHours(); const m=d.getMinutes(), ap=h>=12?'PM':'AM'; h=h%12||12; return h+':'+String(m).padStart(2,'0')+' '+ap; }
+function onLiveMsgs34(id,msgs){
+ const me=L34.uid; if(!me) return;
+ const old=S.chats[id]||[]; const oldIds=new Set(old.filter(m=>m.mid).map(m=>m.mid));
+ const local=old.filter(m=>!m.mid&&m.k);
+ const pending=old.filter(m=>m.pending);
+ const next=msgs.map(d=>{
+  const rx={}; Object.keys(d.reactions||{}).forEach(u=>{ rx[u===me?'me':id]=d.reactions[u]; });
+  const o={f:d.senderUid===me?'me':id,t:d.text||'',at:msgTime34(d.createdAt),mid:d.id,rx};
+  if(d.type==='goodbye'){ o.k='sys'; }
+  return o;
+ });
+ const fresh=next.filter(m=>m.f===id&&!oldIds.has(m.mid));
+ const r=curRoute(); const open=r.name==='chat'&&r.args[0]===id;
+ S.chats[id]=next.concat(pending.filter(pm=>!next.some(n=>n.f==='me'&&n.t===pm.t&&!oldIds.has(n.mid))),local);
+ if(fresh.length&&!open&&L34.seenInit&&L34.seenInit[id]) S.unread[id]=(S.unread[id]||0)+fresh.length;
+ L34.seenInit=L34.seenInit||{}; L34.seenInit[id]=true;
+ if(open){ rxKeep(()=>refreshMsgs(id)); if(fresh.length){ const el=$('#msgs'); if(el) el.scrollTop=el.scrollHeight; } }
+ else softRender34(['chats']);
+}
+const _doLike34=doLike;
+doLike=function(id,note){
+ const p=P(id); if(!p||!p.live||!bbSignedIn()) return _doLike34(id,note);
+ if(!isVer()&&S.likesToday>=likeCap()){ likeLimitSheet(); return 'limit'; }
+ v27S();
+ const a=ansCount(id)&&canAnswer(p)?clone(ansOf(id)):null;
+ const lines=a?bundleLines(p,a,false).map(l=>({k:l.k,t:l.t})):[];
+ if(a) S.myBundle[id]=a;
+ delete S.ans[id]; trayReview=false;
+ S.likesToday++; if(!S.liked.includes(id)) S.liked.push(id); S.hist.push({t:'like',id}); save(); vibe(25);
+ const kind=note?'frontRow':'like';
+ if(curRoute().name==='discover') renderDeck(); else afterListAct(note?'Front Row sent to '+p.name+' ★':'Liked '+p.name+'. If they like you back, it\'s a match.');
+ if(note&&curRoute().name==='discover') toast('Front Row sent to '+p.name+' ★');
+ (async()=>{
+  await pushLiveProfile(false);
+  const r=await BB().recordSwipeAndCheckMatch(id,kind,note||'',lines);
+  if(!r||!r.ok){ S.liked=S.liked.filter(x=>x!==id); S.hist=S.hist.filter(h=>h.id!==id); S.likesToday=Math.max(0,S.likesToday-1); save(); toast("That like didn't go through. Please try again."); softRender34(['discover']); return; }
+  if(r.matched){
+   L34.matchOf[id]=r.matchId;
+   if(!S.matches.includes(id)) S.matches.push(id); S.chats[id]=S.chats[id]||[]; S.liked=S.liked.filter(x=>x!==id); S.hist=[]; save();
+   if(note) BB().sendChatMessage(r.matchId,note);
+   vibe([40,50,90]); go('#/match/'+id);
+  }
+ })();
+ return 'ok';
+};
+const _doPass34=doPass;
+doPass=function(id){ _doPass34(id); if(isLive34(id)&&bbSignedIn()) bbCall('recordSwipeAndCheckMatch',id,'pass'); };
+const _undo34=ACT.undo;
+ACT.undo=()=>{ const h=S.hist[S.hist.length-1]; _undo34(); if(h&&isLive34(h.id)&&bbSignedIn()) bbCall('undoSwipe',h.id); };
+const _sendMsg34=sendMsg;
+sendMsg=function(id){
+ const mid=L34.matchOf[id]; if(!isLive34(id)||!mid||!bbSignedIn()) return _sendMsg34(id);
+ const inp=$('#msgin'); const t=(inp.value||'').trim(); if(!t) return;
+ const m={f:'me',t,at:timeNow(),pending:true};
+ (S.chats[id]=S.chats[id]||[]).push(m); inp.value=''; vibe(6); refreshMsgs(id);
+ BB().sendChatMessage(mid,t).then(r=>{ if(!r||!r.ok){ S.chats[id]=(S.chats[id]||[]).filter(x=>x!==m); refreshMsgs(id); toast("Message didn't send. Please try again."); } });
+};
+const _rxPick34=ACT.rxPick;
+ACT.rxPick=v=>{
+ const parts=v.split('|'); const id=parts[0], i=+parts[1], e=parts.slice(2).join('|');
+ const m=(S.chats[id]||[])[i]; const mid=L34.matchOf[id];
+ if(!isLive34(id)||!mid||!m||!m.mid||!bbSignedIn()) return _rxPick34(v);
+ m.rx=m.rx||{}; const had=m.rx.me===e; if(had) delete m.rx.me; else m.rx.me=e;
+ rxOpen=null; vibe(8); rxKeep(()=>refreshMsgs(id));
+ BB().setReaction(mid,m.mid,had?'':e).then(r=>{ if(!r||!r.ok) toast("That reaction didn't save."); });
+};
+const _block34=ACT.blockDo; ACT.blockDo=id=>{ if(isLive34(id)&&bbSignedIn()) bbCall('blockUser',id); return _block34(id); };
+const _unblock34=ACT.unblock; ACT.unblock=id=>{ if(isLive34(id)&&bbSignedIn()) bbCall('unblockUser',id); return _unblock34(id); };
+const _rep34=ACT.repSend; ACT.repSend=()=>{ if(rep&&rep.reason&&rep.text.trim().length>=3&&isLive34(rep.id)&&bbSignedIn()){ bbCall('submitReport',rep.id,rep.reason,rep.text,L34.matchOf[rep.id]||''); if(rep.block) bbCall('blockUser',rep.id); } return _rep34(); };
+const _good34=ACT.goodbyeSend; ACT.goodbyeSend=id=>{ const mid=L34.matchOf[id]; _good34(id); if(isLive34(id)&&mid&&bbSignedIn()) setTimeout(()=>{ if((S.closed||[]).includes(id)) bbCall('unmatch',mid,'Thanks for chatting. Wishing you the best.'); },5600); };
+const _reset34=ACT.resetDeck; ACT.resetDeck=()=>{ _reset34(); Object.keys(L34.matchOf).forEach(id=>{ if(!S.matches.includes(id)) S.matches.push(id); S.chats[id]=S.chats[id]||[]; }); save(); };
+
+/* ---------- City waitlist + Coming Soon Notify me ---------- */
+const CITIES34=['Detroit','Ann Arbor','Grand Rapids','Chicago','New York City','Los Angeles','Atlanta','Houston','Miami','Seattle'];
+const cityId34=c=>String(c||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
+const cityGoal34=c=>['new-york','new-york-city','nyc','los-angeles','la'].includes(cityId34(c))?1500:500;
+const NOTIFY_GOAL34=1000;
+const CS34=['double','events','group'];
+const homeCity34=()=>S.me.city||'Detroit';
+const num34=n=>Number(n||0).toLocaleString('en-US');
+function wlLocal34(){ if(!S.waitlist||typeof S.waitlist!=='object') S.waitlist={}; return S.waitlist; }
+function wlState34(city){
+ const id=cityId34(city), goal=cityGoal34(id);
+ if(bbSignedIn()&&L34.wl[id]) return L34.wl[id];
+ const joined=!!wlLocal34()[id];
+ return {cityId:id,city,members:joined?1:0,verified:joined&&isVer()?1:0,goal,open:false,joined};
+}
+function csState34(k){
+ if(bbSignedIn()&&L34.cs[k]) return L34.cs[k];
+ const on=!!S.notify[k]; return {taps:on?1:0,goal:NOTIFY_GOAL34,unlocked:false,on};
+}
+async function loadCounters34(){
+ if(!bbSignedIn()) return;
+ const city=homeCity34();
+ await Promise.all(CS34.map(async k=>{ const r=await BB().getNotifyMe(city,k); if(r&&r.ok){ L34.cs[k]=r.counter; S.notify[k]=!!r.counter.on; } }));
+ const w=await BB().getWaitlist(city); if(w&&w.ok) L34.wl[cityId34(city)]=w.waitlist;
+}
+const bar34=(n,goal,label)=>{ const pct=Math.max(0,Math.min(100,n/goal*100)); return '<div class="cnt34"><div class="cnt34-t"><span>'+num34(n)+' of '+num34(goal)+' '+label+'</span></div><div class="prog" role="progressbar" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="'+goal+'"><i style="width:'+(n>0?Math.max(pct,2):0)+'%"></i></div></div>'; };
+function wlCard34(city){
+ const w=wlState34(city); const goal=cityGoal34(city); const open=w.open||w.verified>=goal;
+ return '<div class="card wl34" data-city="'+esc(cityId34(city))+'"><div class="row"><b class="sp">'+esc(city)+'</b><span class="acct-pill'+(open?' in':'')+'">'+(open?'Open':'Waitlist')+'</span></div>'
+  +bar34(w.verified||0,goal,'Verified to open')
+  +'<div class="sub tiny mt4">'+num34(w.members||0)+' '+(w.members===1?'person':'people')+' on the list</div>'
+  +(open?'':'<button type="button" class="btn '+(w.joined?'sec ':'')+'sm mt8" data-a="wlToggle34" data-v="'+esc(city)+'">'+(w.joined?'Leave waitlist':'Join waitlist')+'</button>')+'</div>';
+}
+SCR.waitlist=()=>({tab:null,html:topbar('City waitlist','#/explore')+'<div class="pad" style="padding-top:0"><p class="sub small" style="margin:0 4px 12px">A city opens once 500 Verified members join. New York City and Los Angeles open at 1,500.</p>'
+ +[homeCity34()].concat(CITIES34.filter(c=>cityId34(c)!==cityId34(homeCity34()))).map(wlCard34).join('')+'</div>',
+ after(){ if(bbSignedIn()&&!L34.wlAll){ L34.wlAll=true; Promise.all(CITIES34.map(async c=>{ const r=await BB().getWaitlist(c); if(r&&r.ok) L34.wl[cityId34(c)]=r.waitlist; })).then(()=>softRender34(['waitlist'])); } }});
+ACT.wlToggle34=async city=>{
+ const id=cityId34(city); const w=wlState34(city); const on=!w.joined;
+ if(bbSignedIn()){
+  await pushLiveProfile(false);
+  const r=await BB().setWaitlist(city,on);
+  if(!r||!r.ok){ toast("Couldn't update the waitlist. Please try again."); return; }
+  L34.wl[id]=r.waitlist;
+ } else { if(on) wlLocal34()[id]=true; else delete wlLocal34()[id]; save(); }
+ render(); toast(on?"You're on the "+city+' waitlist.':'You left the '+city+' waitlist.');
+};
+SCR.explore=()=>{
+ const cards=[
+  {k:'outTonight',t:'Out Tonight',d:'Meet up in public on a night out without matching first. 21+ and Verified only. Off by default.',bg:'linear-gradient(135deg,#2b1457,#6C3CE9)',av:['maya','kenji','priya']},
+  {k:'double',t:'Double dates',d:'Bring a friend. Four people, one plan.',bg:'linear-gradient(135deg,#FFC9A0,#FF9CC0)',av:['maya','diego','priya','theo']},
+  {k:'events',t:'Events',d:'Wrist Stamp nights near you. Bar events are 21+.',bg:'linear-gradient(135deg,#120a26,#2b1457)',stamp:true},
+  {k:'group',t:'Group hangouts',d:'3 to 6 people, one plan, a chat just for the group.',bg:'linear-gradient(135deg,#B9C7FF,#D9B5FF)',av:['dana','jess','leo','andre','nia']}];
+ const city=homeCity34();
+ const body=cards.map(c=>{
+  const cs=CS34.includes(c.k); const st=cs?csState34(c.k):{on:!!S.notify[c.k]};
+  const unlocked=cs&&(st.unlocked||st.taps>=NOTIFY_GOAL34);
+  const tag=cs?'<span class="acct-pill'+(unlocked?' in':'')+' cs34">'+(unlocked?'Unlocked':'Coming Soon')+'</span>':'';
+  const btn=unlocked?'<button class="btn sm" data-a="explorePreview" data-v="'+c.k+'" style="width:auto;display:inline-flex">Open</button>'
+   :st.on?'<span class="notified">'+svg('check','style="width:16px;height:16px" stroke-width="3"')+(cs?" We'll notify you":" You're in")+'</span> <button class="btn quiet sm" data-a="notify" data-v="'+c.k+'" style="display:inline-flex;width:auto">Undo</button>'
+   :'<button class="btn sm" data-a="notify" data-v="'+c.k+'" style="width:auto;display:inline-flex">'+svg('plus','style="width:16px;height:16px"')+(cs?' Notify me':' Count me in')+'</button>';
+  return '<div class="xcard" data-x="'+c.k+'"'+(c.k==='events'?' data-a="explorePreview" data-v="events"':'')+'><div class="ban" style="background:'+c.bg+'">'+(c.stamp?'<img src="img/wrist-stamp.png" alt="Wrist Stamp" style="height:84px">':c.av.map(a=>'<span class="av" style="background-image:url(img/'+a+'.jpg)"></span>').join(''))+'</div>'
+   +'<div class="bd"><div class="row gap8"><b>'+c.t+'</b>'+tag+'</div><div class="sub small" style="margin:2px 0 10px">'+c.d+'</div>'
+   +(cs?bar34(st.taps||0,NOTIFY_GOAL34,'taps to unlock in '+esc(city)):'')
+   +'<div class="row gap8" style="flex-wrap:wrap">'+btn+(unlocked?'':'<button class="btn sec sm" data-a="explorePreview" data-v="'+c.k+'" style="width:auto;display:inline-flex">Preview</button>')+'</div></div></div>';
+ }).join('');
+ const w=wlState34(city);
+ const wl='<button type="button" class="card wlentry34" data-a="go" data-v="#/waitlist"><div class="row"><b class="sp">'+esc(city)+' city waitlist</b>'+svg('chev','style="width:18px;height:18px;color:#aaa6bf"')+'</div>'+bar34(w.verified||0,cityGoal34(city),'Verified to open')+'</button>';
+ return {tab:'explore',html:discoverShell('x')+'<div style="padding:4px 16px 20px;overflow:visible"><h1>Explore</h1><p class="sub mt4" style="margin-bottom:14px">More ways to meet people.</p>'+wl+body
+  +'<p class="center sub small">Tap Notify me on what you\'d use most.<br>Each one unlocks in '+esc(city)+' at 1,000 taps.</p></div></div>'};
+};
+async function setNotify34(k,on){
+ if(CS34.includes(k)&&bbSignedIn()){
+  await pushLiveProfile(false);
+  const r=await BB().setNotifyMe(homeCity34(),k,on);
+  if(!r||!r.ok){ toast("Couldn't save that. Please try again."); return false; }
+  L34.cs[k]=r.counter;
+ }
+ S.notify[k]=on; save(); return true;
+}
+const notifyMsg34=k=>CS34.includes(k)?"We'll notify you when it unlocks.":"You're counted in. Thanks for letting us know.";
+ACT.notify=async k=>{ const on=!(CS34.includes(k)?csState34(k).on:S.notify[k]); if(await setNotify34(k,on)){ render(); if(on) toast(notifyMsg34(k)); } };
+ACT.exploreCountIn=async k=>{ if(await setNotify34(k,true)) closeSheet(()=>{ render(); setTimeout(()=>toast(notifyMsg34(k)),80); }); };
+const _xprev34=ACT.explorePreview;
+ACT.explorePreview=k=>{ _xprev34(k); if(!CS34.includes(k)) return; const b=$('#layer [data-a=exploreCountIn]'); if(b) b.textContent='Notify me'; };
+
+window.__bangle.p3={L:L34,livePerson34,applyMyProfile34,wlState34,csState34,cityGoal34,vrec:vrec34,compressPhoto34,doLike:(id,n)=>doLike(id,n),sendMsg:id=>sendMsg(id),act:(n,v)=>ACT[n](v),people:()=>PEOPLE};
+/* first paint happened before these Phase 3 pieces were wired */
+if(location.hash) render();
 })();

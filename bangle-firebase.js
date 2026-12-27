@@ -29,7 +29,7 @@ import {
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp,
   collection, query, where, orderBy, limit, getDocs, onSnapshot, addDoc, Timestamp, deleteField,
-  connectFirestoreEmulator,
+  connectFirestoreEmulator, runTransaction,
 } from "firebase/firestore";
 import { connectAuthEmulator } from "firebase/auth";
 
@@ -154,10 +154,30 @@ async function init(opts = {}) {
 }
 
 // ---- shared Steady Hand ID profile (ID #) on the default database, same as the kit ----
+// Sequential 9-digit IDs (Dec 26 2026 spec). Turned on with window.BANGLE_SEQUENTIAL_IDS = true once the shared
+// rules allow meta/playerNumberCounter. Until then the existing unique claim is used and shown zero-padded.
+export const formatIdNumber = (n) => { const d = String(n == null ? "" : n).replace(/\D/g, ""); return d ? d.padStart(9, "0") : ""; };
+async function claimSequentialId(u, ref) {
+  const counter = doc(sharedDb, "meta", "playerNumberCounter");
+  return runTransaction(sharedDb, async (tx) => {
+    const c = await tx.get(counter);
+    const next = (c.exists() ? Number(c.data().last || 0) : 0) + 1;
+    const n = String(next);
+    tx.set(counter, { last: next });
+    tx.set(doc(sharedDb, "playerNumbers", n), { uid: u.uid, createdAt: serverTimestamp() });
+    const p = { playerNumber: n, createdAt: serverTimestamp() };
+    if (u.email) p.email = u.email;
+    tx.set(ref, p);
+    return n;
+  });
+}
 async function ensureSharedProfile(u) {
   const ref = doc(sharedDb, "users", u.uid);
   const snap = await getDoc(ref);
   if (snap.exists()) return snap.data().playerNumber;
+  if (typeof globalThis !== "undefined" && globalThis.BANGLE_SEQUENTIAL_IDS === true) {
+    try { return await claimSequentialId(u, ref); } catch (e) { /* fall back to the unique claim below */ }
+  }
   for (let attempt = 0; attempt < 24; attempt++) {
     const digits = attempt < 8 ? 6 : attempt < 16 ? 7 : 8;
     const n = String(Math.floor(Math.pow(10, digits - 1) + Math.random() * 9 * Math.pow(10, digits - 1)));
@@ -196,7 +216,9 @@ async function linkOrSignIn(providerObj, credential) {
   } catch (e) {
     const c = e && e.code;
     if (c === "auth/credential-already-in-use" || c === "auth/email-already-in-use") {
-      return { ok: false, existingAccount: true, credential: e.credential || (credential || null), ...friendly(e) };
+      let cred = e.credential || credential || null;
+      if (!cred) { try { cred = (providerObj && providerObj.providerId === "google.com") ? GoogleAuthProvider.credentialFromError(e) : OAuthProvider.credentialFromError(e); } catch (_) {} }
+      return { ok: false, existingAccount: true, credential: cred, ...friendly(e) };
     }
     const setup = signInSetupMessage(c, providerObj && providerObj.providerId);
     if (setup) return { ok: false, demo: false, code: c, message: setup };
@@ -208,13 +230,11 @@ async function linkOrSignIn(providerObj, credential) {
 // Plain-English notes when a sign-in option isn't switched on for this site yet (Dec 20 2026).
 const EMAIL_WORKS = "Steady Hand ID email/password works right now!";
 function signInSetupMessage(code, providerId) {
-  if (code === "auth/unauthorized-domain") {
-    const who = providerId === "apple.com" ? "Apple" : "Google";
-    return who + " sign-in on this test link needs iancobbs.github.io added in Firebase Authorized domains — " + EMAIL_WORKS;
-  }
-  if (code === "auth/operation-not-allowed") {
-    const who = providerId === "apple.com" ? "Apple" : providerId === "google.com" ? "Google" : providerId === "phone" ? "Phone" : "This";
-    return who + " sign-in switches on once enabled in Firebase Auth — " + EMAIL_WORKS;
+  const who = providerId === "apple.com" ? "Apple" : providerId === "google.com" ? "Google" : providerId === "twitter.com" ? "X" : providerId === "phone" ? "Phone" : "This";
+  if (code === "auth/unauthorized-domain") return who + " sign-in isn't switched on for this test link yet. " + EMAIL_WORKS;
+  if (code === "auth/operation-not-allowed") return who + " sign-in isn't switched on yet. " + EMAIL_WORKS;
+  if (providerId === "twitter.com" && ["auth/invalid-oauth-client-id", "auth/internal-error", "auth/configuration-not-found", "auth/invalid-credential", "auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(code)) {
+    return "X sign-in isn't available here yet. " + EMAIL_WORKS;
   }
   return null;
 }
@@ -226,6 +246,23 @@ async function signInWithApple() {
   if (mode !== "live") return demo();
   const p = new OAuthProvider("apple.com");
   p.addScope("email"); p.addScope("name");
+  return linkOrSignIn(p, null);
+}
+/** Connect another sign-in method to the account that is already signed in. */
+async function connectProvider(name) {
+  if (mode !== "live" || !auth.currentUser) return demo();
+  const p = name === "Apple" ? new OAuthProvider("apple.com") : name === "X" ? new OAuthProvider("twitter.com") : new GoogleAuthProvider();
+  try { await linkWithPopup(auth.currentUser, p); emit(); return { ok: true, uid: auth.currentUser.uid }; }
+  catch (e) {
+    const setup = signInSetupMessage(e && e.code, p.providerId);
+    if (setup) return { ok: false, demo: false, code: e.code, message: setup };
+    if (e && e.code === "auth/provider-already-linked") return { ok: true, uid: auth.currentUser.uid };
+    return fail(e);
+  }
+}
+async function signInWithX() {
+  if (mode !== "live") return demo();
+  const p = new OAuthProvider("twitter.com");
   return linkOrSignIn(p, null);
 }
 /** Native apps (Capacitor) pass tokens from a native sign-in plugin. */
@@ -328,6 +365,13 @@ async function deleteBangleData(uid) {
       }
     } catch (e) {}
   }
+  try { await deleteQueryDocs(collection(db, "bangle_profiles", uid, "media")); } catch (e) {}
+  try {
+    const pr = await getDoc(doc(db, "bangle_private", uid));
+    const st = (pr.exists() && pr.data().settings) || {};
+    for (const c of (st.waitlistCities || [])) { try { await setWaitlist(c, false); } catch (e) {} }
+    for (const c of (st.notifyKeys || [])) { const [city, f] = String(c).split("__"); try { await setNotifyMe(city, f, false); } catch (e) {} }
+  } catch (e) {}
   for (const path of [["bangle_out_tonight", uid], ["bangle_verify_requests", uid], ["bangle_profiles", uid]]) {
     try { await deleteDoc(doc(db, ...path)); } catch (e) {}
   }
@@ -348,6 +392,7 @@ async function deleteMyAccount(reauth) {
     if (reauth && reauth.email) await reauthenticateWithCredential(u, EmailAuthProvider.credential(reauth.email, reauth.password));
     else if (reauth === "google") await reauthenticateWithPopup(u, new GoogleAuthProvider());
     else if (reauth === "apple") await reauthenticateWithPopup(u, new OAuthProvider("apple.com"));
+    else if (reauth === "x") await reauthenticateWithPopup(u, new OAuthProvider("twitter.com"));
     const uid = u.uid;
     await deleteBangleData(uid);
     try {
@@ -391,7 +436,13 @@ async function saveProfile(profile) {
   try {
     const ref = doc(db, "bangle_profiles", uid);
     const snap = await getDoc(ref);
-    if (snap.exists()) await setDoc(ref, { ...data, createdAt: snap.data().createdAt, updatedAt: serverTimestamp() }, { merge: true });
+    if (snap.exists()) {
+      const cur = snap.data();
+      // Saving the profile never ends a break or a pause.
+      if (cur.paused === true || ["break", "paused"].includes(cur.accountStatus)) data.paused = true;
+      const upd = { ...data, updatedAt: serverTimestamp() };
+      await setDoc(ref, upd, { mergeFields: Object.keys(upd) });
+    }
     else await setDoc(ref, { ...data, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
     return { ok: true };
   } catch (e) { return fail(e); }
@@ -445,7 +496,7 @@ async function mySwipedSet(uid) {
 const pairId = (a, b) => (a < b ? a + "_" + b : b + "_" + a);
 
 /** action: "like" | "pass" | "frontRow". Returns { matched, matchId }. */
-async function recordSwipeAndCheckMatch(toUid, action = "like", note = "") {
+async function recordSwipeAndCheckMatch(toUid, action = "like", note = "", answers = null) {
   if (!live()) return demo(null, { matched: false });
   const uid = auth.currentUser.uid;
   if (!["like", "pass", "frontRow"].includes(action)) return { ok: false, message: "Unknown swipe." };
@@ -456,7 +507,13 @@ async function recordSwipeAndCheckMatch(toUid, action = "like", note = "") {
     if (action === "pass") return { ok: true, matched: false };
     const like = { fromUid: uid, toUid, kind: action, createdAt: serverTimestamp() };
     if (note) like.note = String(note).slice(0, 300);
-    try { await setDoc(doc(db, "bangle_likes", toUid + "_" + uid), like); } catch (e) {}
+    if (Array.isArray(answers) && answers.length) {
+      like.answers = answers.slice(0, 24).map((a) => ({ k: String((a && a.k) || "").slice(0, 40), t: String((a && a.t) || a || "").slice(0, 200) }));
+    }
+    const lref = doc(db, "bangle_likes", toUid + "_" + uid);
+    try { await setDoc(lref, like); } catch (e) {
+      try { await deleteDoc(lref); await setDoc(lref, like); } catch (_) {}
+    }
     // Did they already like me?
     let theirs = null;
     try { theirs = await getDoc(doc(db, "bangle_swipes", toUid + "_" + uid)); } catch (e) { theirs = null; }
@@ -821,11 +878,144 @@ async function unpauseAccount() {
   } catch (e) { return fail(e); }
 }
 
+// ---- Phase 3 Milestone 1 (Dec 27 2026): media, incoming likes, reactions, waitlist, Coming Soon ----
+const MEDIA_MAX = 400000;
+async function saveMedia(mediaId, kind, data) {
+  if (!live()) return demo();
+  if (auth.currentUser.isAnonymous) return { ok: false, message: "Sign in to save your profile online." };
+  if (typeof data !== "string" || data.length > MEDIA_MAX) return { ok: false, message: "That file is too big to save." };
+  try { await setDoc(doc(db, "bangle_profiles", auth.currentUser.uid, "media", mediaId), { kind, data, updatedAt: serverTimestamp() }); return { ok: true }; }
+  catch (e) { return fail(e); }
+}
+async function deleteMedia(mediaId) {
+  if (!live()) return demo();
+  try { await deleteDoc(doc(db, "bangle_profiles", auth.currentUser.uid, "media", mediaId)); return { ok: true }; }
+  catch (e) { return fail(e); }
+}
+async function loadMedia(uid) {
+  if (!live()) return demo(null, { media: {} });
+  try {
+    const snap = await getDocs(collection(db, "bangle_profiles", uid || auth.currentUser.uid, "media"));
+    const media = {};
+    snap.forEach((d) => { media[d.id] = d.data().data; });
+    return { ok: true, media };
+  } catch (e) { return fail(e); }
+}
+async function loadMediaItem(uid, mediaId) {
+  if (!live()) return demo(null, { data: null });
+  try { const s = await getDoc(doc(db, "bangle_profiles", uid, "media", mediaId)); return { ok: true, data: s.exists() ? s.data().data : null }; }
+  catch (e) { return fail(e); }
+}
+async function undoSwipe(toUid) {
+  if (!live()) return demo();
+  const uid = auth.currentUser.uid;
+  try {
+    try { await deleteDoc(doc(db, "bangle_likes", toUid + "_" + uid)); } catch (e) {}
+    await deleteDoc(doc(db, "bangle_swipes", uid + "_" + toUid));
+    return { ok: true };
+  } catch (e) { return fail(e); }
+}
+/** Live list of people who liked me. Returns unsubscribe. */
+function subscribeIncomingLikes(cb) {
+  if (!live()) { cb([], demo()); return () => {}; }
+  const q = query(collection(db, "bangle_likes"), where("toUid", "==", auth.currentUser.uid), limit(200));
+  return onSnapshot(q, (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), (e) => cb([], fail(e)));
+}
+const REACTIONS = ["❤️", "😂", "😮", "😢", "🔥", "👍"];
+async function setReaction(matchId, messageId, emoji) {
+  if (!live()) return demo();
+  if (emoji && !REACTIONS.includes(emoji)) return { ok: false, message: "Unknown reaction." };
+  try {
+    await updateDoc(doc(db, "bangle_matches", matchId, "messages", messageId), { ["reactions." + auth.currentUser.uid]: emoji ? emoji : deleteField() });
+    return { ok: true };
+  } catch (e) { return fail(e); }
+}
+
+export const cityId = (c) => String(c || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+export const cityGoal = (c) => (["new-york", "new-york-city", "nyc", "los-angeles", "la"].includes(cityId(c)) ? 1500 : 500);
+export const NOTIFY_GOAL = 1000;
+const NOTIFY_FEATURES = ["double", "group", "events", "outTonight"];
+
+async function rememberCounter(key, id, on) {
+  try {
+    const ref = doc(db, "bangle_private", auth.currentUser.uid);
+    const s = await getDoc(ref);
+    const st = (s.exists() && s.data().settings) || {};
+    const list = new Set(Array.isArray(st[key]) ? st[key] : []);
+    if (on) list.add(id); else list.delete(id);
+    await setDoc(ref, { settings: { [key]: [...list].slice(0, 100) }, updatedAt: serverTimestamp() }, { merge: true });
+  } catch (e) {}
+}
+async function getWaitlist(city) {
+  const id = cityId(city);
+  const base = { cityId: id, city: String(city || ""), members: 0, verified: 0, goal: cityGoal(id), open: false, joined: false };
+  if (!live()) return demo(null, { waitlist: base });
+  try {
+    const [c, m] = await Promise.all([getDoc(doc(db, "bangle_waitlist", id)), getDoc(doc(db, "bangle_waitlist", id, "members", auth.currentUser.uid))]);
+    return { ok: true, waitlist: { ...base, ...(c.exists() ? c.data() : {}), cityId: id, joined: m.exists() } };
+  } catch (e) { return fail(e); }
+}
+async function setWaitlist(city, on = true) {
+  if (!live()) return demo();
+  const id = cityId(city), uid = auth.currentUser.uid;
+  if (id.length < 2) return { ok: false, message: "Pick a city." };
+  try {
+    const cref = doc(db, "bangle_waitlist", id), mref = doc(db, "bangle_waitlist", id, "members", uid);
+    const res = await runTransaction(db, async (tx) => {
+      const [c, m, p] = await Promise.all([tx.get(cref), tx.get(mref), tx.get(doc(db, "bangle_profiles", uid))]);
+      const cur = c.exists() ? c.data() : { city: String(city).slice(0, 80), members: 0, verified: 0, goal: cityGoal(id), open: false };
+      if (on === m.exists()) return { ...cur, joined: on };
+      const isV = p.exists() && p.data().verified === true;
+      const wasV = m.exists() && m.data().verified === true;
+      const members = cur.members + (on ? 1 : -1);
+      const verified = cur.verified + (on ? (isV ? 1 : 0) : (wasV ? -1 : 0));
+      const goal = cityGoal(id);
+      const next = { city: cur.city, members, verified, goal, open: cur.open === true || verified >= goal, updatedAt: serverTimestamp() };
+      tx.set(cref, next);
+      if (on) tx.set(mref, { verified: isV, createdAt: serverTimestamp() }); else tx.delete(mref);
+      return { ...next, joined: on };
+    });
+    await rememberCounter("waitlistCities", id, on);
+    return { ok: true, waitlist: { ...res, cityId: id } };
+  } catch (e) { return fail(e); }
+}
+async function getNotifyMe(city, feature) {
+  const c = cityId(city), id = c + "__" + feature;
+  const base = { city: c, feature, taps: 0, goal: NOTIFY_GOAL, unlocked: false, on: false };
+  if (!live()) return demo(null, { counter: base });
+  try {
+    const [s, t] = await Promise.all([getDoc(doc(db, "bangle_coming_soon", id)), getDoc(doc(db, "bangle_coming_soon", id, "taps", auth.currentUser.uid))]);
+    return { ok: true, counter: { ...base, ...(s.exists() ? s.data() : {}), on: t.exists() } };
+  } catch (e) { return fail(e); }
+}
+async function setNotifyMe(city, feature, on = true) {
+  if (!live()) return demo();
+  if (!NOTIFY_FEATURES.includes(feature)) return { ok: false, message: "Unknown feature." };
+  const c = cityId(city), id = c + "__" + feature, uid = auth.currentUser.uid;
+  try {
+    const cref = doc(db, "bangle_coming_soon", id), tref = doc(db, "bangle_coming_soon", id, "taps", uid);
+    const res = await runTransaction(db, async (tx) => {
+      const [s, t] = await Promise.all([tx.get(cref), tx.get(tref)]);
+      const cur = s.exists() ? s.data() : { city: c, feature, taps: 0, goal: NOTIFY_GOAL, unlocked: false };
+      if (on === t.exists()) return { ...cur, on };
+      const taps = cur.taps + (on ? 1 : -1);
+      const next = { city: c, feature, taps, goal: NOTIFY_GOAL, unlocked: cur.unlocked === true || taps >= NOTIFY_GOAL, updatedAt: serverTimestamp() };
+      tx.set(cref, next);
+      if (on) tx.set(tref, { createdAt: serverTimestamp() }); else tx.delete(tref);
+      return { ...next, on };
+    });
+    await rememberCounter("notifyKeys", id, on);
+    return { ok: true, counter: res };
+  } catch (e) { return fail(e); }
+}
+
 export const BangleBackend = {
   init, subscribe, get state() { return state(); },
   get auth() { return auth; }, get db() { return db; },
-  getIdNumber,
-  signInWithGoogle, signInWithApple, signInWithGoogleToken, signInWithAppleToken, switchToExistingAccount,
+  getIdNumber, formatIdNumber,
+  signInWithGoogle, signInWithApple, signInWithX, connectProvider,
+  saveMedia, deleteMedia, loadMedia, loadMediaItem, undoSwipe, subscribeIncomingLikes, setReaction,
+  getWaitlist, setWaitlist, getNotifyMe, setNotifyMe, cityId, cityGoal, NOTIFY_GOAL, signInWithGoogleToken, signInWithAppleToken, switchToExistingAccount,
   signInWithSteadyHandEmail, signInExistingEmail, createSteadyHandAccount, resetPassword,
   continueAsGuest, signOut, deleteMyAccount,
   startPhoneSignIn, confirmPhoneCode, normalizePhone, linkedSignInMethods,
