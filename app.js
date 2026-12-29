@@ -131,7 +131,7 @@ function migrateFrontDoor(){
 /* v=33 (Dec 27 2026): only Band and Basics stay locked at the top; About me, Background, Lifestyle, Family and future and Interests can be moved too. */
 const ORDER_KEYS=['about','background','lifestyle','family','interests','prompts','voice','poll','dates','flags','favs','plan','friends'];
 const ORDER_NEW33=['about','background','lifestyle','family','interests'];
-const ORDER_NAMES={about:'About me',background:'Background',lifestyle:'Lifestyle',family:'Family and future',interests:'Interests',prompts:'Prompts',voice:'Voice prompt',poll:'Pick the best one (poll)',dates:'Date ideas',flags:'Green and red flags',favs:'My Favorites',plan:'My 5-year plan',friends:'From friends'};
+const ORDER_NAMES={about:'About me',background:'Background',lifestyle:'Lifestyle',family:'Family and future',interests:'Interests',prompts:'Prompts',voice:'Voice prompt',poll:'Poll',dates:'Date ideas',flags:'Green and red flags',favs:'My Favorites',plan:'My 5-year plan',friends:'From friends'};
 const OLD_H={'Under 5\'4"':[55,63,62],'5\'4" to 5\'8"':[64,68,66],'5\'8" to 6\'0"':[68,72,71],'Over 6\'0"':[72,84,74]};
 function migrate(){
  const m=S.me, f=m.f;
@@ -185,12 +185,12 @@ function lw(){ let w=$('#layer .lw'); if(!w){ layer().innerHTML='<div class="lw"
 let toastTimer=null;
 function toast(msg,opt={}){
  const w=lw(); const old=$('.toast',w); if(old) old.remove(); clearTimeout(toastTimer);
- const ms=opt.ms||2600; const d=document.createElement('div');
+ const ms=opt.ms||Math.min(5000,Math.max(2600,String(msg).length*50)); const d=document.createElement('div');
  d.className='toast'+(tabsVisible()?'':' notab'); d.setAttribute('role','status');
  d.innerHTML=`<span>${esc(msg)}</span>${opt.action?`<button data-toast-act>${esc(opt.action)}</button>`:''}${opt.bar?`<i class="bar" style="animation-duration:${ms}ms"></i>`:''}`;
  w.appendChild(d);
  const b=$('[data-toast-act]',d); if(b) b.onclick=()=>{ d.remove(); clearTimeout(toastTimer); opt.fn&&opt.fn(); };
- toastTimer=setTimeout(()=>{ d.remove(); opt.done&&opt.done(); },ms);
+ toastTimer=setTimeout(()=>{ d.classList.add('out36'); setTimeout(()=>d.remove(),160); opt.done&&opt.done(); },ms);
 }
 let sheetOpen=false, afterBack=null;
 function openSheet(html,opt={}){
@@ -380,9 +380,9 @@ const SAMPLE_TAB={discover:1,explore:1,likes:1,chats:1,me:1,shop:1,safety:1};
 SCR.intro=(a,q)=>{
  const n=+a[0]||1;
  const next=n<3?'#/intro/'+(n+1)+(q.r?'?r=1':''):'#/howto'+(q.r?'?r=1':'?first=1');
- const inner=n===1?`<img class="l1" src="img/sha-logo.webp" alt="Steady Hand Apps"><div class="sha-url">SteadyHandApps.com</div>`:n===2?`<img class="l2" src="img/wrist-stamp.png" alt="Wrist Stamp">`:`<img class="icn" src="${accIcon()}" alt=""><div class="brand">Bangle</div>`;
- return {dark:true,tab:null,html:`<div class="intro${n===3?' bg3':''}" data-a="replace" data-v="${next}" role="button" aria-label="Tap to skip">${inner}<div class="sk">TAP TO SKIP</div></div>`,
-  after(){ timer(()=>replaceHash(next),n===3?2400:2300); }};
+ const inner=n===1?`<img class="l1" src="img/sha-logo.webp" alt="Steady Hand Apps"><div class="sha-url">SteadyHandApps.com</div>`:n===2?`<img class="l2" src="img/wrist-stamp.png" alt="Wrist Stamp">`:`<img class="icn" src="${accIcon()}" alt="Bangle logo"><div class="brand">Bangle</div>`;
+ return {dark:true,tab:null,html:`<div class="intro${n===3?' bg3':''}" data-a="replace" data-v="${next}" role="button" tabindex="0" aria-label="Tap to skip">${inner}<div class="sk">TAP TO SKIP</div></div>`,
+  after(){ const ms=n===3?2400:2300; timer(()=>{ const e=$('#view .intro'); if(e) e.classList.add('out36'); },ms-350); timer(()=>replaceHash(next),ms); }};
 };
 
 
@@ -412,33 +412,7 @@ function authStackHtml(actionName){
 
 SCR.signup=(a,q)=>({tab:null,html:frontSignInHtml(q)});
 
-SCR.verify=(a,q)=>{
- const s=q.s;
- const stepsBar=n=>`<div class="steps"><div class="step"><i>${n>1?'✓':'1'}</i>Photo of your ID</div><div class="step" style="opacity:${n>=2?1:.6}"><i>2</i>Quick selfie</div></div>`;
- if(s==='id') return {tab:null,html:`<div class="pad">${testBanner()}<div class="row"><button class="ibtn" data-a="back" data-v="#/verify" aria-label="Back">${svg('back')}</button></div><h1 class="mt8">Photo of your ID</h1><p class="sub mt4">Driver's license or passport.</p>${stepsBar(1)}
-  <button class="card center" data-a="go" data-v="#/verify?s=selfie" style="width:100%;border:2px dashed #CFC8E8;box-shadow:none;padding:40px 14px"><div style="color:var(--acc-t);display:flex;justify-content:center"><div style="width:44px">${svg('camera')}</div></div><b style="display:block;margin-top:8px">Tap to use a sample ID</b><span class="sub small">Test build: no real ID is read or kept</span></button></div>`};
- if(s==='selfie') return {tab:null,html:`<div class="pad">${testBanner()}<div class="row"><button class="ibtn" data-a="back" data-v="#/verify?s=id" aria-label="Back">${svg('back')}</button></div><h1 class="mt8">Quick selfie</h1><p class="sub mt4">We compare it to your ID.</p>${stepsBar(2)}
-  <button class="card center" data-a="go" data-v="#/verify?s=checking" style="width:100%;border:2px dashed #CFC8E8;box-shadow:none;padding:40px 14px"><div style="width:90px;height:90px;border-radius:50%;margin:0 auto;${meAv()};background-size:cover;background-position:center 20%"></div><b style="display:block;margin-top:10px">Tap to use a sample selfie</b><span class="sub small">Test build: no camera is used</span></button></div>`};
- if(s==='checking') return {tab:null,html:`<div class="pad center" style="padding-top:120px"><div class="pulse" style="font-size:44px">🔎</div><h1 class="mt16">Checking…</h1><p class="sub mt8">Comparing your selfie to your ID.</p></div>`,after(){timer(()=>replaceHash('#/verify?s=done'),1500);}};
- if(s==='done'){
-  if(!S.welcomed){ S.welcomed=true; if(rank()<1) S.tier='verified'; syncFounding(); S.bal.openers+=15;S.bal.boosts+=1;S.bal.standouts+=3;S.adFreeDays=10; save(); vibe([20,30,40]); }
-  return {tab:null,html:`<div class="pad center" style="padding-top:36px"><div style="width:72px;margin:0 auto;color:var(--acc-t)"><span class="vbadge" style="width:72px;height:72px">${svg('check','stroke-width="3" style="width:42px;height:42px"')}</span></div>
-  <h1 class="mt16">You're verified</h1><p class="sub mt4">Welcome Pack opened. These are in your account now.</p>
-  <img class="band mt16" src="img/band-2.png" alt="Verified band">
-  <div class="card mt16" style="text-align:left"><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Verified badge</div><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>15 opening messages</div><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>1 Glow</div><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>3 Front Rows</div><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>10 ad-free days</div><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>App icon pack: pick yours in Me</div></div>
-  <button class="btn mt8" data-a="go" data-v="#/discover">Start swiping</button></div>`};
- }
- return {tab:null,html:`<div class="pad" style="padding-top:10px">${S.signedUp?`<button class="ibtn" data-a="back" data-v="#/discover" aria-label="Close">${svg('x')}</button>`:''}${testBanner()}<h1>Get Verified</h1><p class="sub mt4">Show people you're real. About two minutes.</p>
-  <div class="steps"><div class="step"><i>1</i>Photo of your ID</div><div class="step"><i>2</i>Quick selfie</div></div>
-  <div class="pack"><div class="label">WELCOME PACK</div><div class="row" style="align-items:baseline;gap:14px;margin:4px 0 10px"><span class="price">$1</span><span class="sub small">one time · one per person</span></div>
-  <img class="band" src="img/band-2.png" alt="Verified band">
-  <div style="margin-top:12px">${['Verified badge (ID + selfie check)','15 opening messages','1 Glow','3 Front Rows','10 ad-free days','App icon pack (never sold)'].map(t=>`<div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>${t}</div>`).join('')}</div>
-  <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><p class="sub" style="margin:0">Plus, <b style="color:var(--acc-t)">forever</b>: unlimited likes, every filter, Who liked you, Incognito and Travel.</p></div>
-  <div class="card flat mt12"><b>Why we ask</b><div class="sub small mt4">To keep out scammers, fake accounts and bots. Bangle never keeps your ID photo, ID number, selfie or address. We only save that you passed and your birth date, because age shows on profiles and runs the 18+ and 21+ rules.</div></div>
-  <div class="card mt16"><button class="check" data-a="faceScan" role="checkbox" aria-checked="${S._face?'true':'false'}"><span class="cb${S._face?' on':''}">${svg('check','stroke-width="3"')}</span><span><b>I agree to a face scan</b><span class="sub small" style="display:block;margin-top:2px">We compare your selfie to your ID to check it's you, and to stop banned people coming back. We never sell it.</span></span></button></div>
-  <button class="btn" data-a="verifyGo" ${S._face?'':'disabled'}>Get Verified for $1</button>
-  <button class="btn quiet mt8" data-a="notNow"><span><b>Not now</b><br><span class="sub small" style="font-weight:400">Keep going on Free (GA)</span></span></button></div>`};
-};
+SCR.verify=()=>({tab:null,html:''}); /* filled in by the Didit flow below */
 
 /* --- discover --- */
 let cardHTML=(p,e,i)=>{
@@ -456,10 +430,10 @@ let cardHTML=(p,e,i)=>{
 };
 const photoIdx={};
 function discoverShell(tab){
- return `<div id="discover">${statusBanner('disc')}<div class="dtop"><img class="logo" src="${accIcon()}" alt="Bangle"><div class="dseg" role="tablist"><a href="#/discover" class="${tab==='d'?'on':''}" role="tab">Swipe</a><a href="#/explore" class="${tab==='x'?'on':''}" role="tab">Explore${tab==='x'||allNotified()?'':'<i class="nd"></i>'}</a></div><div class="sp"></div><button class="ibtn w" data-a="go" data-v="#/filters" aria-label="Filters">${svg('sliders')}</button></div>`;
+ return `<div id="discover">${statusBanner('disc')}<div class="dtop"><img class="logo" src="${accIcon()}" alt="Bangle"><div class="dseg" role="tablist"><a href="#/discover" class="${tab==='d'?'on':''}" role="tab" aria-selected="${tab==='d'}">Swipe</a><a href="#/explore" class="${tab==='x'?'on':''}" role="tab" aria-selected="${tab==='x'}">Explore${tab==='x'||allNotified()?'':'<i class="nd"></i>'}</a></div><div class="sp"></div><button class="ibtn w" data-a="go" data-v="#/filters" aria-label="Filters">${svg('sliders')}</button></div>`;
 }
 const allNotified=()=>S.notify.outTonight&&S.notify.double&&S.notify.events&&S.notify.group;
-SCR.discover=()=>({tab:'discover',html:discoverShell('d')+`<div id="deckwrap"><div id="deck"></div></div><div class="likesleft" id="ll"></div>
+SCR.discover=()=>({tab:'discover',html:discoverShell('d')+'<h1 class="vh36">Discover</h1>'+`<div id="deckwrap"><div id="deck"></div></div><div class="likesleft" id="ll"></div>
  ${actRow({discover:true,undoDis:true,undoA:'undo',passA:'swipeBtn',likeA:'swipeBtn'})}</div>`,
  after(){renderDeck();}});
 
@@ -472,7 +446,7 @@ function renderDeck(){
  const prof=$('#profBtn');
  const sobd=$('#sobd'); if(sobd){ if(!isVer()) sobd.textContent='Verified'; else { const n=standoutBal(); sobd.textContent=n>0?(S.weeklyStandout>0?S.weeklyStandout+' free':n+' left'):'Get more'; } }
  if(!d.length){
-  el.innerHTML=`<div class="empty"><div class="em">🎉</div><h2>You've seen everyone for now</h2>${poolCount()===0?`<p>No one matches your filters right now.</p><div class="hiders">${hiderHTML()}</div>`:'<p>Check back soon, or bring the test people back.</p>'}<button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/filters">Change filters</button><button class="btn sec sm" style="margin:10px auto 0" data-a="resetDeck">Bring the test people back</button></div>`;
+  el.innerHTML=`<div class="empty"><div class="em" aria-hidden="true">🎉</div><h2>${poolCount()===0?'No matches for these filters':"You've seen everyone for now"}</h2>${poolCount()===0?`<p>No one matches your filters right now.</p><div class="hiders">${hiderHTML()}</div>`:'<p>Check back soon, or bring the test people back.</p>'}<button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/filters">Change filters</button><button class="btn sec sm" style="margin:10px auto 0" data-a="resetDeck">Bring the test people back</button></div>`;
   $$('#acts .act').forEach(b=>{ if(!b.classList.contains('undo')) b.classList.add('dis'); });
   if(un) un.classList.toggle('dis',!S.hist.length);
   if(prof){ prof.removeAttribute('data-v'); prof.setAttribute('aria-label','Open profile'); }
@@ -599,7 +573,7 @@ function pollBlock(p,isMe){
  const showRes=isMe||voted!=null;
  const base=(POLL_VOTES[key]||opts.map((o,i)=>6+((i*7+key.length)%9))).slice(0,opts.length);
  const counts=base.map((n,i)=>n+(voted===i?1:0)); const tot=counts.reduce((a,b)=>a+b,0)||1;
- return `<section class="psec pollc"><div class="pollk">Pick the best one</div><div class="pollq2">${esc(poll.q)}</div>${opts.map((o,i)=>{
+ return `<section class="psec pollc"><div class="pollk">Poll</div><div class="pollq2">${esc(poll.q)}</div>${opts.map((o,i)=>{
   const pct=Math.round(100*counts[i]/tot), on=voted===i;
   const inner=`<span class="pbfill" style="width:${showRes?pct:0}%"></span><span class="pbt">${esc(o)}</span>${showRes?`<span class="pbp">${pct}%</span>`:''}`;
   return isMe?`<div class="pbub res">${inner}</div>`:`<button class="pbub${showRes?' res':''}${on?' on':''}" data-a="pollVote" data-v="${key}|${i}" aria-pressed="${on}">${inner}</button>`;
@@ -685,7 +659,7 @@ SCR.profile=(a,q)=>{
    <button class="act sto" data-a="standout" data-v="${p.id}" aria-label="Front Row"><span class="c">${svg('star')}</span>Front Row</button>
    <button class="act big like" data-a="pLike" data-v="${p.id}" aria-label="Like"><span class="c">${svg('heart','fill="currentColor"')}</span>Like</button></div>`}</div>`};
 };
-SCR.preview=()=>({tab:null,html:`<div>${topbar(S.me.name+', '+S.me.age,'#/me',`<span class="sp"></span>`).replace('<h1>','<h1 style="flex:1">')}<div class="pad" style="padding-top:0"><div class="small sub" style="margin:-4px 8px 10px 48px">goes by ${esc(S.me.nick)} · Detroit · this is how others see you</div>${profileBody(null,true)}<button class="btn sec mt8" data-a="go" data-v="#/edit/order">Change the order</button></div></div>`});
+SCR.preview=()=>({tab:null,html:`<div>${topbar(S.me.name+', '+S.me.age,'#/me',`<span class="sp"></span>`).replace('<h1>','<h1 style="flex:1">')}<div class="pad" style="padding-top:0"><div class="small sub" style="margin:-4px 8px 10px 48px">${S.me.nick?'goes by '+esc(S.me.nick)+' · ':''}${esc(S.me.city||'Detroit')} · this is how others see you</div>${profileBody(null,true)}<button class="btn sec mt8" data-a="go" data-v="#/edit/order">Change the order</button></div></div>`});
 
 /* --- Likes card callouts (Ian, Dec 21 2026): Things in common, Explored your profile, Recently Active. Always unblurred for anyone who can see Who liked you. --- */
 const LK_FIELDS=[['looking',v=>v],['style',v=>'Dating style: '+lc(v)],['marriage',v=>({'Interested':'Interested in marriage','Not interested':'Not interested in marriage'})[v]],['kids',v=>v],['pets',v=>v==='None'?'No pets':v+' person'],['drinking',v=>({Never:'Never drinks',Socially:'Drinks socially',Sober:'Sober'})[v]],['workSchedule',v=>({'Shift work':'Works shift work','Nights':'Works nights','9 to 5':'Works 9 to 5'})[v]],['money',v=>v+' with money'],['smoking',v=>v==='Never'?'Never smokes':null],['politics',v=>v]];
@@ -721,12 +695,12 @@ SCR.likes=()=>{
   let list=L; if(filt==='Verified') list=L.filter(p=>p.verified); if(filt==='Online now') list=L.filter(p=>p.online); if(filt==='Near me') list=L.filter(p=>p.dist<=5); if(filt==='Age 28–38') list=L.filter(p=>p.age>=28&&p.age<=38);
   const so=list.filter(p=>p.standout), rest=list.filter(p=>!p.standout);
   body=`<div class="filtrow" role="tablist">${chips.map(c=>`<button class="fc${c===filt?' on':''}" role="tab" aria-selected="${c===filt}" data-a="likesFilter" data-v="${c}">${c}</button>`).join('')}</div>
-  ${so.length?`<div class="row" style="margin:2px 0 8px"><span class="label hinfo" style="color:#B8860B">FRONT ROW ${infoBtn('frontrow','sm')}</span><span class="sp"></span><span class="tiny sub">Pinned for 7 days</span></div>${so.map((p,i)=>`<button class="so soco" data-a="go" data-v="#/profile/${p.id}"><span class="av" style="${avStyle(p)}"></span><span style="flex:1;min-width:0"><b>${esc(p.name)}, ${p.age}</b>${lkRecent(p)}<span style="display:block;font-size:13px;margin-top:2px">“${esc(p.standout)}”</span><span class="tiny sub" style="display:block;margin-top:3px">${6-i*3} days left</span>${lkCallouts(p)}</span><span class="st">${svg('star')}</span></button>`).join('')}`:''}
+  ${so.length?`<div class="row" style="margin:2px 0 8px"><span class="label hinfo gold36">FRONT ROW ${infoBtn('frontrow','sm')}</span><span class="sp"></span><span class="tiny sub">Pinned for 7 days</span></div>${so.map((p,i)=>`<button class="so soco" data-a="go" data-v="#/profile/${p.id}"><span class="av" style="${avStyle(p)}"></span><span style="flex:1;min-width:0"><b>${esc(p.name)}, ${p.age}</b>${lkRecent(p)}<span style="display:block;font-size:13px;margin-top:2px">“${esc(p.standout)}”</span><span class="tiny sub" style="display:block;margin-top:3px">${6-i*3} days left</span>${lkCallouts(p)}</span><span class="st">${svg('star')}</span></button>`).join('')}`:''}
   ${rest.length?`<div class="label g" style="margin:10px 0 8px">ALL LIKES</div><div class="grid2">${rest.map(p=>`<button class="lkcard" data-a="go" data-v="#/profile/${p.id}" aria-label="${esc(p.name)}, ${p.age}"><span class="gcard" style="${avStyle(p)}"><span class="shade"></span>${lkRecent(p)}<span class="nm">${esc(p.name)}, ${p.age} ${p.verified?vb():''}${fb(p.id)}</span></span>${lkCallouts(p,true)}</button>`).join('')}</div>`:''}
-  ${!list.length?`<div class="empty"><div class="em">💜</div><h2>No one here yet</h2><p>${L.length?'No one fits that filter. Try All.':'You are all caught up. New likes show up here.'}</p></div>`:''}
+  ${!list.length?`<div class="empty"><div class="em" aria-hidden="true">💜</div><h2>No one here yet</h2><p>${L.length?'No one fits that filter. Try All.':'You\'re all caught up. New likes will show up here.'}</p></div>`:''}
   `;
  }
- return {tab:'likes',html:`<div class="pad"><h1>Who liked you</h1><p class="sub small mt4" style="margin-bottom:12px">${L.length} ${L.length===1?'person':'people'} · ${isVer()?'included with Verified':canWho()?'day extra, '+hoursLeft('wly')+' hours left':'included with Verified'}</p>${body}${lastCallHTML()}</div>`};
+ return {tab:'likes',html:`<div class="pad"><h1>Who liked you</h1><p class="sub small mt4" style="margin-bottom:12px">${L.length?L.length+' '+(L.length===1?'person':'people')+' · ':''}${isVer()?(L.length?'included':'Included')+' with Verified':canWho()?'day extra, '+hoursLeft('wly')+' hours left':'included with Verified'}</p>${body}${lastCallHTML()}</div>`};
 };
 
 /* --- shared feature definitions (one source of truth for how-to, ⓘ sheets, shop and lock sheets) --- */
@@ -735,9 +709,9 @@ const packFrom=k=>{ const p=PACKS.find(x=>x.k===k); return p?p.opts[0][0]+' for 
 const INFO={
  frontrow:{name:'Front Row',short:true,def:'Send a like with a short note. It stays at the top of their Likes for 7 days.',who:'Verified members and up.',get:()=>'3 in your $1 Welcome Pack. Then free every week: Verified 1, Violet 2, Gold 3, Holo 5. Packs from '+packFrom('standouts')+'.'},
  showcase:{name:'Showcase',def:'Showcase is a short list of your best matches, fresh every day, for Verified members.',who:'Verified members and up. Free members see it locked.',get:()=>'Up to 10 picks a day. Liking them is free.'},
- glow:{name:'Glow',short:true,def:'Show up near the front when people swipe for 30 minutes.',who:'Verified members and up.',get:()=>'1 in your $1 Welcome Pack. Every month: Violet 1, Gold 2, Holo 4. Packs from '+packFrom('boosts')+'.'},
+ glow:{name:'Glow',short:true,def:'Show up near the front for 30 minutes while people swipe.',who:'Verified members and up.',get:()=>'1 in your $1 Welcome Pack. Every month: Violet 1, Gold 2, Holo 4. Packs from '+packFrom('boosts')+'.'},
  headliner:{name:'Headliner',short:true,def:'Be the first profile people see for 3 hours.',who:'Verified members and up.',get:()=>'Every month: Gold 2, Holo 4. Packs from '+packFrom('spotlights')+'.'},
- lastcall:{name:'Last Call',def:'Last Call: people you passed and chats you closed stay here for 3 days, in case you change your mind.',who:'Everyone, free. No band needed.',get:()=>'Three folders: Chats you closed; Liked you, passed; Passed in Discover & Showcase. Each item stays 3 days.'},
+ lastcall:{name:'Last Call',getL:'How it works:',def:'Last Call: people you passed and chats you closed stay here for 3 days, in case you change your mind.',who:'Everyone, free.',get:()=>'Three folders: Chats you closed; Liked you, passed; Passed in Discover & Showcase. Each item stays 3 days.'},
 };
 /* --- Last Call: free for everyone, bottom of Likes --- */
 const LC_MS=3*864e5, LC_DEAD=['deleted','paused','moderated'];
@@ -765,7 +739,7 @@ function lastCallHTML(){
 }
 PACKS.forEach(p=>{ if(PACK_INFO[p.k]) p.blurb=INFO[PACK_INFO[p.k]].def; });
 const infoBtn=(k,cls='',lbl=false)=>`<button class="infob ${cls}${lbl?' lbl':''}" type="button" data-a="info" data-v="${k}" aria-label="What is ${INFO[k].name}?">ⓘ${lbl?' '+INFO[k].name:''}</button>`;
-const infoBody=k=>{ const d=INFO[k]; if(d.short) return `<p class="sub" style="margin:4px 0 6px">${d.def}</p><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span><b>Verified members only.</b></div>`; return `<p class="sub" style="margin:4px 0 10px">${d.def}</p><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span><span><b>Who can use it:</b> ${d.who}</span></div><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span><span><b>How many you get:</b> ${d.get()}</span></div>`; };
+const infoBody=k=>{ const d=INFO[k]; if(d.short) return `<p class="sub" style="margin:4px 0 6px">${d.def}</p><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span><b>Verified members only.</b></div>`; return `<p class="sub" style="margin:4px 0 10px">${d.def}</p><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span><span><b>Who can use it:</b> ${d.who}</span></div><div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span><span><b>${d.getL||'How many you get:'}</b> ${d.get()}</span></div>`; };
 function actInfo(k){
  if(!INFO[k]) return;
  const sh=$('#layer .sheet');
@@ -810,7 +784,7 @@ function soCard(p){
  const e=evalP(p), st=soState(p.id), n=standoutBal();
  const bdg=n>0?(S.weeklyStandout>0?S.weeklyStandout+' free':n+' left'):'Get more';
  let foot;
- if(st==='so') foot=`<div class="sodone">${svg('star')}<span><b>Front Row sent</b><i>Pinned at the top of their likes for 7 days</i></span></div>`;
+ if(st==='so') foot=`<div class="sodone">${svg('star')}<span><b>Front Row sent</b><i>Pinned at the top of their Likes for 7 days</i></span></div>`;
  else if(st==='liked') foot=`<div class="sodone">${svg('heart','fill="currentColor"')}<span><b>Liked</b><i>If ${esc(p.nick||p.name)} likes you back, it's a match</i></span></div>`;
  else if(st==='match') foot=`<div class="sodone">${svg('heart','fill="currentColor"')}<span><b>It's a match</b><i>You can message now</i></span></div><button class="btn sm" data-a="go" data-v="#/chat/${p.id}">Message</button>`;
  else if(st==='passed') foot=`<div class="sodone">${svg('x')}<span><b>Passed</b><i>In Last Call for 3 days</i></span></div><button class="btn sec sm" data-a="unpass" data-v="${p.id}">Bring back</button>`;
@@ -822,7 +796,7 @@ SCR.standouts=()=>{
  if(!isVer()){
   return {tab:'standouts',html:`<div class="pad"><h1 class="hinfo">Showcase ${infoBtn('showcase')}</h1>
   <div class="card solock"><div class="solk">${svg('star')}</div><h2>Showcase comes with Verified</h2>
-  <p class="sub" style="margin:6px 0 12px">Every day you get a short list of the people who fit you best. You can like them or send a Front Row so your note lands at the top of their likes.</p>
+  <p class="sub" style="margin:6px 0 12px">Every day you get a short list of the people who fit you best. You can like them or send a Front Row so your note lands at the top of their Likes.</p>
   <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Daily top picks, up to 10</div>
   <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>3 Front Rows to start, 1 free every week</div>
   <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Unlimited likes and Who liked you</div>
@@ -833,7 +807,7 @@ SCR.standouts=()=>{
  const todo=list.filter(p=>!soState(p.id)).length;
  return {tab:'standouts',html:`<div class="pad"><div class="row"><h1 class="sp hinfo">Showcase ${infoBtn('showcase')}</h1><span class="chip" aria-label="Front Rows left">${svg('star','style="width:13px;height:13px"')} ${n} ${n===1?'Front Row':'Front Rows'} left</span></div>
   <p class="sub small mt4" style="margin-bottom:14px">${list.length?`Today's top matches for you${list.length<10?'':' (10)'}. Fresh picks tomorrow.`:'Your top matches show up here every day.'}${list.length?` ${todo?todo+' to go.':'You\'re all done for today.'}`:''}</p>
-  ${list.length?list.map(soCard).join(''):`<div class="empty"><div class="em">⭐</div><h2>No picks right now</h2>${poolCount()===0?`<p>No one matches your filters right now.</p><div class="hiders">${hiderHTML()}</div>`:'<p>You have seen everyone for now. New picks tomorrow.</p>'}<button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/filters">Change filters</button></div>`}
+  ${list.length?list.map(soCard).join(''):`<div class="empty"><div class="em" aria-hidden="true">⭐</div><h2>No picks right now</h2>${poolCount()===0?`<p>No one matches your filters right now.</p><div class="hiders">${hiderHTML()}</div>`:'<p>You have seen everyone for now. New picks tomorrow.</p>'}<button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/filters">Change filters</button></div>`}
   <p class="tiny sub center" style="margin:6px 0 0">Picks use the same match score as Swipe. Likes are free. A Front Row uses one of yours.</p></div>`};
 };
 SCR.hidden=()=>{ setTimeout(()=>{ replaceHash('#/likes'); setTimeout(()=>{ const e=document.getElementById('lastcall'); if(e) e.scrollIntoView(); },60); },0); return {tab:'likes',html:'<div class="pad"></div>'}; }; /* old 30-day Hidden folder now lives in Last Call */
@@ -846,13 +820,13 @@ SCR.chats=()=>{
  return {tab:'chats',html:`<div class="pad"><h1>Chats</h1>
   ${fresh.length?`<div class="label g" style="margin:14px 0 6px">NEW MATCHES</div><div class="newm">${fresh.map(id=>{const p=P(id);return `<button data-a="go" data-v="#/chat/${id}"><span class="av" style="${avStyle(p)}"></span>${esc(p.name)}</button>`;}).join('')}</div>`:''}
   ${act.length?`<div class="list mt12">${act.map(id=>{const p=P(id),u=S.unread[id];return `<button class="crow" data-a="go" data-v="#/chat/${id}"><span class="av" style="${avStyle(p)}">${p.online?'<i class="on"></i>':''}</span><span style="flex:1;min-width:0"><span class="t">${esc(p.name)}, ${p.age}</span><span class="m${u?' u':''}">${esc(lastMsg(id))}</span></span>${u?'<i class="ud"></i>':''}</button>`;}).join('')}</div>`:''}
-  ${!ids.length?`<div class="empty"><div class="em">💬</div><h2>No chats yet</h2><p>When you match, your chat shows up here. Matches message free, and either of you can go first.</p><button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/discover">Go swipe</button></div>`:''}</div>`};
+  ${!ids.length?`<div class="empty"><div class="em" aria-hidden="true">💬</div><h2>No chats yet</h2><p>When you match, your chat shows up here. Matches message free, and either of you can go first.</p><button class="btn sm" style="margin:14px auto 0" data-a="go" data-v="#/discover">Go swipe</button></div>`:''}</div>`};
 };
 function msgsHTML(id){
  const p=P(id); const ms=S.chats[id]||[];
  let h=`<div class="sys">You matched ${id==='diego'||id==='kenji'?'on Tuesday':'today'}</div>`;
  ms.forEach((m,i)=>{
-  if(m.k==='sens') h+=(sensShown[id]?`<div class="bub them" style="background:#ddd;color:#555">[Image would show here in the real app]</div>`:`<div class="sens"><div style="width:30px;margin:0 auto;opacity:.9">${svg('eyeoff')}</div><b>Sensitive image</b><span style="font-size:12px;opacity:.85">This may show nudity. It's blurred for you.</span><div class="bt"><button data-a="viewSens" data-v="${id}">View</button><button class="r" data-a="reportOpen" data-v="${id}">Report</button></div></div>`);
+  if(m.k==='sens') h+=(sensShown[id]?`<div class="bub them" style="background:#ddd;color:#555">Sample image. The real photo would show here.</div>`:`<div class="sens"><div style="width:30px;margin:0 auto;opacity:.9">${svg('eyeoff')}</div><b>Sensitive image</b><span style="font-size:12px;opacity:.85">This may show nudity. It's blurred for you.</span><div class="bt"><button data-a="viewSens" data-v="${id}">View</button><button class="r" data-a="reportOpen" data-v="${id}">Report</button></div></div>`);
   else if(m.k==='sys') h+=`<div class="sys">${esc(m.t)}</div>`;
   else h+=`<div class="bub ${m.f==='me'?'me':'them'}">${m.standout?'★ ':''}${esc(m.t)}</div>${m.seen?'<div class="seen">Seen</div>':''}`;
  });
@@ -911,7 +885,7 @@ SCR.match=(a)=>{
  const p=P(a[0]); if(!p) return {redirect:'#/discover'};
  const stars=[[8,12],[84,18],[20,40],[70,52],[44,8],[90,72],[6,66]].map(([x,y],i)=>`<span class="fl" style="left:${x}%;top:${y}%;animation-delay:${i*.35}s">${i%2?'★':'♥'}</span>`).join('');
  return {tab:null,html:`<div class="match">${stars}<div class="pair"><span class="c a" style="${meAv()}"></span><span class="c b" style="${avStyle(p)}"></span><span class="hrt">${svg('heart','fill="currentColor"')}</span></div>
-  <div class="brand big">It's a match</div><div style="margin-top:8px;opacity:.92">You and ${esc(p.nick||p.name)} liked each other.</div>
+  <h1 class="brand big">It's a match</h1><div style="margin-top:8px;opacity:.92">You and ${esc(p.nick||p.name)} liked each other.</div>
   ${p.reply?`<span class="chip g mt8" style="background:#1F8A5F;color:#fff">Likely to reply</span>`:''}
   <div class="box" style="margin-top:auto"><b>Matches message free.</b><br>Either of you can go first.</div>
   <button class="btn w" data-a="replace" data-v="#/chat/${p.id}">Send a message</button><button class="btn o mt8" data-a="replace" data-v="#/discover">Keep swiping</button></div>`};
@@ -923,20 +897,20 @@ SCR.me=(a)=>{
  const t=tierObj(), m=S.me, pct=completePct();
  const chips=chipsFor(m.f,['kids','babyTl','looking','marriage','marriageTl','workSchedule','relocate','longDistance','money']).slice(0,8);
  return {tab:'me',html:`<div class="pad">${statusBanner('me')}<div class="row"><h1 class="sp">Me</h1><button class="ibtn w" data-a="go" data-v="#/settings" aria-label="Settings">${svg('gear')}</button></div>
-  <div class="hero mehero" style="border-radius:22px;margin-top:12px;aspect-ratio:3/2;${meAv()};background-size:cover;background-position:center 22%;overflow:hidden"><div class="shade"></div>${fbPhotoMe()}<div class="info" style="display:flex;align-items:flex-end"><div style="flex:1"><div class="nm" style="font-size:26px">${esc(m.name)}, ${m.age} ${isVer()?vb():''}</div><div style="opacity:.9">goes by ${esc(m.nick)}</div></div><button class="btn sm" style="background:#fff;color:var(--ink);box-shadow:none;min-height:34px;font-size:14px" data-a="go" data-v="#/edit">Edit</button></div></div>
+  <div class="hero mehero" style="border-radius:22px;margin-top:12px;aspect-ratio:3/2;${meAv()};background-size:cover;background-position:center 22%;overflow:hidden"><div class="shade"></div>${fbPhotoMe()}<div class="info" style="display:flex;align-items:flex-end"><div style="flex:1"><div class="nm" style="font-size:26px">${esc(m.name)}, ${m.age} ${isVer()?vb():''}</div><div style="opacity:.9">${m.nick?'goes by '+esc(m.nick):''}</div></div><button class="btn sm" style="background:#fff;color:var(--ink);box-shadow:none;min-height:34px;font-size:14px" data-a="go" data-v="#/edit">Edit</button></div></div>
   <div class="card mt12"><div class="row"><span class="label g">MY BAND</span><span class="sp"></span>${isVer()?`<span class="chip g" style="padding:3px 10px">${t.name==='Verified'?'Verified':t.name}</span>`:`<span class="chip n" style="padding:3px 10px">Not verified</span>`}</div>
-   ${bandFig(t.k,S.me.no||1,t.code+' band')}<div class="row gap8 mt8" style="align-items:baseline"><span class="brand" style="font-size:30px">${t.code}</span><span class="sub">${t.k==='free'?'Not verified':t.name+(t.k==='verified'?' with ID':'')}</span></div>
+   ${bandFig(t.k,S.me.no||1,t.code+' band')}<div class="row gap8 mt8" style="align-items:baseline"><span class="brand" style="font-size:30px">${t.code}</span><span class="sub">${t.k==='free'?'Free member':t.name+(t.k==='verified'?' with ID':'')}</span></div>
    <button class="btn mt12" data-a="go" data-v="#/me/band">Show my band</button><div class="center sub tiny mt8">Someone scans it. Nothing else is shared.</div></div>
-  <div class="card"><div class="row"><div class="sp"><b>Show band on my profile</b><div class="sub small">Off by default. Your chip appears on your card.</div></div>${tog(S.showBand,'tgl','showBand',false,'Show band on my profile')}</div>
+  <div class="card"><div class="row"><div class="sp"><b>Show band on my profile</b><div class="sub small">Off by default. Turn it on to show your band at the top of your profile.</div></div>${tog(S.showBand,'tgl','showBand',false,'Show band on my profile')}</div>
    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><b>About me</b><div class="sub small" style="margin:2px 0 10px">${esc(m.bio)||'Add a short bio.'}</div><div class="chips">${chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>
    ${m.plan?`<div class="label mt12">MY 5-YEAR PLAN</div><p style="margin:4px 0 0">${esc(m.plan)}</p>`:''}
-   <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><b>Complete your profile</b><div class="prog mt8" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><div class="sub small mt4">${pct}% · ${m.photos.length<6?'Add '+(6-m.photos.length)+' more photos':'Nice, 6 photos'}</div></div>
+   <hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><b>Complete your profile</b><div class="prog mt8" role="progressbar" aria-label="Profile completeness" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><div class="sub small mt4">${pct}% · ${m.photos.length<6?'Add '+(6-m.photos.length)+(m.photos.length===5?' more photo':' more photos'):m.photos.length+' photos. Nice!'}</div></div>
   <div class="list">
    ${li('Preview my profile','How others see you','', 'go','#/preview')}
    ${li('Photos &amp; tips','Insights and free tips','', 'go','#/photos')}
    ${li('Friend statements','Approve what friends wrote',S.statements.some(s=>s.state==='pending')?`<span class="chip" style="padding:2px 9px">${S.statements.filter(s=>s.state==='pending').length} waiting</span>`:'', 'go','#/statements')}
    ${li('Bands &amp; shop','Switch your band, buy packs','', 'go','#/shop')}
-   ${li('Icon pack','Pick your app icon and color','', 'go','#/icons')}
+   ${li('App icon pack','Pick your app icon and color','', 'go','#/icons')}
    ${li('Safety','Share my date, check-in, panic','', 'go','#/safety')}
    ${li('How Bangle works','The quick tour','', 'go','#/howto?r=1')}</div></div>`};
 };
@@ -953,7 +927,7 @@ SCR.edit=(a)=>a[0]==='fav'?SCR.favpicker(a[1]):a[0]==='order'?SCR.order():a[0]?S
  <div class="list mt12">${SECTIONS.map(s=>{const [d,t]=secProgress(s.k);return `<button class="secrow" data-a="go" data-v="#/edit/${s.k}"><span class="ic">${svg(s.icon)}</span><span class="t"><b>${s.label}</b><span>${s.sub}</span></span><span class="n">${d} of ${t} done${['interests','addons','favorites'].includes(s.k)?'':'<em>used by filters</em>'}</span>${svg('chev','style="width:16px;color:#aaa6bf"')}</button>`;}).join('')}</div>
  <button class="secrow" data-a="go" data-v="#/edit/order" style="margin-bottom:12px"><span class="ic">${svg('sliders')}</span><span class="t"><b>Profile order</b><span>Choose the order of your sections</span></span>${svg('chev','style="width:16px;color:#aaa6bf"')}</button>
  <div class="card row"><div class="sp"><b>Friend's take</b><div class="sub small">A friend writes a blurb. You approve it. ${S.statements.filter(s=>s.state==='pending').length} waiting · ${S.statements.filter(s=>s.state==='shown').length} of 5 showing</div></div><button class="btn sm" data-a="go" data-v="#/statements">Review</button></div>
- <p class="center sub tiny">Every field is optional. Changes save on this phone as you go.</p></div>`});
+ <p class="center sub tiny">Every field is optional. Changes save as you go.</p></div>`});
 SCR.order=()=>{ const o=profileOrder(); S.me.order=o;
  return {tab:null,html:`${topbar('Profile order','#/edit')}<div class="pad" style="padding-top:0"><p class="sub small" style="margin:0 4px 10px">These always stay at the top, in this order.</p>
  <div class="list">${['Band','Basics'].map(n=>`<div class="li ordl"><span class="t">${n}</span>${svg('lock','style="width:16px;color:#aaa6bf"')}</div>`).join('')}</div>
@@ -997,7 +971,7 @@ function interestsBody(){
  const groups=Object.entries(TAGS).map(([g,ts])=>[g,ts.filter(t=>!q||t.toLowerCase().includes(q))]).filter(([g,ts])=>ts.length);
  return `<div class="fcard"><div class="fl">Your Top 10 <span class="hint">${sel.length} of 10</span></div><div class="chips" id="seltags">${sel.length?sel.map(t=>`<button class="chip sel" data-a="tag" data-v="${esc(t)}">${esc(t)} ✕</button>`).join(''):'<span class="sub small">Pick up to 10 below.</span>'}</div></div>
  <div class="field"><label for="tq">Search interests</label><input id="tq" type="text" data-in="tq" value="${esc(S._tq||'')}" placeholder="Try Tacos or Hiking" autocomplete="off"></div>
- ${groups.map(([g,ts])=>`<div class="fcard"><div class="fl">${esc(g)}</div><div class="chips">${ts.map(t=>`<button class="chip pick${sel.includes(t)?' sel':''}" role="checkbox" aria-checked="${sel.includes(t)}" data-a="tag" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`).join('')||'<div class="empty">No interests match that. This test build has a short list; the real app has 780+.</div>'}
+ <div id="tqres">${groups.map(([g,ts])=>`<div class="fcard"><div class="fl">${esc(g)}</div><div class="chips">${ts.map(t=>`<button class="chip pick${sel.includes(t)?' sel':''}" role="checkbox" aria-checked="${sel.includes(t)}" data-a="tag" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`).join('')||'<div class="empty">No interests match that. Try another word.</div>'}</div>
  <p class="sub tiny center">This test build shows a short list. The real app has 782 tags in 31 groups.</p>`;
 }
 function favoritesBody(){
@@ -1031,7 +1005,7 @@ function favResultsHTML(k,q){
  const sel=new Set(S.me.favs[k]||[]);
  const cat=FAV_CATS.find(c=>c.k===k);
  const hits=favSearch(k,q);
- if(!(q||'').trim()) return `<div class="empty" style="padding:22px 8px">Start typing to search ${cat.items.length} ${esc(cat.label.toLowerCase())} from a worldwide sample. The real app searches the full catalog. Try a few letters, like an address search.</div>`;
+ if(!(q||'').trim()) return `<div class="empty" style="padding:22px 8px">Start typing to search ${cat.items.length} sample ${({teams:'teams',artists:'artists',songs:'songs',movies:'movies',shows:'shows',books:'books',games:'games'})[cat.k]||'picks'}. A few letters is enough. The real app searches the full list.</div>`;
  if(!hits.length) return `<div class="empty" style="padding:22px 8px">Nothing matches “${esc(q)}”. Try another spelling.</div>`;
  const show=hits.slice(0,24);
  const more=hits.length>show.length?`<div class="tiny sub center" style="padding:8px">Keep typing to narrow ${hits.length} matches.</div>`:'';
@@ -1063,7 +1037,7 @@ function addonsBody(){
  return `<div class="fcard"><div class="fl">About me</div><textarea class="ta" rows="3" maxlength="300" data-in="bio" aria-label="About me" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;outline:0;resize:none">${esc(m.bio)}</textarea>
   <div class="tip">${svg('bulb')}<span>Tip: be specific. "Tacos on Michigan Ave" gives someone something to reply to. Two or three lines is plenty.</span></div>
   ${paid?`<button class="btn sec sm" data-a="wingman">✨ Draft with Wingman (AI)</button><div class="tiny sub mt4">AI bio help. You edit it. Nothing posts until you tap Save.</div>`:`<div class="row gap8"><span class="lockbadge">${svg('lock')} Wingman bio help is on Violet, Gold and Holo</span></div>`}</div>
- <div class="fcard"><div class="fl">My 5-year plan <span class="hint">usable as a filter</span></div><textarea rows="3" maxlength="200" data-in="plan" aria-label="My 5-year plan" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;outline:0;resize:none">${esc(m.plan)}</textarea><div class="cnt"><span id="plancnt">${(m.plan||'').length}</span> / 200</div></div>
+ <div class="fcard"><div class="fl">My 5-year plan <span class="hint">can be used as a filter</span></div><textarea rows="3" maxlength="200" data-in="plan" aria-label="My 5-year plan" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;outline:0;resize:none">${esc(m.plan)}</textarea><div class="cnt"><span id="plancnt">${(m.plan||'').length}</span> / 200</div></div>
  <div class="fcard"><div class="fl">Prompts <span class="hint">up to 3</span></div>${prompts.map((p,i)=>`<div style="margin-bottom:12px"><button class="ppick" data-a="promptPick" data-v="w|${i}" aria-label="Prompt: ${esc(p[0])}. Tap to change"><span>${esc(p[0])}</span><em>Change</em></button><input type="text" value="${esc(p[1])}" data-in="prompt" data-v="${i}" placeholder="Your answer" maxlength="140" aria-label="Answer to ${esc(p[0])}"></div>`).join('')}${prompts.length<3?`<button class="btn sec sm" data-a="promptPick" data-v="w|new">Add a prompt</button>`:''}<div class="tiny sub mt8">Tap a prompt to pick a different one, or write your own.</div></div>
  <div class="fcard"><div class="fl">Green flags <span class="hint">3 max</span></div>${flagInputs('green')}</div>
  <div class="fcard"><div class="fl">Red flags <span class="hint">3 max</span></div>${flagInputs('red')}</div>
@@ -1093,11 +1067,11 @@ SCR.statements=()=>{
   ${kind==='pend'?`<div class="row gap8 mt8"><button class="btn sm" style="flex:1" data-a="stShow" data-v="${s.id}">Show on profile</button><button class="btn sec sm" style="flex:1" data-a="stHide" data-v="${s.id}">Hide</button></div>`:`<div class="ac"><button class="rm" data-a="stRemove" data-v="${s.id}">Remove</button><button data-a="${kind==='hid'?'stShow':'stHide'}" data-v="${s.id}">${kind==='hid'?'Show':'Hide'}</button><button class="rp" data-a="stReport" data-v="${s.id}">Report</button></div>`}</div>`;
  return {tab:null,html:`${topbar('Friend statements','#/edit')}<div class="pad" style="padding-top:0"><p class="sub small" style="margin:0 4px 12px">You choose what shows. Up to 5 are on your profile.</p>
   ${pend.length?`<div class="label" style="margin-bottom:8px">WAITING FOR YOU · ${pend.length}</div>${pend.map(s=>card(s,'pend')).join('')}`:''}
-  <div class="label g" style="margin:10px 0 8px">SHOWING ON YOUR PROFILE · ${shown.length} OF 5</div>${shown.map(s=>card(s,'shown')).join('')||'<p class="sub small">Nothing showing yet.</p>'}
+  <div class="label g" style="margin:10px 0 8px">SHOWING ON YOUR PROFILE · ${shown.length} OF 5</div>${shown.map(s=>card(s,'shown')).join('')||'<div class="empty sm36"><div class="em" aria-hidden="true">💌</div><h2>Nothing showing yet</h2><p>When you approve a statement from a friend, it shows up here.</p></div>'}
   ${hid.length?`<div class="label g" style="margin:10px 0 8px">HIDDEN · ${hid.length}</div>${hid.map(s=>card(s,'hid')).join('')}`:''}
   <div class="card flat mt12"><b>How it works</b><div class="sub small mt4">Hidden until you approve. You can't edit a friend's words. If a friend edits, it comes back to you. Pending ones never expire.</div></div>
   <div class="card mt12"><b>Ask a friend</b><div class="sub small mt4">Friends on Bangle write in the app. Friends who aren't on Bangle can use your link on the web. No app, account, $1 or ID needed.</div><button class="btn mt12" data-a="go" data-v="#/friend-link">Share my friend link</button></div>
-  <button class="btn sec mt8" data-a="go" data-v="#/write-statement">See what a member friend sees (test)</button></div>`};
+  <button class="btn sec mt8" data-a="go" data-v="#/write-statement">See what a member friend sees (test mode)</button></div>`};
 };
 const REL_OPTS=['Best friend','Friend','Family','Coworker','Roommate'];
 function relPicker(){ const r=S._stRel||''; const custom=r&&!REL_OPTS.includes(r); return `<div class="fcard"><div class="fl">Who are you to ${esc(S.me.nick)}?</div><div class="chips">${REL_OPTS.map(o=>`<button class="chip pick${r===o?' sel':''}" role="radio" aria-checked="${r===o}" data-a="stRel" data-v="${o}">${o}</button>`).join('')}<button class="chip pick${S._stRelOwn||custom?' sel':''}" data-a="stRelOwn">Write your own</button></div>${S._stRelOwn||custom?`<input type="text" class="mt8" value="${esc(custom?r:'')}" data-in="stRelTxt" maxlength="24" placeholder="Like: Cousin, or Old teammate" aria-label="Who you are to ${esc(S.me.nick)}">`:''}</div>`; }
@@ -1118,10 +1092,10 @@ SCR['friend-link']=()=>({tab:null,html:`${topbar('My friend link','#/statements'
 SCR['friend-web']=(a,q)=>{
  const st=q.step||'';
  if(st==='code') return {tab:null,html:`<div class="webpage"><div class="webbar">${svg('lock')} ${FRIEND_URL}</div><div class="pad"><h1 style="font-size:22px">Enter your code</h1><p class="sub mt4">We texted a 6-digit code to the number you typed. Test build: nothing is sent, any 6 digits work.</p><div class="field mt12"><label for="fwcode">6-digit code</label><input id="fwcode" inputmode="numeric" maxlength="6" value="123456"></div><button class="btn" data-a="fwSubmit">Send my statement</button><button class="btn quiet mt8" data-a="back" data-v="#/friend-web">Back</button></div></div>`};
- if(st==='done') return {tab:null,html:`<div class="webpage"><div class="webbar">${svg('lock')} ${FRIEND_URL}</div><div class="pad center" style="padding-top:40px"><div style="font-size:44px">💌</div><h1 class="mt8">Sent to ${esc(S.me.nick)}</h1><p class="sub mt4">He picks whether it shows. You can't be contacted through this page.</p><button class="btn mt16" data-a="replace" data-v="#/statements">Back to the app (test)</button></div></div>`};
+ if(st==='done') return {tab:null,html:`<div class="webpage"><div class="webbar">${svg('lock')} ${FRIEND_URL}</div><div class="pad center" style="padding-top:40px"><div style="font-size:44px">💌</div><h1 class="mt8">Sent to ${esc(S.me.nick)}</h1><p class="sub mt4">He picks whether it shows. You can't be contacted through this page.</p><button class="btn mt16" data-a="replace" data-v="#/statements">Back to the app (test mode)</button></div></div>`};
  const ok=(S._fwName||'').trim()&&(S._stRel||'').trim()&&(S._stmt||'').trim()&&(S._fwPhone||'').replace(/\D/g,'').length>=10;
  return {tab:null,html:`<div class="webpage"><div class="webbar">${svg('lock')} ${FRIEND_URL}</div><button class="webback" data-a="back" data-v="#/friend-link">${svg('back')} Back to the app (test build only)</button><div class="pad" style="padding-top:6px">
-  <div class="row gap12"><span class="av" style="${meAv()}"></span><div><b style="font-size:18px">Write something about ${esc(S.me.nick)}</b><div class="sub small">${esc(S.me.nick)} asked you for a friend statement on Bangle.</div></div></div>
+  <div class="row gap12"><span class="av" style="${meAv()}"></span><div><b role="heading" aria-level="1" style="font-size:18px">Write something about ${esc(S.me.nick)}</b><div class="sub small">${esc(S.me.nick)} asked you for a friend statement on Bangle.</div></div></div>
   <div class="field mt12"><label for="fwname">Name</label><input id="fwname" type="text" maxlength="20" data-in="fwName" value="${esc(S._fwName||'')}" placeholder="Your first name"></div>
   ${relPicker()}
   <div class="field"><label for="fwtxt">Your statement</label><textarea id="fwtxt" rows="4" maxlength="200" data-in="stmt" style="min-height:100px">${esc(S._stmt||'')}</textarea><div class="cnt"><span id="stcnt">${(S._stmt||'').length}</span> / 200</div></div>
@@ -1151,7 +1125,7 @@ SCR.filters=()=>{
   <div class="list">${FILTER_TOP.map(row).join('')}</div>
   ${moreOpen?`<div class="list">${FILTER_ALL.slice(FILTER_TOP.length).map(row).join('')}</div>`:''}
   <button class="btn sec sm" style="margin:0 auto 12px" data-a="moreFilters">${moreOpen?'Show fewer filters':'Show more filters'}</button>
-  <div class="list"><div class="li sb-frow"><span class="t">Service Badges Only<span class="s">First responders, medical, teachers, military</span><button type="button" class="sb-link" data-a="sbInfo35">How Service Badges work</button></span>${tog(ver&&F.verifiedOnly,'tgl','verifiedOnly',!ver,'Service Badges Only')}</div>
+  <div class="list"><div class="li sb-frow"><span class="t">Service Badges Only<span class="s">First responders, medical staff, teachers and military</span><button type="button" class="sb-link" data-a="sbInfo35">How Service Badges work</button></span>${tog(ver&&F.verifiedOnly,'tgl','verifiedOnly',!ver,'Service Badges Only')}</div>
    <div class="li"><span class="t">Likely to reply<span class="s">People who answer most chats within about 2 days</span></span>${tog(ver&&F.likely,'tgl','likely',!ver,'Likely to reply')}</div></div>
   <div style="height:70px"></div></div><div class="showbar"><div id="hiders" class="hiders">${n>0?'':hiderHTML()}</div><button class="btn" id="showN" data-a="go" data-v="#/discover">${n>0?`Show ${n} ${n===1?'person':'people'}`:'No one matches yet'}</button></div>`,
   after(){ syncRanges(); }};
@@ -1200,18 +1174,18 @@ SCR.shop=(a,q)=>{
  if(tab==='bands') return {tab:'shop',html:head+`<div class="pad" style="padding-top:0">${TIERS.map(t=>{const cur=t.k===S.tier;return `<button class="card${cur?' hl':''}" style="width:100%;text-align:left;display:block" data-a="bandPick" data-v="${t.k}">${bandFig(t.k,S.me.no||1,t.code+' band')}<div class="row mt8" style="flex-wrap:wrap;gap:4px 8px"><span class="brand" style="font-size:24px;white-space:nowrap">${t.code}</span><span class="sub">${t.name}</span>${cur?'<span class="chip" style="padding:2px 10px">Your band</span>':''}<span class="sp"></span><span style="text-align:right"><b style="font-size:20px">${t.price}</b><span class="sub tiny" style="display:block">${t.per}</span></span></div><div class="sub small mt4">${t.line.join(' · ')}</div></button>`;}).join('')}</div>`};
  const b=S.bal;
  return {tab:'shop',html:head+`<div class="pad" style="padding-top:0">
-  <div class="card flat" aria-label="Your balance"><div class="label g">YOUR BALANCE</div><div class="chips mt8">${(()=>{const n=isVer()?b.standouts+S.weeklyStandout:0; const c=(k,ic,v,one,many)=>`<button class="chip ichip" type="button" data-a="info" data-v="${k}" aria-label="What is ${INFO[k].name}? You have ${v} ${v===1?one:many}.">${ic} ${v} ${v===1?one:many} <span class="ii" aria-hidden="true">ⓘ</span></button>`; return c('frontrow','★',n,'Front Row','Front Rows')+c('glow','⚡',b.boosts,'Glow','Glows')+c('headliner','☀',b.spotlights,'Headliner','Headliners');})()}<span class="chip">💬 ${b.openers} openers</span></div>${S.adFreeDays&&!S.adFree?`<div class="small sub mt8">${S.adFreeDays} ad-free days from your Welcome Pack.</div>`:''}</div>
-  ${ver?'':`<div class="card dayxc"><div class="label g">DAY EXTRAS FOR FREE MEMBERS</div><div class="sub small" style="margin:4px 0 4px">For people who'd rather not verify yet. None of these put you in front of anyone.</div>${Object.keys(DAY_X).map(k=>passOn(k)||(k==='likes'&&likeCap()>25)?`<div class="dayx on"><span><b>${DAY_X[k].name}</b><i>${k==='likes'?'Added for today':hoursLeft(k)+' hours left'}</i></span><em>On</em></div>`:dayOfferBtn(k)).join('')}<button class="btn mt12" data-a="go" data-v="#/verify">Verify once for $1</button></div>`}
+  <div class="card flat" aria-label="Your balance"><div class="label g">YOUR BALANCE</div><div class="chips mt8">${(()=>{const n=isVer()?b.standouts+S.weeklyStandout:0; const c=(k,ic,v,one,many)=>`<button class="chip ichip" type="button" data-a="info" data-v="${k}" aria-label="What is ${INFO[k].name}? You have ${v} ${v===1?one:many}.">${ic} ${v} ${v===1?one:many} <span class="ii" aria-hidden="true">ⓘ</span></button>`; return c('frontrow','★',n,'Front Row','Front Rows')+c('glow','⚡',b.boosts,'Glow','Glows')+c('headliner','☀',b.spotlights,'Headliner','Headliners');})()}<span class="chip">💬 ${b.openers} opening message${b.openers===1?'':'s'}</span></div>${S.adFreeDays&&!S.adFree?`<div class="small sub mt8">${S.adFreeDays} ad-free days from your Welcome Pack.</div>`:''}</div>
+  ${ver?'':`<div class="card dayxc"><div class="label g">DAY EXTRAS FOR FREE MEMBERS</div><div class="sub small" style="margin:4px 0 4px">For people who'd rather not verify yet. None of these put you in front of anyone.</div>${Object.keys(DAY_X).map(k=>passOn(k)||(k==='likes'&&likeCap()>25)?`<div class="dayx on"><span><b>${DAY_X[k].name}</b><i>${k==='likes'?'Added for today':hoursLeft(k)+(hoursLeft(k)===1?' hour left':' hours left')}</i></span><em>On</em></div>`:dayOfferBtn(k)).join('')}<button class="btn mt12" data-a="go" data-v="#/verify">Verify once for $1</button></div>`}
   <div class="grid2">${PACKS.map(p=>`<div class="packw"><button class="card" style="text-align:left;margin:0;position:relative;width:100%;height:100%" data-a="packOpen" data-v="${p.k}"><span style="color:var(--acc-t);width:22px;display:block">${svg(p.icon)}</span><b style="display:block;margin-top:6px">${p.name}</b><b style="color:var(--acc-t);font-size:17px;display:block">${p.opts[0][0]} for ${p.opts[0][1]}</b><span class="sub tiny">${p.opts.slice(1).map(o=>o[0]+' for '+o[1]).join(' · ')}</span>${ver?'':`<span class="lockbadge" style="position:absolute;top:10px;right:10px">${svg('lock')}</span>`}</button>${PACK_INFO[p.k]?infoBtn(PACK_INFO[p.k],'oncard'+(ver?'':' withlock')):''}</div>`).join('')}</div>
   <div class="card mt12 row gap12"><div class="sp"><b>Remove ads forever</b><div class="sub small">One time. Verified members only.<br>Paid bands already have no ads.</div></div>${S.adFree||isPaid()?`<span class="chip g">${isPaid()?'Included':'Done'}</span>`:`<button class="btn sm" data-a="removeAds">$9.99</button>`}</div>
   <button class="card" style="width:100%;text-align:left;display:block" data-a="aiOpen"><img class="band" src="img/band-ai.png" alt="AI Companion band"><b style="display:block;margin-top:8px;font-size:17px">AI Companion</b><div class="sub tiny">Add-on · 18+ · clearly labeled AI · only you see this band</div><div class="row mt8"><b style="font-size:20px;color:var(--acc-t)">$7.99</b><span class="sub small" style="margin-left:6px">a month</span><span class="sp"></span>${S.ai?'<span class="chip g">On · tap to open</span>':!ver?`<span class="lockbadge">${svg('lock')} Verified</span>`:'<span class="chip">Try it</span>'}</div><div class="sub tiny mt4">$6.49 a month for 6 months · $5.99 for 12 · 15% off with Gold or Holo</div></button>
-  <p class="center sub tiny">Buying here is pretend. Counts go up, nothing is charged.</p></div>`};
+  <p class="center sub tiny">Test mode: packs are added to your balance, and nothing is charged.</p></div>`};
 };
 
 /* --- icons --- */
 SCR.icons=()=>{
  const ver=isVer(); const a=ACCENTS.find(x=>x.k===S.accent);
- return {tab:null,html:`${topbar('Icon pack','#/me')}<div class="pad" style="padding-top:0"><div class="center card"><img src="img/icon-${a.k}.png" width="96" height="96" style="border-radius:24px;box-shadow:var(--shadow)" alt="Current icon"><div class="bold mt8">${a.name}</div><div class="sub small">Buttons and highlights match your icon.</div></div>
+ return {tab:null,html:`${topbar('App icon pack','#/me')}<div class="pad" style="padding-top:0"><div class="center card"><img src="img/icon-${a.k}.png" width="96" height="96" style="border-radius:24px;box-shadow:var(--shadow)" alt="Current icon"><div class="bold mt8">${a.name}</div><div class="sub small">Buttons and highlights match your icon.</div></div>
   ${ver?'':`<div class="banner">The icon pack is free with Verified and every paid band. Never sold. <button data-a="go" data-v="#/verify" style="color:var(--acc-t);font-weight:800;padding:10px 0;display:block">Get Verified for $1</button></div>`}
   <div class="swatches" role="radiogroup" aria-label="Icon colors">${ACCENTS.map(x=>`<button class="${x.k===S.accent?'on':''}" role="radio" aria-checked="${x.k===S.accent}" data-a="pickAccent" data-v="${x.k}" aria-label="${x.name}"><img src="img/icon-${x.k}.png" alt="">${x.name.replace('Electric ','')}${x.k===S.accent?`<span class="ck2">${svg('check','stroke-width="3"')}</span>`:''}</button>`).join('')}</div>
   <p class="sub tiny center mt16">On a real phone this also changes your home-screen icon. In this test build it changes the app color and the browser tab icon.</p></div>`};
@@ -1221,7 +1195,7 @@ SCR.icons=()=>{
 SCR.settings=()=>{
  const t=tierObj();
  return {tab:null,html:`${topbar('Settings','#/me')}<div class="pad" style="padding-top:0">
-  ${statusBanner('settings')}  <div class="label g" style="margin:2px 4px 6px">HELP</div><div class="list"><button class="li" style="background:var(--acc-soft)" data-a="go" data-v="#/intro/1?r=1"><span class="t">Replay intro / how-to<span class="s">Watch the logo screens, the quick tour and the Sign in screen again</span></span>${svg('undo','style="width:20px;color:var(--acc-t)"')}</button></div>
+  ${statusBanner('settings')}  <div class="label g" style="margin:2px 4px 6px">HELP</div><div class="list"><button class="li" style="background:var(--acc-soft)" data-a="go" data-v="#/intro/1?r=1"><span class="t">Replay intro / how-to<span class="s">See the logos, the quick tour and the sign-in screen again</span></span>${svg('undo','style="width:20px;color:var(--acc-t)"')}</button></div>
   <div class="label g" style="margin:2px 4px 6px">ACCOUNT</div>
   <div class="acct-card" role="region" aria-label="Account">
    <span class="acct-av" aria-hidden="true">${svg('person')}</span>
@@ -1231,7 +1205,7 @@ SCR.settings=()=>{
    </div>
    ${acctIn34()?'<button type="button" class="acct-btn" data-a="openAccountManage">Manage</button>':'<button type="button" class="acct-btn" data-a="openSignIn34">Sign in</button>'}
   </div>
-  <div class="list"><div class="li"><span class="t">Phone number</span><span class="v">${esc(S.phone)}</span></div><button class="li" data-a="openRedeem"><span class="t">Redeem code<span class="s">Enter a coupon code or a subscriber perk code</span></span>${svg('chev','class="chev"')}</button><button class="li" data-a="previewSignIn"><span class="t">Preview sign-in screen<span class="s">See the Sign in screen people get when they open Bangle</span></span>${svg('chev','class="chev"')}</button><button class="li" data-a="go" data-v="#/shop"><span class="t">My band</span><span class="v">${t.code}</span>${svg('chev','class="chev"')}</button></div>
+  <div class="list"><div class="li"><span class="t">Phone number</span><span class="v">${esc(S.phone)}</span></div><button class="li" data-a="openRedeem"><span class="t">Redeem code<span class="s">Enter a coupon or perk code</span></span>${svg('chev','class="chev"')}</button><button class="li" data-a="previewSignIn"><span class="t">Preview sign-in screen<span class="s">See the sign-in screen people get when they open Bangle</span></span>${svg('chev','class="chev"')}</button><button class="li" data-a="go" data-v="#/shop"><span class="t">My band</span><span class="v">${t.code}</span>${svg('chev','class="chev"')}</button></div>
   ${accountActionsHTML()}
   <div class="label g" style="margin:2px 4px 6px">PRIVACY</div><div class="list">
    <div class="li"><span class="t">Incognito<span class="s">Only people you like can see you</span></span>${tog(isVer()&&S.incognito,'tgl','incognito',!isVer(),'Incognito')}</div>
@@ -1241,7 +1215,7 @@ SCR.settings=()=>{
    <div class="li"><span class="t">Show "Online now" status<span class="s">Off by default. Turn on to show a green dot when you're active right now. When off, people only see general activity like Active today or this week.</span></span>${tog(!!S.showOnline,'tgl','showOnline',false,'Show "Online now" status')}</div>
    ${li('Blocked people',S.blocked.length+' blocked','', 'go','#/blocked')}</div>
   <div class="label g" style="margin:2px 4px 6px">APP</div><div class="list"><div class="li"><span class="t">Haptics<span class="s">Little taps when you like or match</span></span>${tog(S.haptics,'tgl','haptics',false,'Haptics')}</div>
-   ${li('Safety &amp; trusted contacts','','', 'go','#/safety')}${li('Icon pack','','', 'go','#/icons')}</div>
+   ${li('Safety &amp; trusted contacts','','', 'go','#/safety')}${li('App icon pack','','', 'go','#/icons')}</div>
   <div class="label" style="margin:2px 4px 6px">TEST MODE</div><div class="card" style="border:1.5px dashed var(--acc)"><b>Test mode: switch tier</b><div class="sub small" style="margin:2px 0 10px">Pretend to be any band. Nothing is charged.</div>
    <div class="seg" style="flex-wrap:wrap;border-radius:18px" role="radiogroup" aria-label="Switch tier">${TIERS.map(x=>`<button class="${x.k===S.tier?'on':''}" style="flex:1 0 30%;border-radius:14px" role="radio" aria-checked="${x.k===S.tier}" data-a="setTier" data-v="${x.k}">${x.name}</button>`).join('')}</div>
    <div class="sub tiny mt8">Now: ${t.name} (${t.code}).</div>
@@ -1250,34 +1224,35 @@ SCR.settings=()=>{
    <button class="btn sec sm" data-a="testLikes">Use up likes (24 of 25)</button><button class="btn sec sm" data-a="resetDeck">Bring people back</button><button class="btn sec sm" data-a="testNewDay">New day: refresh Showcase</button><button class="btn sec sm" data-a="testIncoming">Pretend Diego calls</button><button class="btn danger sm" data-a="resetAll">Reset all test data</button></div></div>
   <div class="center sub tiny mt16">Bangle test build · ${t.name} (${t.code})</div></div>`};
 };
-SCR.blocked=()=>{ const l=S.blocked.map(P).filter(Boolean); return {tab:null,html:`${topbar('Blocked people','#/settings')}<div class="pad" style="padding-top:0">${l.length?`<div class="list">${l.map(p=>`<div class="li"><span class="av sm" style="${avStyle(p)}"></span><span class="t">${esc(p.name)}, ${p.age}</span><button class="btn sec sm" data-a="unblock" data-v="${p.id}">Unblock</button></div>`).join('')}</div>`:'<div class="empty"><div class="em">🛡️</div><h2>No one blocked</h2><p>People you block can\'t see or contact you.</p></div>'}</div>`}; };
+SCR.blocked=()=>{ const l=S.blocked.map(P).filter(Boolean); return {tab:null,html:`${topbar('Blocked people','#/settings')}<div class="pad" style="padding-top:0">${l.length?`<div class="list">${l.map(p=>`<div class="li"><span class="av sm" style="${avStyle(p)}"></span><span class="t">${esc(p.name)}, ${p.age}</span><button class="btn sec sm" data-a="unblock" data-v="${p.id}">Unblock</button></div>`).join('')}</div>`:'<div class="empty"><div class="em" aria-hidden="true">🛡️</div><h2>No one blocked</h2><p>People you block can\'t see or contact you.</p></div>'}</div>`}; };
 
 /* --- safety --- */
 SCR.safety=()=>({tab:'safety',html:`<div class="pad"><h1>Safety</h1><p class="sub small mt4" style="margin-bottom:12px">Free for everyone. Always.</p>
  <div class="card"><div class="row gap12"><span class="ic" style="width:32px;height:32px;border-radius:10px;background:var(--acc-soft);color:var(--acc-t);display:flex;align-items:center;justify-content:center">${svg('pin','style="width:18px"')}</span><div><b>Share my date</b><div class="sub small">Send details to a friend you trust</div></div></div>
   <div class="row mt12" style="background:var(--card2);border-radius:12px;padding:10px 12px"><div class="sp"><b class="small">Sunday, 6:30 PM</b><div class="sub tiny">Casa Verde Tacos with Diego</div></div><button class="btn sm" data-a="shareDate">${S.shownDateShared?'Shared ✓':'Share'}</button></div></div>
- <div class="card"><div class="row"><div class="sp"><b>Check-in</b><div class="sub small">Opt in. Turn off any time.</div></div>${tog(S.checkin,'tgl','checkin',false,'Check-in')}</div><div class="sub small mt8">We ask "all good?" at 9:00 PM. No answer in 15 minutes alerts your trusted friend, only because you turned this on.</div></div>
+ <div class="card"><div class="row"><div class="sp"><b>Check-in</b><div class="sub small">Your choice. Turn it off any time.</div></div>${tog(S.checkin,'tgl','checkin',false,'Check-in')}</div><div class="sub small mt8">We ask "all good?" at 9:00 PM. No answer in 15 minutes alerts your trusted friend, only because you turned this on.</div></div>
  <button class="panic" id="panic" aria-label="Panic button. Hold for 3 seconds."><span class="fillb" id="panicfill"></span><span class="sh">${svg('shield')}</span><span class="tt"><b style="color:#C0243A;font-size:17px">Panic button</b><span class="small" style="display:block;color:#7a3a44">Hold for 3 seconds. Sends your location to your trusted contacts.</span></span></button>
- <div class="card"><div class="row"><b class="sp">Trusted contacts</b><button data-a="addTrusted" style="color:var(--acc-t);font-weight:800;padding:4px 6px">Add</button></div>${S.trusted.map(c=>`<div class="row gap12 mt8"><span class="av sm" style="background:var(--acc-soft2);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--acc-t)">${esc(c.n[0])}</span><div><b>${esc(c.n)}</b><div class="sub tiny">${esc(c.r)}</div></div></div>`).join('')}</div>
- <div class="card flat"><b>Need help now?</b><div class="mt4" style="display:flex;flex-direction:column"><a href="tel:988" style="color:var(--acc-t);font-weight:700;padding:10px 0;border-bottom:1px solid var(--line)">Call or text 988 (crisis line)</a><a href="tel:18006564673" style="color:var(--acc-t);font-weight:700;padding:10px 0;border-bottom:1px solid var(--line)">RAINN 1-800-656-4673</a><a href="tel:18007997233" style="color:var(--acc-t);font-weight:700;padding:10px 0">DV hotline 1-800-799-7233</a></div></div></div>`,
+ <div class="card"><div class="row"><b class="sp">Trusted contacts</b><button data-a="addTrusted" style="color:var(--acc-t);font-weight:800;padding:4px 6px">Add</button></div>${!S.trusted.length?'<p class="sub small mt8">No trusted contacts yet. Tap Add to choose someone.</p>':''}${S.trusted.map(c=>`<div class="row gap12 mt8"><span class="av sm" style="background:var(--acc-soft2);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--acc-t)">${esc(c.n[0])}</span><div><b>${esc(c.n)}</b><div class="sub tiny">${esc(c.r)}</div></div></div>`).join('')}</div>
+ <div class="card flat"><b>Need help now?</b><div class="mt4" style="display:flex;flex-direction:column"><a href="tel:988" style="color:var(--acc-t);font-weight:700;padding:10px 0;border-bottom:1px solid var(--line)">Crisis line: call or text 988</a><a href="tel:18006564673" style="color:var(--acc-t);font-weight:700;padding:10px 0;border-bottom:1px solid var(--line)">RAINN sexual assault hotline: 1-800-656-4673</a><a href="tel:18007997233" style="color:var(--acc-t);font-weight:700;padding:10px 0">Domestic violence hotline: 1-800-799-7233</a></div></div></div>`,
  after(){ bindPanic(); }});
 function bindPanic(){
  const b=$('#panic'); if(!b) return; let t0=0,raf=0,done=false;
  const fill=$('#panicfill');
  const step=()=>{ const p=Math.min(1,(Date.now()-t0)/3000); fill.style.width=(p*100)+'%'; if(p>=1){ done=true; stop(true); } else raf=requestAnimationFrame(step); };
  const start=e=>{ e.preventDefault(); done=false; t0=Date.now(); raf=requestAnimationFrame(step); vibe(15); };
- const stop=ok=>{ cancelAnimationFrame(raf); if(ok===true){ vibe([60,40,60]); toast('Alert sent to your trusted contacts (pretend). Test build: nothing was really sent.',{ms:3500}); } fill.style.width='0'; };
+ const stop=ok=>{ cancelAnimationFrame(raf); if(ok===true){ vibe([60,40,60]); toast('Test mode: this is when your trusted contacts would get an alert. Nothing was sent.',{ms:3500}); } fill.style.width='0'; };
  b.addEventListener('pointerdown',start); ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{ if(!done) stop(); }));
  b.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ toast('Hold for 3 seconds to send an alert.'); } });
 }
 
 /* --- how-to --- */
 SCR.howto=(a,q)=>{
- const steps=[['Get your band','Verify your ID once for $1 and get the REAL band. Everyone starts on the free GA band.'],['Swipe and send a Front Row',INFO.frontrow.def+' '+INFO.showcase.def,['frontrow','showcase']],['Get seen',INFO.glow.def+' '+INFO.headliner.def,['glow','headliner']],['Chat safely','Nude images are blurred. A kind goodbye is in the chat menu, with a confirm and 5 seconds to undo. Safety tools are always free.'],['Show your band','Meeting someone out? Tap Show my band and they scan your code.'],['Changed your mind?',INFO.lastcall.def+' It is free for everyone, at the bottom of Likes.',['lastcall']]];
+ const steps=[['Get your band','Everyone starts on the free GA band. Verify your ID once for $1 and get the REAL band. We ask to keep out scammers, fake accounts and bots.'],['Swipe and send a Front Row','Front Row: '+INFO.frontrow.def+' '+INFO.showcase.def,['frontrow','showcase']],['Get seen','Glow: show up near the front for 30 minutes while people swipe. Headliner: be the first profile people see for 3 hours.',['glow','headliner']],['Chat safely','Nude images are blurred. A kind goodbye is in the chat menu, with a confirm and 5 seconds to undo. Safety tools are always free.'],['Show your band','Meeting someone out? Tap Show my band and they scan your code.'],['Changed your mind?',INFO.lastcall.def+' It is free for everyone, at the bottom of Likes.',['lastcall']]];
  const done=q.first?'#/signup':'#/settings';
  return {tab:null,html:`<div class="pad" style="padding-top:20px"><div class="row"><span class="sp"></span><button class="tact" data-a="howtoDone" data-v="${done}" style="color:var(--sub);font-weight:600;padding:8px">Skip</button></div>
   <h1 class="mt8" style="font-size:28px">How Bangle works</h1><p class="sub mt4" style="margin-bottom:14px">Six quick things. About 45 seconds.</p>
   ${steps.map((s,i)=>`<div class="hw"><span class="nn">${i+1}</span><div><b>${s[0]}</b><span class="sub small">${s[1]}</span>${s[2]?`<span class="hwinfo">${s[2].map(k=>infoBtn(k,'sm',true)).join('')}</span>`:''}</div></div>`).join('')}
+  <div class="card flat mt12 hwpriv"><b>Your ID stays private</b><div class="sub small mt4">Bangle never keeps your ID photo, ID number, selfie or address. We save that you passed, your birth date for the age rules, and your legal name privately so we can match a Service Badge if you add one. Matches never see your legal name.</div></div>
   <div class="tip" style="margin-top:12px">${svg('undo')}<span>Want to see this again? Settings → Replay intro / how-to</span></div>
   <button class="btn mt12" data-a="howtoDone" data-v="${done}">Got it</button></div>`};
 };
@@ -1350,7 +1325,7 @@ ACT.sheetclose=()=>closeSheet();
 ACT.sheetgo=v=>closeSheet(()=>go(v));
 ACT.tgl=k=>{
  if(k==='showFounding'&&!S.foundingTier){ toast('Founding badges go to members who pay in the first 6 months after launch.'); return; }
- if(['incognito','likely','verifiedOnly'].includes(k)&&!isVer()){ lockSheet('Free with Verified','This is free forever once you are Verified. One time $1, with a Welcome Pack of extras.'); return; }
+ if(['incognito','likely','verifiedOnly'].includes(k)&&!isVer()){ lockSheet('Free with Verified','This is free forever once you are Verified. One-time $1, with a Welcome Pack of extras.'); return; }
  if(k==='likely'||k==='verifiedOnly') S.filt[k]=!S.filt[k]; else S[k]=!S[k];
  save(); vibe(8); render();
  if(k==='showOnline') toast(S.showOnline?"Online now is on. People can see a green dot when you're active right now.":"Online now is off. People only see general activity like Active today or this week.");
@@ -1419,7 +1394,7 @@ ACT.chatMenu=id=>{
  if($('.pop')){ closePop(); return; }
  const p=P(id), cp=$('#chatpage'); if(!cp) return;
  const d=document.createElement('div'); d.className='pop'; d.setAttribute('role','menu');
- d.innerHTML=`<button role="menuitem" data-a="reportOpen" data-v="${id}"><b>Report</b><span>Private. We review every report.</span></button><button role="menuitem" data-a="blockOpen" data-v="${id}"><b>Block</b><span>You won't see ${esc(p.name)} again.</span></button><hr><button role="menuitem" data-a="goodbyeOpen" data-v="${id}"><b>Not feeling it</b><span>Kindly ends the chat</span></button>`;
+ d.innerHTML=`<button role="menuitem" data-a="reportOpen" data-v="${id}"><b>Report</b><span>Private. We review every report.</span></button><button role="menuitem" data-a="blockOpen" data-v="${id}"><b>Block</b><span>You won't see ${esc(p.name)} again.</span></button><hr><button role="menuitem" data-a="goodbyeOpen" data-v="${id}"><b>Not feeling it</b><span>End the chat with a kind goodbye.</span></button>`;
  cp.appendChild(d);
 };
 ACT.viewSens=id=>{ sensShown[id]=true; refreshMsgs(id); };
@@ -1436,7 +1411,7 @@ ACT.callEnd=id=>{ S._camOff=false;S._audioOnly=false;S._muted=false; const r=cur
 ACT.camToggle=()=>{ S._camOff=!S._camOff; if(!S._camOff) S._audioOnly=false; render(); };
 ACT.audioToggle=()=>{ S._audioOnly=!S._audioOnly; render(); };
 ACT.micToggle=()=>{ S._muted=!S._muted; render(); };
-ACT.theirDecline=id=>{ toast(P(id).name+' declined (pretend)'); ACT.back('#/call/'+id+'/out'); };
+ACT.theirDecline=id=>{ toast(P(id).name+' declined (test mode).'); ACT.back('#/call/'+id+'/out'); };
 ACT.theirAccept=id=>replaceHash('#/call/'+id+'/live');
 ACT.inDecline=id=>{ toast('Declined. '+P(id).name+' was not told why.'); ACT.back('#/chat/'+id); };
 ACT.testIncoming=()=>go('#/call/diego/in');
@@ -1445,20 +1420,20 @@ let rep=null;
 ACT.reportOpen=id=>{ rep={id,reason:null,text:'',block:true}; openSheet(''); renderReport(); };
 function renderReport(){
  const sh=$('#layer .sheet'); if(!sh) return; const p=P(rep.id); const ok=rep.reason&&rep.text.trim().length>2;
- sh.innerHTML=`<div class="grab"></div><h2>Report ${esc(p.name)}</h2><p class="sub small" style="margin:0 0 10px">Private. We review every report.</p>
+ sh.innerHTML=`<div class="grab"></div><h2>Report ${esc(p.name)}</h2><p class="sub small" style="margin:0 0 10px">Your report is private, and we read every one. Pick what happened below.</p>
  ${REPORT_REASONS.map((r,i)=>`<button class="ropt${rep.reason===r?' on':''}" role="radio" aria-checked="${rep.reason===r}" data-a="repReason" data-v="${i}"><span class="rad${rep.reason===r?' on':''}"></span>${r}</button>`).join('')}
  <div class="label g" style="margin:10px 0 6px">TELL US WHAT HAPPENED (REQUIRED)</div><div class="field"><textarea rows="3" data-in="repText" aria-label="What happened" placeholder="What happened?">${esc(rep.text)}</textarea></div>
  <div class="row field" style="padding:10px 14px"><b class="sp">Also block ${esc(p.name)}</b>${tog(rep.block,'repBlock','',false,'Also block')}</div>
- <button class="btn" id="repsend" data-a="repSend" ${ok?'':'disabled'}>Send report</button><p class="center tiny sub mt8">${rep.block?`You won't see ${esc(p.name)} again. `:''}Serious reports block the account while we review.</p>`;
+ <button class="btn" id="repsend" data-a="repSend" ${ok?'':'disabled'}>Send report</button><p class="center tiny sub mt8">${rep.block?`You won't see ${esc(p.name)} again. `:''}Serious reports block the account while we review.  If you're in immediate danger, call 911.</p><button class="btn quiet mt4" data-a="sheetclose">Cancel</button>`;
 }
 ACT.repReason=i=>{ rep.reason=REPORT_REASONS[+i]; renderReport(); };
 ACT.repBlock=()=>{ rep.block=!rep.block; renderReport(); };
 ACT.repSend=()=>{ if(!rep||!rep.reason||rep.text.trim().length<3) return; const id=rep.id,blk=rep.block; S.reports.push({id,reason:rep.reason,text:rep.text}); if(blk&&!S.blocked.includes(id)) S.blocked.push(id); save();
- closeSheet(()=>{ const r=curRoute(); if(blk&&(r.name==='chat'||r.name==='profile')) replaceHash('#/chats'); else render(); setTimeout(()=>toast('Report sent. Thank you. We review every report.'),80); }); };
-ACT.blockOpen=id=>{ const p=P(id); openSheet(`<h2>Block ${esc(p.name)}?</h2><p class="sub" style="margin:4px 0 14px">You won't see each other again, and the chat goes away. You can unblock in Settings.</p><button class="btn danger" data-a="blockDo" data-v="${id}">Block ${esc(p.name)}</button><button class="btn quiet mt8" data-a="sheetclose">Cancel</button>`); };
-ACT.blockDo=id=>{ if(!S.blocked.includes(id)) S.blocked.push(id); save(); closeSheet(()=>{ const r=curRoute(); if(r.name==='chat'||r.name==='profile') replaceHash('#/chats'); else render(); setTimeout(()=>toast(P(id).name+' blocked. Unblock in Settings.'),80); }); };
+ closeSheet(()=>{ const r=curRoute(); if(blk&&(r.name==='chat'||r.name==='profile')) replaceHash('#/chats'); else render(); setTimeout(()=>toast('Thanks for telling us. We review every report.',{ms:3500}),80); }); };
+ACT.blockOpen=id=>{ const p=P(id); openSheet(`<h2>Block ${esc(p.name)}?</h2><p class="sub" style="margin:4px 0 14px">You won't see each other again, and the chat goes away. You can unblock them any time in Settings.</p><button class="btn danger" data-a="blockDo" data-v="${id}">Block ${esc(p.name)}</button><button class="btn quiet mt8" data-a="sheetclose">Cancel</button>`); };
+ACT.blockDo=id=>{ if(!S.blocked.includes(id)) S.blocked.push(id); save(); closeSheet(()=>{ const r=curRoute(); if(r.name==='chat'||r.name==='profile') replaceHash('#/chats'); else render(); setTimeout(()=>toast('You blocked '+P(id).name+'. You can unblock them in Settings.',{ms:3500}),80); }); };
 ACT.unblock=id=>{ S.blocked=S.blocked.filter(x=>x!==id); save(); render(); toast(P(id).name+' unblocked'); };
-ACT.goodbyeOpen=id=>{ const p=P(id); openSheet(`<h2>Say goodbye to ${esc(p.name)}?</h2><p class="sub" style="margin:4px 0 16px">A kind goodbye note is sent and the chat closes.</p><button class="btn sec" data-a="goodbyeSend" data-v="${id}">Send goodbye</button><button class="btn mt8" data-a="sheetclose">Keep chatting</button>`); };
+ACT.goodbyeOpen=id=>{ const p=P(id); openSheet(`<h2>Say goodbye to ${esc(p.name)}?</h2><p class="sub" style="margin:4px 0 16px">${esc(p.name)} gets a kind goodbye note and the chat closes. You have 5 seconds to undo, and you can reopen it from Last Call for 3 days.</p><button class="btn sec" data-a="goodbyeSend" data-v="${id}">Send goodbye</button><button class="btn mt8" data-a="sheetclose">Keep chatting</button>`); };
 ACT.goodbyeSend=id=>{
  closeSheet(()=>{
   if(!S.closed.includes(id)) S.closed.push(id); (S.closedAt=S.closedAt||{})[id]=Date.now(); (S.closedBy=S.closedBy||{})[id]='me'; S.lcGone=(S.lcGone||[]).filter(x=>x!==id);
@@ -1470,7 +1445,7 @@ ACT.goodbyeSend=id=>{
 /* explore */
 ACT.notify=k=>{ S.notify[k]=!S.notify[k]; save(); render(); if(S.notify[k]) toast("You're counted in. Thanks for letting us know."); };
 const EXPLORE_PREVIEW={
- outTonight:{t:'Out Tonight',d:'Meet up in public on a night out without matching first. Turn it on for 1–4 hours or Rest of the night (always shuts off by 4 AM).',pts:['Off by default — only people who turn it on can see each other','Pick city, neighborhood, or a spot you name (never live GPS)','Wave first — chat only opens if they wave back','21+ and Verified only']},
+ outTonight:{t:'Out Tonight',d:'Meet up in public on a night out without matching first. Turn it on for 1–4 hours or Rest of the night (always shuts off by 4 AM).',pts:['Off by default. Only people who turn it on can see each other','Pick a city, neighborhood or spot (never your live location)','Wave first. Chat only opens if they wave back','21+ and Verified only']},
  double:{t:'Double dates',d:'You and a friend match with another pair. All four of you chat in one group chat and plan something together.',pts:['Pick a friend to team up with','Match with another pair of friends','One group chat for all four of you']},
  events:{t:'Events',d:'Wrist Stamp nights near you. See who is going, then meet in person.',pts:['Browse nights happening near you','See which members are going','Bar events are 21+']},
  group:{t:'Group hangouts',d:'3 to 6 people, one plan, like bowling, trivia or a hike, with a chat just for the group.',pts:['Join a small group with one plan','A chat just for that group','Easy way to meet new people']}};
@@ -1508,9 +1483,9 @@ ACT.fwSubmit=()=>{ const c=($('#fwcode')||{}).value||''; if(c.replace(/\D/g,'').
 ACT.filtReset=()=>{ S.filt=clone(FILTER_DEFAULT); save(); render(); toast('Filters reset.'); };
 ACT.cycleMode=k=>{ const o=S.filt[k]; o.mode=o.mode==='deal'?'pref':'deal'; save(); render(); };
 ACT.interestedIn=v=>{ S.filt.interestedIn.vals=[v]; const b=S.filt.f.body; if(b&&b.vals){ const ok=bodyFor(); b.vals=b.vals.filter(x=>ok.includes(x)); if(!b.vals.length) b.mode='any'; } save(); render(); };
-ACT.filterLocked=()=>openSheet(`<h2>Every filter is free with Verified</h2><p class="sub" style="margin:4px 0 14px">Height, Kids, Marriage, Smoking and more. Choose Preference or Dealbreaker for each. One time $1.</p><button class="btn" data-a="sheetgo" data-v="#/verify">Get Verified for $1</button>${dayOfferBtn('filters')}<button class="btn quiet mt8" data-a="sheetclose">Not now</button>`);
-/* day extras (pretend purchase) */
-ACT.dayBuy=k=>{ const d=DAY_X[k]; if(!d) return; const go2=()=>openSheet(`<h2>${d.name}</h2><p class="sub" style="margin:4px 0 10px"><b>${d.price}</b> · ${k==='likes'?'resets at midnight':'runs for 24 hours'}. It never puts you in front of anyone.</p><div class="banner">Test mode: nothing is charged.</div><button class="btn" data-a="dayDo" data-v="${k}">Buy for ${d.price} (test)</button><div class="verline">${VERIFY_LINE}</div><button class="btn sec mt8" data-a="sheetgo" data-v="#/verify">Get Verified for $1</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>`); if(sheetOpen) closeSheet(()=>setTimeout(go2,30)); else go2(); };
+ACT.filterLocked=()=>openSheet(`<h2>Every filter is free with Verified</h2><p class="sub" style="margin:4px 0 14px">Height, Kids, Marriage, Smoking and more. Choose Preference or Dealbreaker for each. One-time $1.</p><button class="btn" data-a="sheetgo" data-v="#/verify">Get Verified for $1</button>${dayOfferBtn('filters')}<button class="btn quiet mt8" data-a="sheetclose">Not now</button>`);
+/* day extras (test mode) */
+ACT.dayBuy=k=>{ const d=DAY_X[k]; if(!d) return; const go2=()=>openSheet(`<h2>${d.name}</h2><p class="sub" style="margin:4px 0 10px"><b>${d.price}</b> · ${k==='likes'?'resets at midnight':'runs for 24 hours'}. It never puts you in front of anyone.</p><div class="banner">Test mode: nothing is charged.</div><button class="btn" data-a="dayDo" data-v="${k}">Buy for ${d.price} (test mode)</button><div class="verline">${VERIFY_LINE}</div><button class="btn sec mt8" data-a="sheetgo" data-v="#/verify">Get Verified for $1</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>`); if(sheetOpen) closeSheet(()=>setTimeout(go2,30)); else go2(); };
 ACT.dayDo=k=>{ const dp=S.dayPass||(S.dayPass={}); const today=new Date().toDateString();
  if(k==='likes'){ if(dp.likesDay!==today){ dp.likesDay=today; dp.likes=0; } dp.likes+=25; } else dp[k]=Date.now()+864e5;
  save(); vibe(15); closeSheet(()=>{ render(); setTimeout(()=>toast(k==='likes'?'25 more likes added for today (pretend).':DAY_X[k].name+' is on (pretend).'),80); }); };
@@ -1586,7 +1561,7 @@ function signInStackHtml(){
 }
 function phonePanelHtml(ctx){
  const link=ctx==='link';
- const demoNote=bbLive()?'':`<p class="small sub phone-demo">Demo: text codes switch on once live accounts are connected. For now, any 6-digit code works here, and no text is sent.</p>`;
+ const demoNote=bbLive()?'':`<p class="small sub phone-demo">Test mode: no text is sent. Any 6-digit code works.</p>`;
  const err='<div id="phoneErr" class="small" role="alert" style="color:#D5283A;min-height:18px;margin-top:2px"></div><div id="phoneRecaptcha"></div>';
  if(SI.step==='code') return `<div class="phone-flow" id="phoneFlow">
   <p class="small" style="margin:0 0 8px"><b>${link?'Connect your phone number':'Enter your code'}</b></p>
@@ -1611,7 +1586,7 @@ function frontSignInHtml(q){
   ${preview?`<div class="row"><button class="ibtn" data-a="previewDone" aria-label="Back to Settings">${svg('back')}</button><span class="sp"></span><span class="acct-pill">Preview</span></div>`:''}
   <img src="${accIcon()}" width="64" height="64" style="border-radius:18px;box-shadow:var(--shadow)${preview?';margin-top:10px':''}" alt="">
   <div class="sub mt24" style="font-size:17px">Welcome to</div>
-  <div class="brand" style="font-size:52px;line-height:1;margin-top:2px">Bangle</div>
+  <h1 class="brand" style="font-size:52px;line-height:1;margin-top:2px" aria-label="Welcome to Bangle">Bangle</h1>
   <div class="sub mt8">Meet real people near you. Sign in to get started.</div>
   ${signInStackHtml()}
   <div class="card mt16" style="padding:12px 14px"><b>Good to know</b>
@@ -1635,7 +1610,7 @@ function enterAfterSignIn(label,demo){
  save();
  const to=firstTime?'#/verify':'#/discover';
  replaceHash(to);
- setTimeout(()=>toast('Signed in with '+label+(demo?' (demo). Real sign-in switches on once this test site is approved for live accounts.':'.')),120);
+ setTimeout(()=>toast('Signed in with '+label+(demo?' (test mode). Real sign-in is not turned on here yet.':'.')),120);
 }
 
 ACT.previewSignIn=()=>{ SI.panel=null; SI.step='number'; go('#/signup?preview=1'); };
@@ -1651,7 +1626,7 @@ ACT.phoneSend=async()=>{
  if(bbLive()){
   phoneErr('');
   const r=await BB().startPhoneSignIn(SI.num,'phoneRecaptcha',{link});
-  if(!r.ok){ if(r.demo){ phoneErr('Text-code sign-in is not switched on for this test site yet.'); return; } phoneErr(r.message); return; }
+  if(!r.ok){ if(r.demo){ phoneErr('Sign-in by text is not turned on here yet.'); return; } phoneErr(r.message); return; }
   SI.confirm=r.confirmationResult;
  }
  SI.step='code';
@@ -1661,7 +1636,7 @@ ACT.phoneSend=async()=>{
 ACT.phoneChange=()=>{ SI.step='number'; SI.confirm=null; if(SI.link==='Phone number') openConnectedSheet(); else rerenderSignIn(); };
 ACT.phoneResend=async()=>{
  if(bbLive()){ const r=await BB().startPhoneSignIn(SI.num,'phoneRecaptcha',{link:SI.link==='Phone number'}); if(!r.ok){ phoneErr(r.message||'Could not resend the code.'); return; } SI.confirm=r.confirmationResult; toast('New code sent to '+SI.num+'.'); return; }
- toast('Demo: no text is sent. Any 6-digit code works.');
+ toast('Test mode: no text is sent. Any 6-digit code works.');
 };
 ACT.phoneVerify=async()=>{
  const c=((($('#phoneCode')||{}).value)||'').replace(/\D/g,'');
@@ -1675,7 +1650,7 @@ ACT.phoneVerify=async()=>{
   SI.link=null; SI.panel=null; SI.step='number';
   if(!linkedList().includes('Phone number')) linkedList().push('Phone number');
   S.phone=SI.num; save();
-  openConnectedSheet(); setTimeout(()=>toast('Phone number connected'+(bbLive()?'':' (demo)')+'.'),80);
+  openConnectedSheet(); setTimeout(()=>toast('Phone number connected'+(bbLive()?'':' (test mode)')+'.'),80);
   return;
  }
  S.phone=SI.num;
@@ -1708,14 +1683,14 @@ ACT.connectMethod=async m=>{
   if(!(r&&r.ok)){ toast((r&&r.message)||('Could not connect '+m+'.')); return; }
  }
  linkedList().push(m); save();
- openConnectedSheet(); setTimeout(()=>toast(m+' connected'+(bbLive()?'':' (demo)')+'.'),80);
+ openConnectedSheet(); setTimeout(()=>toast(m+' connected'+(bbLive()?'':' (test mode)')+'.'),80);
 };
 ACT.connectShid=()=>{
  const {email,pass}=shidVals();
  if(!email||pass.length<6){ shidErr('Enter your email and a password with at least 6 characters.'); return; }
  SI.link=null;
  if(!linkedList().includes('Steady Hand ID')) linkedList().push('Steady Hand ID');
- save(); openConnectedSheet(); setTimeout(()=>toast('Steady Hand ID connected'+(bbLive()?'':' (demo)')+'.'),80);
+ save(); openConnectedSheet(); setTimeout(()=>toast('Steady Hand ID connected'+(bbLive()?'':' (test mode)')+'.'),80);
 };
 
 ACT.shidEmailForm=mode=>{ if(SI.link==='Steady Hand ID'){ openConnectedSheet(); return; } SI.emailMode=mode==='create'?'create':'signin'; SI.panel='email'; rerenderSignIn(); };
@@ -1734,7 +1709,7 @@ function handleAuthResult(r,providerLabel){
   openSheet('<h2>This sign-in already has an account</h2><p class="sub small" style="margin:6px 0 14px">Switch to it? Your Bangle profile on that account will open.</p><button type="button" class="btn" data-a="shidSwitch" data-v="'+esc(providerLabel)+'">Switch to my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Cancel</button>');
   return;
  }
- if(r&&r.demo){ toast(providerLabel+' sign-in is not switched on for this test site yet.'); return; }
+ if(r&&r.demo){ toast(providerLabel+' sign-in is not turned on here yet.'); return; }
  const msg=(r&&r.message)||'Something went wrong. Please try again.';
  if($('#shidErr')) shidErr(msg); else if($('#phoneErr')) phoneErr(msg); else toast(msg);
 }
@@ -1750,7 +1725,7 @@ ACT.shidSwitch=async label=>{
 ACT.signInProvider=async prov=>{
  if(prov==='Steady Hand ID'){ SI.panel=SI.panel==='email'?null:'email'; SI.emailMode='signin'; rerenderSignIn(); return; }
  if(!bbLive()){ enterAfterSignIn(prov,true); return; }
- toast('Opening '+prov+'...');
+ toast('Opening '+prov+'…');
  const r=await providerSignIn34(prov);
  handleAuthResult(r,prov);
 };
@@ -1766,14 +1741,14 @@ ACT.shidSignIn=async()=>{
 ACT.shidCreate=async()=>{
  const {email,pass}=shidVals();
  if(!email||pass.length<6){ shidErr('Enter your email and a password with at least 6 characters.'); return; }
- if(!bbLive()){ shidErr('Live accounts are not switched on for this test site yet.'); return; }
+ if(!bbLive()){ shidErr('Real accounts are not turned on here yet.'); return; }
  const r=await BB().createSteadyHandAccount(email,pass);
  handleAuthResult(r,'Steady Hand ID');
 };
 ACT.shidReset=async()=>{
  const {email}=shidVals();
  if(!email){ shidErr('Enter your email first.'); return; }
- if(!bbLive()){ shidErr('Live accounts are not switched on for this test site yet.'); return; }
+ if(!bbLive()){ shidErr('Real accounts are not turned on here yet.'); return; }
  const r=await BB().resetPassword(email);
  shidErr(r.ok?'Check your email for a reset link.':r.message);
 };
@@ -1789,7 +1764,7 @@ ACT.signOutAccount=async()=>{
 };
 ACT.askDeleteAccount=()=>{
  const live=bbLive()&&S.account.live;
- openSheet('<h2>Delete my account?</h2><p class="sub small" style="margin:6px 0 14px">This removes your Bangle profile, matches, chats, and account ID.'+(live?'':' In this test build, it resets your demo account and takes you back to the Sign in screen.')+'</p><button type="button" class="btn" style="background:#D5283A;color:#fff" data-a="confirmDeleteAccount">Yes, delete my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Cancel</button>');
+ openSheet('<h2>Delete my account?</h2><p class="sub small" style="margin:6px 0 14px">This removes your Bangle profile, matches, chats, and account ID.'+(live?'':' In this test build, it clears your sample account and takes you back to the sign-in screen.')+'</p><button type="button" class="btn" style="background:#D5283A;color:#fff" data-a="confirmDeleteAccount">Yes, delete my account</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Cancel</button>');
 };
 ACT.confirmDeleteAccount=async()=>{
  if(bbLive()&&S.account.live){
@@ -1839,7 +1814,7 @@ function accountActionsHTML(){
   +'<button class="li" data-a="signOutAccount"><span class="t">Sign out<span class="s">Signs you out on this phone. Your profile stays active.</span></span>'+svg('chev','class="chev"')+'</button>'
   +'<button class="li" data-a="openBreak"><span class="t">Take a break<span class="s">'+(a.status==='break'?'On a break · '+esc(breakLeftText())+'. Change it or end it early.':'Hide from Discover for 24 hours, 72 hours or 1 week. Turns back on by itself.')+'</span></span>'+(a.status==='break'?'<span class="acct-pill brk">On a break</span>':'')+svg('chev','class="chev"')+'</button>'
   +'<button class="li" data-a="openPause"><span class="t">Pause account<span class="s">'+(a.status==='paused'?'Paused until you turn it back on.':'Hide from Discover until you turn it back on.')+'</span></span>'+(a.status==='paused'?'<span class="acct-pill pau">Paused</span>':'')+svg('chev','class="chev"')+'</button>'
-  +'<button class="li" data-a="askDeleteAccount"><span class="t" style="color:#D5283A">Delete account<span class="s">Permanently removes your profile, matches and chats.</span></span>'+svg('chev','class="chev"')+'</button>'
+  +'<button class="li" data-a="askDeleteAccount"><span class="t" style="color:#D5283A">Delete my account<span class="s">Permanently removes your profile, matches and chats.</span></span>'+svg('chev','class="chev"')+'</button>'
   +'</div>';
 }
 const bbCall=(fn,...args)=>{ try{ const B=window.BangleBackend; if(B&&typeof B[fn]==='function') Promise.resolve(B[fn](...args)).catch(()=>{}); }catch(e){} };
@@ -1979,13 +1954,13 @@ ACT.unpauseAccount=()=>{
 
 /* Settings: Redeem code (first-party code redemption) */
 ACT.openRedeem=()=>{
- openSheet('<h2>Redeem code</h2><p class="sub small" style="margin:4px 0 10px">Enter a coupon code or a subscriber perk code.</p><div class="field"><label for="redeemCode">Code</label><input id="redeemCode" type="text" autocomplete="off" autocapitalize="characters" placeholder="Enter code" style="text-transform:uppercase"></div><div id="redeemMsg" class="small" role="status" style="min-height:18px;margin-top:6px"></div><button type="button" class="btn mt8" data-a="doRedeem">Redeem</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Close</button>');
+ openSheet('<h2>Redeem code</h2><p class="sub small" style="margin:4px 0 10px">Enter a coupon or perk code.</p><div class="field"><label for="redeemCode">Code</label><input id="redeemCode" type="text" autocomplete="off" autocapitalize="characters" placeholder="Enter code" style="text-transform:uppercase"></div><div id="redeemMsg" class="small" role="status" style="min-height:18px;margin-top:6px"></div><button type="button" class="btn mt8" data-a="doRedeem">Redeem</button><button type="button" class="btn quiet mt8" data-a="sheetclose">Close</button>');
 };
 ACT.doRedeem=async()=>{
  const code=(($('#redeemCode')||{}).value||'').trim();
  const m=$('#redeemMsg');
  if(!code){ if(m) m.textContent='Enter a code first.'; return; }
- if(!bbLive()){ if(m) m.textContent='Redeem codes switch on once live accounts are connected. Nothing was used.'; return; }
+ if(!bbLive()){ if(m) m.textContent='Codes are not turned on here yet. Your code was not used.'; return; }
  if(BB().state.isGuest){ if(m) m.textContent='Sign in first to redeem a code.'; return; }
  const r=await BB().redeemPromoCode(code);
  if(m) m.textContent=r.ok?(r.message||'Code received.'):(r.message||"That code isn't valid.");
@@ -2019,22 +1994,22 @@ ACT.filtOpt=v=>{ const i=v.indexOf('|'),k=v.slice(0,i),o=v.slice(i+1); const c=S
 ACT.bandPick=k=>{
  const t=tierObj(k); if(k===S.tier){ toast('This is your band.'); return; }
  if(k==='verified'&&!S.welcomed){ go('#/verify'); return; }
- if(k!=='free'&&k!=='verified'&&!isVer()&&!S.welcomed){ lockSheet('Verify first','Paid bands need a real ID check first. One time $1, and you get a Welcome Pack.'); return; }
+ if(k!=='free'&&k!=='verified'&&!isVer()&&!S.welcomed){ lockSheet('Verify first','Paid bands need a real ID check first. One-time $1, and you get a Welcome Pack.'); return; }
  openSheet(`<h2>Switch to ${t.name} (${t.code})?</h2>${bandFig(t.k,S.me.no||1)}<p class="sub" style="margin:12px 0 4px"><b>${t.price}</b> ${t.per}</p><p class="sub small" style="margin:0 0 14px">${t.line.join(' · ')}</p><div class="banner">Test mode: nothing is charged.</div><button class="btn" data-a="bandSwitch" data-v="${k}">Switch (test mode)</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>`);
 };
 ACT.bandSwitch=k=>{ S.tier=k; if(k==='free') S.accent='violet'; save(); closeSheet(()=>{ render(); setTimeout(()=>toast('You are now '+tierObj(k).code+' ('+tierObj(k).name+').'),80); }); };
 ACT.packOpen=k=>{
  if(!isVer()){ lockSheet('Packs are for Verified members','Only Verified and paid members can buy packs. Get Verified for $1 to start.'); return; }
  const p=PACKS.find(x=>x.k===k);
- openSheet(`<h2>${p.name}</h2><p class="sub small" style="margin:0 0 6px">${p.blurb}</p>${PACK_INFO[k]?`<div class="small sub" style="margin:0 0 8px"><b>Who:</b> ${INFO[PACK_INFO[k]].who} <b>You get:</b> ${INFO[PACK_INFO[k]].get()}</div>`:''}<div class="banner">Test mode: nothing is charged.</div>${p.opts.map((o,i)=>`<button class="ropt" data-a="packBuy" data-v="${k}|${i}"><b style="flex:1">${o[0]} for ${o[1]}</b><span class="chip">Buy (test)</span></button>`).join('')}<button class="btn quiet" data-a="sheetclose">Close</button>`);
+ openSheet(`<h2>${p.name}</h2><p class="sub small" style="margin:0 0 6px">${p.blurb}</p>${PACK_INFO[k]?`<div class="small sub" style="margin:0 0 8px"><b>Who:</b> ${INFO[PACK_INFO[k]].who} <b>You get:</b> ${INFO[PACK_INFO[k]].get()}</div>`:''}<div class="banner">Test mode: nothing is charged.</div>${p.opts.map((o,i)=>`<button class="ropt" data-a="packBuy" data-v="${k}|${i}"><b style="flex:1">${o[0]} for ${o[1]}</b><span class="chip">Buy (test mode)</span></button>`).join('')}<button class="btn quiet" data-a="sheetclose">Close</button>`);
 };
-ACT.packBuy=v=>{ const [k,i]=v.split('|'); const p=PACKS.find(x=>x.k===k), o=p.opts[+i]; S.bal[k]+=o[0]; save(); vibe(15); closeSheet(()=>{ render(); setTimeout(()=>toast(`Added ${o[0]} ${o[0]===1?p.unit:(p.name==='Opening messages'?p.name.toLowerCase():p.name)} (pretend purchase)`),80); }); };
-ACT.removeAds=()=>{ if(!isVer()){ lockSheet('Verified members only','Get Verified for $1 first, then you can remove ads for good.'); return; } openSheet(`<h2>Remove ads forever?</h2><p class="sub" style="margin:4px 0 12px">$9.99 one time. Paid bands already have no ads.</p><div class="banner">Test mode: nothing is charged.</div><button class="btn" data-a="adsDo">Remove ads (test)</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>`); };
-ACT.adsDo=()=>{ S.adFree=true; save(); closeSheet(()=>{ render(); setTimeout(()=>toast('Ads removed (pretend).'),80); }); };
+ACT.packBuy=v=>{ const [k,i]=v.split('|'); const p=PACKS.find(x=>x.k===k), o=p.opts[+i]; S.bal[k]+=o[0]; save(); vibe(15); closeSheet(()=>{ render(); setTimeout(()=>toast(`Added ${o[0]} ${o[0]===1?p.unit:(p.name==='Opening messages'?p.name.toLowerCase():p.name)} (test mode)`),80); }); };
+ACT.removeAds=()=>{ if(!isVer()){ lockSheet('Verified members only','Get Verified for $1 first, then you can remove ads for good.'); return; } openSheet(`<h2>Remove ads forever?</h2><p class="sub" style="margin:4px 0 12px">$9.99 one time. Paid bands already have no ads.</p><div class="banner">Test mode: nothing is charged.</div><button class="btn" data-a="adsDo">Remove ads (test mode)</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>`); };
+ACT.adsDo=()=>{ S.adFree=true; save(); closeSheet(()=>{ render(); setTimeout(()=>toast('Ads removed (test mode).'),80); }); };
 ACT.aiOpen=()=>{
  if(S.ai){ go('#/ai'); return; }
  if(!isVer()){ lockSheet('AI Companion is for Verified members','Free has no AI. Verify for $1, then you can add AI Companion for $7.99 a month.'); return; }
- openSheet(`<h2>AI Companion</h2><p class="sub" style="margin:4px 0 10px">An AI you can talk to. 18+, clearly labeled AI, never explicit. It never shows on your profile.</p><div class="banner">Test mode: nothing is charged. Replies are canned, not real AI.</div><button class="btn" data-a="aiStart">Start AI Companion (test)</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>`);
+ openSheet(`<h2>AI Companion</h2><p class="sub" style="margin:4px 0 10px">An AI you can talk to. 18+, clearly labeled AI, never explicit. It never shows on your profile.</p><div class="banner">Test mode: nothing is charged. Replies are samples, not real AI.</div><button class="btn" data-a="aiStart">Start AI Companion (test mode)</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>`);
 };
 ACT.aiStart=()=>{ S.ai=true; save(); closeSheet(()=>go('#/ai')); };
 ACT.aiQuick=v=>{ S.aiMode=v; S.aiStep=0; const inp=$('#msgin'); if(inp){ inp.value=v==='day'?'Talk about my day':'Practice a first message'; } sendAi(true); };
@@ -2058,7 +2033,7 @@ ACT.testLikes=()=>{ S.likesToday=24; save(); toast('Likes set to 24 of 25. One m
 ACT.resetAll=()=>openSheet(`<h2>Reset all test data?</h2><p class="sub" style="margin:4px 0 14px">This clears everything saved on this phone for the test build, including your profile edits, and starts over from the logo screens.</p><button class="btn danger" data-a="resetAllDo">Reset everything</button><button class="btn quiet mt8" data-a="sheetclose">Cancel</button>`);
 ACT.resetAllDo=()=>{ try{localStorage.removeItem(KEY);}catch(e){} location.href=location.pathname; };
 ACT.logout=()=>ACT.signOutAccount();
-ACT.shareDate=()=>{ S.shownDateShared=!S.shownDateShared; save(); render(); if(S.shownDateShared) toast('Shared with Dana R. (pretend). Nothing was sent.'); };
+ACT.shareDate=()=>{ S.shownDateShared=!S.shownDateShared; save(); render(); if(S.shownDateShared) toast('Test mode: shared with Dana R. Nothing was sent.'); };
 ACT.addTrusted=()=>{ if(S.trusted.length>=6){ toast('That is plenty for a test.'); return; } const n=['Priya K.','Marcus L.','Jo B.'][S.trusted.length%3]; S.trusted.push({n,r:'Friend'}); save(); render(); toast('Added '+n+' (sample)'); };
 
 ACT.cause=v=>{ meFavs(); const a=S.me.causes; const i=a.indexOf(v); if(i>=0) a.splice(i,1); else { if(a.length>=10){ toast('Up to 10 causes.'); return; } a.push(v);} save(); render(); };
@@ -2126,6 +2101,12 @@ const EVENTS=[
  {id:'mixer',tab:'past',t:'Wrist Stamp Holiday Mixer (21+)',short:'Last Saturday',when:'Sat, Dec 12 · 8 PM',place:'Event hall, Eastern Market',tag:'Wrist Stamp night · 21+',bg:'linear-gradient(135deg,#2b1457,#6C3CE9)',stamp:true,d:'Thanks for coming out! You can still connect with people who checked in here for a few more days.',going:['priya','andre','maya','leo','rhea','jess']},
  {id:'trivia',tab:'past',t:'Singles Trivia Night',short:'Last Thursday',when:'Thu, Dec 10 · 7 PM',place:'Brewery taproom, Ferndale',tag:'Themed night',bg:'linear-gradient(135deg,#FFD58A,#FFA27A)',d:'Teams, trivia and prizes. Connect with people who checked in here before the window closes.',going:['dana','theo','hannah','nia']}
 ];
+/* Sample event dates follow today's date so they never look stale. */
+(()=>{ const now=new Date(); const fmt=(d,t)=>d.toLocaleDateString('en-US',{weekday:'short'})+', '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+t;
+ const add=n=>{ const d=new Date(now); d.setDate(d.getDate()+n); return d; };
+ const last=w=>{ let n=(now.getDay()-w+7)%7; if(n<2) n+=7; return add(-n); };
+ const plan={wsfri:[add(0),'Tonight','8 PM'],game:[add(1),'Tomorrow','7 PM'],ddn:[add(2),null,'6 PM'],mixer:[last(6),'Last Saturday','8 PM'],trivia:[last(4),'Last Thursday','7 PM']};
+ EVENTS.forEach(e=>{ const x=plan[e.id]; if(x){ e.short=x[1]||x[0].toLocaleDateString('en-US',{weekday:'long'}); e.when=fmt(x[0],x[2]); } }); })();
 const EV=id=>EVENTS.find(e=>e.id===id);
 const evS=()=>{ if(!S.events||typeof S.events!=='object') S.events={}; const e=S.events; e.interested=e.interested||{}; e.checked=e.checked||{}; e.tab=e.tab||'up'; e.city=e.city||'Detroit'; return e; };
 const evGoing=e=>e.going.filter(id=>!S.blocked.includes(id)).length+(evS().checked[e.id]?1:0);
@@ -2145,8 +2126,8 @@ SCR.events=()=>{ const s=evS(); const list=EVENTS.filter(e=>e.tab===s.tab); cons
   +'<button class="chip '+(s.onlyInt?'sel':'n')+' evint" data-a="evOnlyInt" aria-pressed="'+!!s.onlyInt+'">'+svg('heart',(s.onlyInt?'fill="currentColor" ':'')+'style="width:14px;height:14px"')+'Interested · '+nInt+'</button></div>'
   +'<div class="seg mt8" role="tablist"><button class="'+(s.tab==='up'?'on':'')+'" data-a="evTab" data-v="up" role="tab">Upcoming</button><button class="'+(s.tab==='past'?'on':'')+'" data-a="evTab" data-v="past" role="tab">Attended</button></div>'
   +'<p class="sub small" style="margin:10px 2px 12px">'+(s.tab==='up'?'Hosted Wrist Stamp and themed nights near you. Tap the heart to save one.':'Events from past nights. Connect with people who checked in for a few days after.')+'</p>'
-  +(shown.length?shown.map(evCard).join(''):'<div class="card center sub">No saved events here yet. Tap the heart on an event to add it to Interested.</div>')
-  +'<div class="evnote">'+svg('shield')+'<span>Check-in is always your choice. Nothing is tracked automatically, and you can hide yourself or leave anytime. This is separate from Out Tonight and from your safety check-in.</span></div>'
+  +(shown.length?shown.map(evCard).join(''):'<div class="empty sm36"><div class="em" aria-hidden="true">💜</div><h2>No saved events yet</h2><p>Tap the heart on an event to keep it here.</p><button class="btn sec sm" data-a="evOnlyInt">Show all events</button></div>')
+  +'<div class="evnote">'+svg('shield')+'<span>Check-in is always your choice. Nothing is tracked automatically, and you can hide yourself or leave any time. This is separate from Out Tonight and from your safety check-in.</span></div>'
   +'<p class="center sub tiny" style="margin-top:10px">Preview with sample events and sample people.</p></div>'}; };
 SCR.event=a=>{ const e=EV(a[0]); if(!e) return {redirect:'#/events'}; const s=evS(); const past=e.tab==='past'; const me=!!s.checked[e.id];
  const ids=e.going.filter(id=>!S.blocked.includes(id));
@@ -2158,7 +2139,7 @@ SCR.event=a=>{ const e=EV(a[0]); if(!e) return {redirect:'#/events'}; const s=ev
   +'<div class="evmeta mt8">'+svg('clock')+'<span>'+esc(e.when)+'</span></div><div class="evmeta">'+svg('pin')+'<span>'+esc(e.place)+', '+esc(s.city)+'</span></div>'
   +'<p class="mt8" style="line-height:1.45">'+esc(e.d)+'</p>'
   +'<div class="row" style="align-items:baseline;justify-content:space-between;margin:18px 0 10px"><h2 style="font-size:18px">'+(ci?"Checked in / Who's going":"Who's going / Checked in")+'</h2><span class="sub small">'+(ids.length+(me?1:0))+' '+(ci?'checked in':'going')+'</span></div>'
-  +'<div class="evgrid">'+(me?tile(null,true):'')+ids.map(id=>tile(id)).join('')+'</div>'
+  +'<div class="evgrid">'+(me?tile(null,true):'')+ids.map(id=>tile(id)).join('')+'</div>'+(me||ids.length?'':'<div class="empty sm36"><p>No one is here yet. Check back soon.</p></div>')
   +'<p class="sub tiny" style="margin-top:10px">'+(past?'Connect window: a few days after the event. Tap someone to see their profile.':'Only people who tap Check in now at the venue appear as checked in. Tap someone to see their profile.')+'</p>'
   +'</div>'
   +'<div class="evbar"><div class="evbarin"><div class="evbt"><b>'+(me?(past?'You checked in at this event':"You're checked in ✓"):(past?'Were you there?':'Check in at the venue'))+'</b><span>'+(me?'Only people who checked in can see you here. Tap Checked in ✓ to undo.':(past?'Check in here in this preview to test the Attended view.':'Tap only when you are there. Never automatic.'))+'</span></div>'
@@ -2209,7 +2190,7 @@ document.addEventListener('input',e=>{
  else if(k==='dist'){ S.filt.dist.max=+v; $('#distTxt').textContent=+v>=100?'Anywhere':v+' mi'; syncRanges(); save(); updateCount(); }
  else if(k==='polOther'||k==='otherCustom'){ const fk=k==='polOther'?'politics':el.dataset.v, t=v.trim(); S.me.customOther=S.me.customOther||{}; if(t) S.me.customOther[fk]=t; else delete S.me.customOther[fk]; if(fk==='politics'){ if(t) S.me.politicsOther=t; else delete S.me.politicsOther; } save(); }
  else if(k==='ftext'){ if(v.trim()) S.me.f[el.dataset.v]=v; else delete S.me.f[el.dataset.v]; save(); const [d,t]=secProgress(curRoute().args[0]); const pr=$('#prog'); if(pr) pr.textContent=d+' of '+t+' done'; }
- else if(k==='tq'){ S._tq=v; render(); const n=$('#tq'); if(n){ n.focus(); n.setSelectionRange(v.length,v.length); } }
+ else if(k==='tq'){ S._tq=v; const res36=$('#tqres'), tmp36=document.createElement('div'); tmp36.innerHTML=interestsBody(); if(res36) res36.innerHTML=$('#tqres',tmp36).innerHTML; else render(); }
  else if(k==='bio'){ S.me.bio=v; save(); }
  else if(k==='plan'){ S.me.plan=v; save(); const c=$('#plancnt'); if(c) c.textContent=v.length; }
  else if(k==='date'){ S.me.date=v; save(); }
@@ -2286,18 +2267,18 @@ const lockNote=(id,kind)=>{ const a=ansOf(id); return a[kind]==null?'':'<div cla
 function icPoll(p){
  const c=ic27(p); const poll=(c&&c.poll)||p.poll; if(!poll||!poll.opts) return '';
  const a=ansOf(p.id); const ok=canAnswer(p); const opts=poll.opts.filter(Boolean);
- return '<section class="psec pollc icard" data-ic="poll"><div class="pollk">Pick the best one</div><div class="pollq2">'+esc(poll.q)+'</div>'+opts.map((o,i)=>{
+ return '<section class="psec pollc icard" data-ic="poll"><div class="pollk">Poll</div><div class="pollq2">'+esc(poll.q)+'</div>'+opts.map((o,i)=>{
   const on=a.poll===i;
   return ok?'<button class="pbub'+(on?' on':'')+'" data-a="icPick" data-v="'+p.id+'|poll|'+i+'" aria-pressed="'+on+'"><span class="pbt">'+esc(o)+'</span>'+(on?'<span class="pbp">'+svg('check','stroke-width="3"')+'</span>':'')+'</button>':'<div class="pbub res"><span class="pbt">'+esc(o)+'</span></div>';
  }).join('')+(ok?'<div class="tiny sub mt4">Tap an answer. It goes out with your Like.</div>':'')+'</section>';
 }
 function icWyr(p){
  const c=ic27(p); if(!c||!c.wyr) return ''; const a=ansOf(p.id), ok=canAnswer(p);
- return '<section class="psec icard wyr" data-ic="wyr"><div class="ick">Would you rather</div><div class="wyrrow">'+c.wyr.map((o,i)=>'<button class="wyro'+(a.wyr===i?' on':'')+'" '+(ok?'data-a="icPick" data-v="'+p.id+'|wyr|'+i+'"':'')+' aria-pressed="'+(a.wyr===i)+'"><span class="wyrl">'+(i?'B':'A')+'</span><span>'+esc(o)+'</span></button>'+(i===0?'<span class="wyror">or</span>':'')).join('')+'</div></section>';
+ return '<section class="psec icard wyr" data-ic="wyr"><div class="ick">Would You Rather</div><div class="wyrrow">'+c.wyr.map((o,i)=>'<button class="wyro'+(a.wyr===i?' on':'')+'" '+(ok?'data-a="icPick" data-v="'+p.id+'|wyr|'+i+'"':'')+' aria-pressed="'+(a.wyr===i)+'"><span class="wyrl">'+(i?'B':'A')+'</span><span>'+esc(o)+'</span></button>'+(i===0?'<span class="wyror">or</span>':'')).join('')+'</div></section>';
 }
 function icTtl(p){
  const c=ic27(p); if(!c||!c.ttl) return ''; const a=ansOf(p.id), ok=canAnswer(p); const matched=!ok;
- return '<section class="psec icard ttl" data-ic="ttl"><div class="ick">Two truths and a lie</div><div class="icsub">'+(matched?'Here is the lie.':'Tap the one you think is the lie.')+'</div>'+c.ttl.map((o,i)=>{
+ return '<section class="psec icard ttl" data-ic="ttl"><div class="ick">Two Truths and a Lie</div><div class="icsub">'+(matched?'Here is the lie.':'Tap the one you think is the lie.')+'</div>'+c.ttl.map((o,i)=>{
   let cls='', tag='';
   if(matched){ if(i===c.lie){ cls=' reveal'; tag='<span class="ictag">The lie</span>'; } if(a.ttl===i) tag+='<span class="ictag me">Your pick</span>'; }
   else if(a.ttl===i) cls=' on';
@@ -2306,7 +2287,7 @@ function icTtl(p){
 }
 function icHot(p){
  const c=ic27(p); if(!c||!c.hot) return ''; const a=ansOf(p.id), ok=canAnswer(p);
- return '<section class="psec icard hot" data-ic="hot"><div class="ick">Hot take</div><div class="hotq">“'+esc(c.hot)+'”</div><div class="hotrow">'+[['agree','Agree'],['disagree','Disagree'],['debate','Debate me']].map(([k,l])=>'<button class="hoto'+(a.hot===k?' on':'')+'" '+(ok?'data-a="icPick" data-v="'+p.id+'|hot|'+k+'"':'')+' aria-pressed="'+(a.hot===k)+'">'+l+'</button>').join('')+'</div></section>';
+ return '<section class="psec icard hot" data-ic="hot"><div class="ick">Hot Take</div><div class="hotq">“'+esc(c.hot)+'”</div><div class="hotrow">'+[['agree','Agree'],['disagree','Disagree'],['debate','Debate me']].map(([k,l])=>'<button class="hoto'+(a.hot===k?' on':'')+'" '+(ok?'data-a="icPick" data-v="'+p.id+'|hot|'+k+'"':'')+' aria-pressed="'+(a.hot===k)+'">'+l+'</button>').join('')+'</div></section>';
 }
 function icVibe(p){
  const c=ic27(p); if(!c||!c.vibe) return ''; const v=c.vibe; const a=ansOf(p.id), ok=canAnswer(p); const locked=a.vibe!=null; const pos=vibePos(p.id,a);
@@ -2407,9 +2388,9 @@ function bundleLines(p,a,reveal){
  (a.photos||[]).forEach(i=>{ const cap=(p.captions||[])[i-1]; out.push({k:'Photo',t:'Liked '+(cap?'the “'+cap+'” photo':'a photo')}); });
  (a.prompts||[]).forEach(i=>{ const pr=(p.prompts||[])[i]; if(pr) out.push({k:'Prompt',t:'Liked “'+pr[0]+'”'}); });
  if(a.poll!=null){ const poll=c.poll||p.poll; if(poll&&poll.opts[a.poll]) out.push({k:'Poll',t:'Poll: '+poll.opts[a.poll]}); }
- if(a.wyr!=null&&c.wyr) out.push({k:'Would You Rather',t:'Would you rather: '+c.wyr[a.wyr]});
- if(a.ttl!=null&&c.ttl){ let t='Two Truths & a Lie: picked “'+c.ttl[a.ttl]+'”'; if(reveal) t+= a.ttl===c.lie?' · You guessed right!':' · Not the lie this time'; out.push({k:'Two Truths and a Lie',t,reveal:!!reveal,ok:a.ttl===c.lie}); }
- if(a.hot) out.push({k:'Hot Take',t:'Hot take “'+(c.hot||'')+'”: '+({agree:'Agree',disagree:'Disagree',debate:'Debate me'})[a.hot]});
+ if(a.wyr!=null&&c.wyr) out.push({k:'Would You Rather',t:'Would You Rather: '+c.wyr[a.wyr]});
+ if(a.ttl!=null&&c.ttl){ let t='Two Truths and a Lie: picked “'+c.ttl[a.ttl]+'”'; if(reveal) t+= a.ttl===c.lie?' · You guessed right!':' · Not the lie this time'; out.push({k:'Two Truths and a Lie',t,reveal:!!reveal,ok:a.ttl===c.lie}); }
+ if(a.hot) out.push({k:'Hot Take',t:'Hot Take “'+(c.hot||'')+'”: '+({agree:'Agree',disagree:'Disagree',debate:'Debate me'})[a.hot]});
  if(a.vibe!=null&&c.vibe){ const v=c.vibe; out.push({k:'Vibe Slider',t:'Vibe Slider “'+v.q+'”: '+a.vibe+'/10'+(reveal?' · '+vibeClose(a.vibe,v.pick)+' ('+(p.gender==='woman'?'her':p.gender==='man'?'his':'their')+' pick: '+v.pick+'/10)':'')}); }
  if(a.guess!=null&&c.guess){ let t='Guess My #1: picked “'+c.guess.items[a.guess]+'”'; if(reveal) t+= a.guess===c.guess.top?' · You guessed right!':' · Their #1 is “'+c.guess.items[c.guess.top]+'”'; out.push({k:'Guess My #1',t,reveal:!!reveal,ok:a.guess===c.guess.top}); }
  if(a.date!=null){ const ideas=(c.dates||p.dateIdeas||[]); if(ideas[a.date]) out.push({k:'Date Idea',t:'First date idea: '+ideas[a.date]}); }
@@ -2460,10 +2441,10 @@ cardHTML=(p,e,i)=>_card27(p,e,i).replace('<div class="stamp like">', recentPill(
 
 /* ---------- Likes tab: "What they liked" preview (sample incoming bundles) ---------- */
 const THEIR27={
- maya:{photo:'Proof I can cook',answers:[{k:'Hot Take',t:'Hot take “Pancakes are a love language”: Agree'},{k:'Date Idea',t:'First date idea: Tacos on a patio, then a walk by the river.'}]},
+ maya:{photo:'Proof I can cook',answers:[{k:'Hot Take',t:'Hot Take “Pancakes are a love language”: Agree'},{k:'Date Idea',t:'First date idea: Tacos on a patio, then a walk by the river.'}]},
  jess:{prompt:'My ideal Sunday',answers:[{k:'Poll',t:'Poll: Pancakes with the kids'}]},
  priya:{photo:'My happy place',answers:[]},
- dana:{prompt:'My ideal Sunday',answers:[{k:'Would You Rather',t:'Would you rather: Cook together'},{k:'Vibe Slider',t:'Vibe Slider “How spontaneous are you?”: 5/10'}]},
+ dana:{prompt:'My ideal Sunday',answers:[{k:'Would You Rather',t:'Would You Rather: Cook together'},{k:'Vibe Slider',t:'Vibe Slider “How spontaneous are you?”: 5/10'}]},
  theo:{photo:'Proof I can cook',answers:[{k:'Guess My #1',t:'Guess My #1: picked “Tacos”'}]},
  kenji:{}
 };
@@ -2488,7 +2469,7 @@ lkCallouts=function(p,compact){
 /* ---------- Chats: Shared Spark, Private Notes, Date Plan ---------- */
 /* sample: what THEY liked / answered on YOUR profile */
 const SPARK_THEM={
- diego:{liked:'Liked your “Proof I can cook” photo',items:[['Poll','Poll: Pancakes with the kids'],['Two Truths & a Lie','Two Truths & a Lie: picked “I am an ER nurse” · They guessed right!',true],['Hot Take','Hot take: Agree']]},
+ diego:{liked:'Liked your “Proof I can cook” photo',items:[['Poll','Poll: Pancakes with the kids'],['Two Truths and a Lie','Two Truths and a Lie: picked “I am an ER nurse” · They guessed right!',true],['Hot Take','Hot Take: Agree']]},
  kenji:{liked:'Liked your “My happy place” photo',items:[['Guess My #1','Guess My #1: picked “Pancakes” · They guessed right!',true],['Date Idea','First date idea: Saturday farmers market with the kids.']]}
 };
 function sparkHTML(id){
@@ -2563,7 +2544,7 @@ ACT.dpSafety=id=>{ v27S(); const dp=S.datePlans[id]; if(!dp) return; dp.safety=!
 function datePlanCard(id,m){
  const dp=(S.datePlans||{})[id]; if(!dp) return '';
  const p=P(id);
- return '<div class="dpcard'+(dp.confirmed?' ok':'')+'"><div class="dph">'+svg('cal')+'<b>Date Plan</b><span class="dpst">'+(dp.confirmed?'Confirmed':'Waiting for confirm')+'</span></div>'
+ return '<div class="dpcard'+(dp.confirmed?' ok':'')+'"><div class="dph">'+svg('cal')+'<b>Date plan</b><span class="dpst">'+(dp.confirmed?'Confirmed':'Waiting for a yes')+'</span></div>'
  +'<div class="dprow"><span>Day</span><b>'+esc(dp.day)+(dp.free?' <i class="dpfb">Both free</i>':'')+'</b></div><div class="dprow"><span>Time</span><b>'+esc(dp.time)+'</b></div><div class="dprow"><span>Spot</span><b>'+esc(dp.spot)+'</b></div>'
  +(dp.confirmed?'<div class="dpdone">'+svg('check','stroke-width="3"')+'You and '+esc(p.name)+' confirmed this date.</div><div class="dpsafe"><span class="sp"><b>'+svg('shield')+'Safety Check-in armed for this date</b><span class="tiny sub">Optional. We ask “all good?” after your date and alert your trusted contact only if you don’t answer.</span></span>'+tog(dp.safety,'dpSafety',id,false,'Safety Check-in for this date')+'</div>'
  :'<button class="btn sm dpconf" data-a="dpConfirm" data-v="'+id+'">Confirm date</button>')+'</div>';
@@ -2577,7 +2558,7 @@ msgsHTML=function(id){
  ms.forEach(m=>{
   if(m.k==='dateplan') h+=datePlanCard(id,m);
   else if(m.k==='game') h+=gameCard(id,m);
-  else if(m.k==='sens') h+=(sensShown[id]?'<div class="bub them" style="background:#ddd;color:#555">[Image would show here in the real app]</div>':'<div class="sens"><div style="width:30px;margin:0 auto;opacity:.9">'+svg('eyeoff')+'</div><b>Sensitive image</b><span style="font-size:12px;opacity:.85">This may show nudity. It\'s blurred for you.</span><div class="bt"><button data-a="viewSens" data-v="'+id+'">View</button><button class="r" data-a="reportOpen" data-v="'+id+'">Report</button></div></div>');
+  else if(m.k==='sens') h+=(sensShown[id]?'<div class="bub them" style="background:#ddd;color:#555">Sample image. The real photo would show here.</div>':'<div class="sens"><div style="width:30px;margin:0 auto;opacity:.9">'+svg('eyeoff')+'</div><b>Sensitive image</b><span style="font-size:12px;opacity:.85">This may show nudity. It\'s blurred for you.</span><div class="bt"><button data-a="viewSens" data-v="'+id+'">View</button><button class="r" data-a="reportOpen" data-v="'+id+'">Report</button></div></div>');
   else if(m.k==='sys') h+='<div class="sys">'+esc(m.t)+'</div>';
   else h+='<div class="bub '+(m.f==='me'?'me':'them')+'">'+(m.standout?'★ ':'')+esc(m.t)+'</div>'+(m.seen?'<div class="seen">Seen</div>':'');
  });
@@ -2634,7 +2615,7 @@ const chatRerender=()=>{ const m=$('#msgs'); const atBottom=m? (m.scrollHeight-m
 ACT.plusToggle=id=>{ plusOpen[id]=!plusOpen[id]; chatRerender(); };
 const closePlus=id=>{ if(plusOpen[id]){ plusOpen[id]=false; } };
 ACT.plusCamera=id=>{ closePlus(id); chatRerender(); toast('Camera preview (test build). No photo is taken.'); };
-ACT.plusGallery=id=>{ closePlus(id); chatRerender(); toast('Photo / Video Gallery preview (test build). Nothing is uploaded.'); };
+ACT.plusGallery=id=>{ closePlus(id); chatRerender(); toast('Test mode: gallery preview. Nothing is uploaded.'); };
 ACT.plusFile=id=>{ closePlus(id); chatRerender(); toast('File picker preview (test build). Nothing is uploaded.'); };
 ACT.plusPlan=id=>{ closePlus(id); chatRerender(); ACT.planDate(id); };
 const GAMES29={
@@ -2742,7 +2723,7 @@ const IC31_TYPES=[
  ['hot','Hot Take','Agree, Disagree, or Debate me'],
  ['vibe','1-10 Vibe Slider','A 1-10 question with your own number'],
  ['guess','Guess My #1','Three options, one is your #1'],
- ['dates','Date Ideas','Up to 5 first date ideas']
+ ['dates','Date ideas','Up to 5 first date ideas']
 ];
 const IC31_NAME=Object.fromEntries(IC31_TYPES.map(t=>[t[0],t[1]]));
 const IC31_BANK={
@@ -2816,7 +2797,7 @@ function ic31Sheet(){
    const extra=(d.items||[]).filter(x=>x&&!IC31_BANK.dates.includes(x));
    if(extra.length) body+='<div class="tiny sub mt8">Also on your card: '+extra.map(esc).join(' · ')+'</div>';
   } else {
-   body+='<div class="ic31k">Built-in '+esc(IC31_NAME[t].toLowerCase())+' prompts</div><div class="ic31bank">'+IC31_BANK[t].map((x,i)=>'<button class="ic31b'+(D.bank===i?' on':'')+'" data-a="ic31Bank" data-v="'+i+'" aria-pressed="'+(D.bank===i)+'"><span>'+esc(ic31BankLabel(t,i))+'</span>'+(D.bank===i?svg('check','stroke-width="3"'):'')+'</button>').join('')+'</div>';
+   body+='<div class="ic31k">Choose a prompt</div><div class="ic31bank">'+IC31_BANK[t].map((x,i)=>'<button class="ic31b'+(D.bank===i?' on':'')+'" data-a="ic31Bank" data-v="'+i+'" aria-pressed="'+(D.bank===i)+'"><span>'+esc(ic31BankLabel(t,i))+'</span>'+(D.bank===i?svg('check','stroke-width="3"'):'')+'</button>').join('')+'</div>';
    if(t==='wyr'&&D.bank>=0) body+='';
   }
  } else {
@@ -2836,7 +2817,7 @@ function ic31Sheet(){
    if(custom){ body+='<div class="ic31k">Your heading <span class="hint">optional</span></div>'+inp('q',d.q,'Two truths and a lie',80,'Two Truths heading'); }
    body+='<div class="ic31k">Three statements · tap the circle to mark the lie</div>'+d.items.map((o,i)=>'<div class="ic31opt"><button class="ic31rad'+(d.lie===i?' on':'')+'" data-a="ic31Lie" data-v="'+i+'" aria-pressed="'+(d.lie===i)+'" aria-label="Statement '+(i+1)+' is the lie">'+(d.lie===i?'Lie':'')+'</button>'+inp('it'+i,o,'Statement '+(i+1),60,'Statement '+(i+1))+'</div>').join('');
   } else if(t==='hot'){
-   body+='<div class="ic31k">'+(custom?'Your hot take':'Hot take')+'</div>'+(custom?inp('q',d.q,'Say your hot take',100,'Hot take'):'<div class="ic31ro">“'+esc(d.q)+'”</div>');
+   body+='<div class="ic31k">'+(custom?'Your hot take':'Hot Take')+'</div>'+(custom?inp('q',d.q,'Say your hot take',100,'Hot Take'):'<div class="ic31ro">“'+esc(d.q)+'”</div>');
    body+='<div class="tiny sub mt4">People answer with Agree, Disagree, or Debate me.</div>';
   } else if(t==='vibe'){
    body+='<div class="ic31k">'+(custom?'Your question':'Question')+'</div>'+(custom?inp('q',d.q,'How ... are you?',80,'Vibe Slider question'):'<div class="ic31ro">'+esc(d.q)+'</div>');
@@ -2945,7 +2926,7 @@ SCR.edit=(a)=>{
 function ic31MeCard(t){
  const c=ic31Get(t); if(!c||c.removed) return '';
  const foot='<div class="tiny sub mt4">How people see your card. They answer it when they like you.</div>';
- if(t==='wyr') return '<section class="psec icard wyr" data-ic="wyr" data-mine="1"><div class="ick">Would you rather</div>'+(c.q&&c.q.toLowerCase()!=='would you rather'&&c.q.toLowerCase()!=='would you rather...'?'<div class="icsub">'+esc(c.q)+'</div>':'')+'<div class="wyrrow"><div class="wyro"><span class="wyrl">A</span><span>'+esc(c.a)+'</span></div><span class="wyror">or</span><div class="wyro"><span class="wyrl">B</span><span>'+esc(c.b)+'</span></div></div>'+foot+'</section>';
+ if(t==='wyr') return '<section class="psec icard wyr" data-ic="wyr" data-mine="1"><div class="ick">Would You Rather</div>'+(c.q&&c.q.toLowerCase()!=='would you rather'&&c.q.toLowerCase()!=='would you rather...'?'<div class="icsub">'+esc(c.q)+'</div>':'')+'<div class="wyrrow"><div class="wyro"><span class="wyrl">A</span><span>'+esc(c.a)+'</span></div><span class="wyror">or</span><div class="wyro"><span class="wyrl">B</span><span>'+esc(c.b)+'</span></div></div>'+foot+'</section>';
  if(t==='ttl') return '<section class="psec icard ttl" data-ic="ttl" data-mine="1"><div class="ick">'+esc(c.q||'Two truths and a lie')+'</div><div class="icsub">People tap the one they think is the lie. It reveals when you match.</div>'+(c.items||[]).map((o,i)=>'<div class="ttlo'+(i===c.lie?' reveal':'')+'"><span class="sp">'+esc(o)+'</span>'+(i===c.lie?'<span class="ictag">Your lie</span>':'')+'</div>').join('')+'</section>';
  if(t==='hot') return '<section class="psec icard hot" data-ic="hot" data-mine="1"><div class="ick">Hot take</div><div class="hotq">“'+esc(c.q)+'”</div><div class="hotrow"><span class="hoto">Agree</span><span class="hoto">Disagree</span><span class="hoto">Debate me</span></div></section>';
  if(t==='vibe'){ const pct=((+c.pick||5)-1)/9*100; return '<section class="psec icard vibe" data-ic="vibe" data-mine="1"><div class="vibeh"><div class="ick">1-10 Vibe Slider</div><span class="viben on">'+c.pick+'<small>/10</small></span></div><div class="vibeq">“'+esc(c.q)+'”</div><div class="vibewrap"><input type="range" class="vibeslider" min="1" max="10" step="1" value="'+c.pick+'" style="--p:'+pct+'%" aria-label="Your number" disabled></div><div class="vibelabels"><span>1 = '+esc(c.lo)+'</span><span>10 = '+esc(c.hi)+'</span></div><div class="tiny sub mt4">Your number: '+c.pick+'/10. People slide to theirs and see how close they landed.</div></section>'; }
@@ -3144,7 +3125,7 @@ function gpCard(id,idx,m){
   }
  }
  else if(g==='trivia'){
-  if(st.ph==='topic'){ status='Pick a topic'; body='<div class="gpq">Pick a topic for 5 quick questions</div><div class="gpopts two">'+G31_TOPICS.map((t,k)=>g31btn(esc(t),'gpTriviaTopic',V(k))).join('')+'</div>'; }
+  if(st.ph==='topic'){ status='5 questions'; body='<div class="gpq">Pick a topic for 5 quick questions</div><div class="gpopts two">'+G31_TOPICS.map((t,k)=>g31btn(esc(t),'gpTriviaTopic',V(k))).join('')+'</div>'; }
   else if(st.ph==='over'){ status='Final'; const r=st.my>st.their?'You win! 🎉':st.my<st.their?esc(p.name)+' wins this one':'It is a tie!'; body='<div class="gpresult">'+r+'</div><div class="gpscore"><span>You <b>'+st.my+'</b></span><span>'+esc(p.name)+' <b>'+st.their+'</b></span></div>'; }
   else {
    const [q,opts,ans]=G31_TRIVIA[st.qs[st.i]]; status='Question '+(st.i+1)+' of 5';
@@ -3479,7 +3460,7 @@ function finishSheetSignIn34(label,demo){
  SI.sheet=false; SI.panel=null;
  S.account={...S.account,signedIn:true,provider:label,everSignedIn:true,linked:[label],demoSigned:!!demo};
  save();
- closeSheet(()=>{ render(); setTimeout(()=>toast('Signed in with '+label+(demo?' (demo).':'.')),80); });
+ closeSheet(()=>{ render(); setTimeout(()=>toast('Signed in with '+label+(demo?' (test mode).':'.')),80); });
  if(!demo) pullLiveState();
 }
 const _enter34=enterAfterSignIn;
@@ -3982,7 +3963,7 @@ async function loadCounters34(){
  await Promise.all(CS34.map(async k=>{ const r=await BB().getNotifyMe(city,k); if(r&&r.ok){ L34.cs[k]=r.counter; S.notify[k]=!!r.counter.on; } }));
  const w=await BB().getWaitlist(city); if(w&&w.ok) L34.wl[cityId34(city)]=w.waitlist;
 }
-const bar34=(n,goal,label)=>{ const pct=Math.max(0,Math.min(100,n/goal*100)); return '<div class="cnt34"><div class="cnt34-t"><span>'+num34(n)+' of '+num34(goal)+' '+label+'</span></div><div class="prog" role="progressbar" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="'+goal+'"><i style="width:'+(n>0?Math.max(pct,2):0)+'%"></i></div></div>'; };
+const bar34=(n,goal,label)=>{ const pct=Math.max(0,Math.min(100,n/goal*100)); return '<div class="cnt34"><div class="cnt34-t"><span>'+num34(n)+' of '+num34(goal)+' '+label+'</span></div><div class="prog" role="progressbar" aria-label="Profile completeness" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="'+goal+'"><i style="width:'+(n>0?Math.max(pct,2):0)+'%"></i></div></div>'; };
 function wlCard34(city){
  const w=wlState34(city); const goal=cityGoal34(city); const open=w.open||w.verified>=goal;
  return '<div class="card wl34" data-city="'+esc(cityId34(city))+'"><div class="row"><b class="sp">'+esc(city)+'</b><span class="acct-pill'+(open?' in':'')+'">'+(open?'Open':'Waitlist')+'</span></div>'
@@ -4081,7 +4062,7 @@ function legalName35(){
  return null;
 }
 const fullLegal=n=>n?(n.first+' '+(n.last||'')).trim():'';
-const diditBanner=()=>diditIsLive()?'':'<div class="banner didit-test" role="note">TEST MODE · Didit sandbox. No real ID is read or kept, and nothing is charged.</div>';
+const diditBanner=()=>diditIsLive()?'':'<div class="banner didit-test" role="note">TEST MODE · No real ID is read or kept, and nothing is charged.</div>';
 const diditTag='<div class="didit-tag"><span class="didit-mark" aria-hidden="true">D</span><span>ID check by <b>Didit</b></span></div>';
 const diditSteps=n=>'<ol class="didit-steps" aria-label="Verification steps">'+['ID photo','Selfie','Verified'].map((t,i)=>'<li class="'+(i+1<n?'done':i+1===n?'on':'')+'"'+(i+1===n?' aria-current="step"':'')+'><i>'+(i+1<n?'✓':i+1)+'</i>'+t+'</li>').join('')+'</ol>';
 const diditTop=to=>'<div class="row"><button type="button" class="ibtn" data-a="back" data-v="'+to+'" aria-label="Back">'+svg('back')+'</button></div>';
@@ -4243,17 +4224,18 @@ function sbReqCard(){
  const q=sbS().req; if(!q||!SB_ROLES[q.role]) return '';
  const r=SB_ROLES[q.role];
  return '<div class="card sb-req" data-sbreq="'+q.role+'"><div class="row gap8"><span class="sb-em" aria-hidden="true">'+r.e+'</span><span class="sp"><b>'+esc(r.t)+'</b><span class="sub small" style="display:block">Photo sent for review. It is deleted right after approval.</span></span><span class="chip sb-pend">Pending review</span></div>'
-  +'<div class="row gap8 mt12" style="flex-wrap:wrap"><button type="button" class="btn sec sm" data-a="sbCancelReq35">Cancel request</button>'+(badgeTestMode()?'<button type="button" class="sb-link" data-a="sbSimApprove35">Simulate approval (test mode)</button>':'')+'</div></div>';
+  +'<div class="row gap8 mt12" style="flex-wrap:wrap"><button type="button" class="btn sec sm" data-a="sbCancelReq35">Cancel request</button>'+(badgeTestMode()?'<button type="button" class="sb-link" data-a="sbSimApprove35">Pretend this was approved (test mode)</button>':'')+'</div></div>';
 }
 SCR.badges=a=>{
  const role=a&&a[0];
- if(!isVer()) return {tab:null,html:topbar('Service Badges','#/me')+'<div class="pad" style="padding-top:0"><div class="card sb-gate center"><span class="didit-ic">'+svg('lock')+'</span><h2 class="mt8">Get Verified first</h2><p class="sub mt4">Service Badges need the $1 ID check first. We match your badge to the legal name from your ID.</p><button type="button" class="btn mt12" data-a="go" data-v="#/verify">Get Verified for $1</button></div>'
+ if(!isVer()) return {tab:null,html:topbar('Service Badges','#/me')+'<div class="pad" style="padding-top:0"><div class="card sb-gate center"><span class="didit-ic">'+svg('lock')+'</span><h2 class="mt8">Get Verified first</h2><p class="sub mt4">Service Badges need the $1 ID check first. We match your badge to the legal name from your ID.</p><div class="sb-free" role="note">'+svg('check','stroke-width="3"')+'<span><b>Service Badges are included free with Verified.</b></span></div><button type="button" class="btn mt12" data-a="go" data-v="#/verify">Get Verified for $1</button></div>'
   +SB_GROUPS.map(([g,ks])=>'<div class="label g sb-gl">'+g+'</div><div class="list">'+ks.map(k=>'<div class="li sb-locked"><span class="sb-em" aria-hidden="true">'+SB_ROLES[k].e+'</span><span class="t">'+esc(SB_ROLES[k].t)+'</span>'+svg('lock','class="chev"')+'</div>').join('')+'</div>').join('')+'</div>'};
  if(role&&SB_ROLES[role]) return sbRoleScreen(role);
  const legal=legalName35(), mine=myBadges();
  return {tab:null,html:topbar('Service Badges','#/me')+'<div class="pad" style="padding-top:0">'
   +'<p class="sub small" style="margin:0 4px 12px">Show the work you do. Each badge is matched to your verified legal name'+(legal?' (<b>'+esc(fullLegal(legal))+'</b>)':'')+'. Matches only see the badge.</p>'
-  +(badgeTestMode()?sbTest('try any badge here. Nothing is sent or charged.'):'')
+  +'<div class="sb-free" role="note">'+svg('check','stroke-width="3"')+'<span><b>Service Badges are included free with Verified.</b></span></div>'
+  +(badgeTestMode()?sbTest('try any badge here. Nothing is sent.'):'')
   +(mine.length?'<div class="label g sb-gl">YOUR BADGES</div>'+mine.map(sbApprovedCard).join('')+'<button type="button" class="btn sec sm" style="margin:0 0 14px" data-a="go" data-v="#/preview">See it on my profile</button>':'')
   +sbReqCard()
   +SB_GROUPS.map(([g,ks])=>'<section aria-label="'+g+'"><div class="label g sb-gl">'+g+'</div><div class="list">'+ks.map(k=>{ const r=SB_ROLES[k], has=mine.includes(k), pend=sbS().req&&sbS().req.role===k;
@@ -4282,10 +4264,10 @@ function sbRoleScreen(role){
   else body='<div class="label">INSTANT CHECK</div><h2 class="mt4">Enter your code</h2><p class="sub small mt4">We sent a 6-digit code to <b>'+esc(SBUI.sent)+'</b>.</p>'
    +(liveE?'':sbTest('your code is <b class="sb-code" id="sbTestCode">'+SBUI.testCode+'</b>'))
    +'<div class="field"><label for="sbCode">6-digit code</label><input id="sbCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-sb35="code" value="'+esc(SBUI.code)+'" placeholder="000000"></div>'+sbErr()
-   +'<button type="button" class="btn" data-a="sbCode35"'+(SBUI.busy?' disabled':'')+'>Confirm code</button><div class="row gap8 mt8" style="justify-content:center"><button type="button" class="sb-link" data-a="sbResend35">Resend code</button><button type="button" class="sb-link" data-a="sbChangeEmail35">Change email</button></div>';
+   +'<button type="button" class="btn" data-a="sbCode35"'+(SBUI.busy?' disabled':'')+'>'+(SBUI.busy?'Checking…':'Confirm code')+'</button><div class="row gap8 mt8" style="justify-content:center"><button type="button" class="sb-link" data-a="sbResend35">Resend code</button><button type="button" class="sb-link" data-a="sbChangeEmail35">Change email</button></div>';
  } else {
   body='<div class="label">PHOTO BACKUP</div><h2 class="mt4">Upload a photo</h2><p class="sub small mt4">Use '+esc(r.doc)+'. Your name should be readable.</p>'
-   +'<div class="sb-privacy" role="note">'+svg('shield')+'<span>Cover any SSN or badge numbers you don\'t want shown. Matched to your verified name and deleted right after review.</span></div>'
+   +'<div class="sb-privacy" role="note">'+svg('shield')+'<span>Cover your Social Security number and any badge numbers you don\'t want shown. We match the photo to your verified name and delete it right after review.</span></div>'
    +(SBUI.photo?'<img class="sb-prev" src="'+SBUI.photo+'" alt="Your uploaded badge photo">':'')
    +'<label class="btn sec sb-file" for="sbFile">'+svg('camera','style="width:18px;height:18px"')+(SBUI.photo?'Choose a different photo':'Choose a photo')+'</label><input id="sbFile" class="sb-filein" type="file" accept="image/*">'
    +sbErr()+'<button type="button" class="btn mt12" data-a="sbSubmit35"'+(SBUI.photo&&!SBUI.busy?'':' disabled')+'>'+(SBUI.busy?'Sending…':'Send for review')+'</button>';
@@ -4353,12 +4335,12 @@ ACT.sbSimApprove35=async()=>{ const q=sbS().req; if(!q||!badgeTestMode()) return
 ACT.sbRemove35=k=>{ if(!badgeTestMode()) return; delete sbS().badges[k]; save(); render(); toast('Service Badge removed.'); };
 
 /* ---- entry points + display ---- */
-const sbSub=()=>{ if(!isVer()) return 'Unlocks after the $1 ID check'; const m=myBadges(); if(m.length) return m.map(k=>SB_ROLES[k].s).join(', '); if(sbS().req) return 'Pending review'; return 'First responders, medical, teachers, military'; };
+const sbSub=()=>{ if(!isVer()) return 'Unlocks after the $1 ID check'; const m=myBadges(); if(m.length) return m.map(k=>SB_ROLES[k].s).join(', '); if(sbS().req) return 'Pending review'; return 'Included free with Verified'; };
 const _me35=SCR.me;
 SCR.me=a=>{ const out=_me35(a); if(!out||!out.html||(a&&a[0])) return out;
  const row=li('Service Badges',esc(sbSub()),'','go','#/badges').replace('class="li"','class="li sb-meli"');
  const i=out.html.indexOf('<div class="list">'); if(i>=0) out.html=out.html.slice(0,i+18)+row+out.html.slice(i+18);
- const chips=myBadgeChips('onphoto'); if(chips){ const anchor='<div style="opacity:.9">goes by '+esc(S.me.nick)+'</div>'; out.html=out.html.replace(anchor,anchor+'<div class="chips sb-row">'+chips+'</div>'); }
+ const chips=myBadgeChips('onphoto'); if(chips){ const anchor='<div style="opacity:.9">'+(S.me.nick?'goes by '+esc(S.me.nick):'')+'</div>'; out.html=out.html.replace(anchor,anchor+'<div class="chips sb-row">'+chips+'</div>'); }
  return out; };
 const _prev35=SCR.preview;
 SCR.preview=()=>{ const out=_prev35(); const chips=myBadgeChips(); if(chips&&out.html) out.html=out.html.replace('this is how others see you</div>','this is how others see you</div><div class="chips sb-row sb-prevrow">'+chips+'</div>'); return out; };
@@ -4373,10 +4355,11 @@ const _disc35=SCR.discover;
 SCR.discover=()=>{ const out=_disc35(); if(isVer()&&S.filt.verifiedOnly&&out.html) out.html=out.html.replace('<div id="deckwrap">','<button type="button" class="sb-on" data-a="sbInfo35">'+svg('shield')+'Service Badges Only is on</button><div id="deckwrap">'); return out; };
 const _exp35=SCR.explore;
 SCR.explore=()=>{ const out=_exp35(); if(!out||!out.html) return out; const on=isVer()&&S.filt.verifiedOnly;
- const card='<div class="card sb-explore"><div class="row gap8"><span class="sp"><b>Service Badges Only</b><span class="sub small" style="display:block">See first responders, medical, teachers and military in Discover.</span></span>'+tog(on,'tgl','verifiedOnly',!isVer(),'Service Badges Only')+'</div><button type="button" class="sb-link mt8" data-a="sbInfo35">How Service Badges work</button></div>';
+ const card='<div class="card sb-explore"><div class="row gap8"><span class="sp"><b>Service Badges Only</b><span class="sub small" style="display:block">See first responders, medical staff, teachers and military in Discover.</span></span>'+tog(on,'tgl','verifiedOnly',!isVer(),'Service Badges Only')+'</div><button type="button" class="sb-link mt8" data-a="sbInfo35">How Service Badges work</button></div>';
  out.html=out.html.replace('More ways to meet people.</p>','More ways to meet people.</p>'+card); return out; };
 ACT.sbInfo35=()=>{ const ver=isVer();
  openSheet('<h2>Service Badges Only</h2><p class="sub" style="margin:4px 0 12px">This filter shows people with a Service Badge: first responders, medical staff, teachers and educators, and military and veterans. Each badge is matched to the legal name from their $1 ID check.</p>'
+  +'<div class="sb-free" role="note">'+svg('check','stroke-width="3"')+'<span><b>Service Badges are included free with Verified.</b></span></div>'
   +(ver?'<button type="button" class="btn" data-a="sheetgo" data-v="#/badges">'+(myBadges().length?'See my Service Badges':'Add my Service Badge')+'</button>'
    :'<p class="sub small" style="margin:0 0 12px">Get Verified for $1 to use this filter and add your own Service Badge.</p><button type="button" class="btn" data-a="sheetgo" data-v="#/verify">Get Verified for $1</button><button type="button" class="btn sec mt8" data-a="sheetgo" data-v="#/badges">See Service Badges</button>')
   +'<button type="button" class="btn quiet mt8" data-a="sheetclose">Close</button>'); };
@@ -4402,6 +4385,112 @@ pullLiveState=async function(){
 const _del35=ACT.confirmDeleteAccount;
 ACT.confirmDeleteAccount=async()=>{ const r=await _del35(); if(!S.signedUp){ delete S.sb; delete S.idCheck; if(diditUnsub){ diditUnsub(); diditUnsub=null; } save(); } return r; };
 window.__bangle.p35={npiValid35,checkNpi35,checkWorkEmail35,sampleNpi35,NPI_SAMPLES35,personBadge,deck:()=>deck().map(p=>p.id),handleDiditStatus35};
+
+
+/* ===================== v=36 (Dec 28 2026): polish pass ===================== */
+const calm36=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+let kbd36=false;
+document.addEventListener('keydown',e=>{ if(e.key==='Tab'||e.key==='Enter'||e.key===' ') kbd36=true; },true);
+document.addEventListener('pointerdown',()=>{ kbd36=false; },true);
+
+/* Accent text that stays readable for every icon color, in both themes. */
+const rgb36=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mix36=(a,b,t)=>a.map((v,i)=>Math.round(v*(1-t)+b[i]*t));
+const lum36=c=>{ const v=c.map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4);}); return .2126*v[0]+.7152*v[1]+.0722*v[2]; };
+const cr36=(a,b)=>{ const x=lum36(a),y=lum36(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
+function legible36(c,bg,to,min){ for(let t=0;t<=1;t+=.04){ const m=mix36(c,to,t); if(cr36(m,bg)>=min) return 'rgb('+m.join(',')+')'; } return 'rgb('+to.join(',')+')'; }
+const _acc36=applyAccent;
+applyAccent=function(){
+ _acc36();
+ const a=ACCENTS.find(x=>x.k===S.accent)||ACCENTS[0], c=rgb36(a.c), d=darkOn(), r=document.documentElement.style;
+ r.setProperty('--acc-on-w',legible36(c,[255,255,255,1],[20,16,32],4.8));
+ if(a.on==='#fff'&&cr36(c,[255,255,255])<4){ r.setProperty('--acc',legible36(c,[255,255,255],[0,0,0],4)); r.setProperty('--acc-d',legible36(rgb36(a.d),[255,255,255],[0,0,0],5)); }
+ else if(d&&a.k==='black'){ r.setProperty('--acc','#4A4560'); r.setProperty('--acc-d','#34304A'); }
+ if(d) r.setProperty('--acc-t',a.k==='black'?'#E6E1F5':legible36(c,mix36(rgb36('#3A3016').map((v,i)=>Math.max(v,rgb36('#262233')[i])),c,.3),[255,255,255],4.8));
+ else if(a.k!=='violet'&&a.k!=='black') r.setProperty('--acc-t',legible36(a.k==='yellow'?rgb36('#8A6A00'):c,mix36(rgb36('#FAF9FD'),c,.12),[20,16,32],4.6));
+};
+
+/* Friendly errors only. */
+const RAW36=/firebase|firestore|auth\/|permission|exception|undefined|\bnull\b|network ?error|failed to fetch|typeerror|\[object|NaN|^unknown /i;
+const nice36=(m,fb)=>!m||RAW36.test(String(m))?(navigator.onLine===false?"You're offline. Check your connection and try again.":fb||'Something went wrong. Please try again.'):m;
+const _toast36=toast;
+toast=function(msg,opt){ return _toast36(RAW36.test(String(msg||''))||msg==null||msg===''?nice36(null):msg,opt); };
+if(window.MutationObserver) new MutationObserver(ms=>{ for(const m of ms){ const n=m.target.nodeType===1?m.target:m.target.parentElement; if(n&&(n.id==='shidErr'||n.id==='phoneErr'||n.id==='redeemMsg'||n.classList&&n.classList.contains('sb-err'))&&RAW36.test(n.textContent)) n.textContent=nice36(null); } }).observe(document.body,{childList:true,subtree:true});
+
+/* Screening transitions: only when the screen changes, never on a refresh of the same screen. */
+const TABROOT36=['discover','standouts','likes','chats','me'];
+let key36='', name36='';
+const _render36=render;
+render=function(){
+ _render36();
+ if(deferredRender33) return;
+ const key=location.hash; if(key===key36){ sem36(); return; }
+ const first=!key36, r=curRoute(), view=$('#view');
+ const same=r.name===name36&&r.name!=='chat'&&r.name!=='profile'&&r.name!=='badges';
+ key36=key; name36=r.name; sem36();
+ if(first||same||r.name==='intro'||calm36()||!view.animate) return;
+ const tab=TABROOT36.includes(r.name)&&!r.args.length;
+ view.animate(tab?[{opacity:.35},{opacity:1}]:[{opacity:.3,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:tab?140:180,easing:'ease-out'});
+};
+window.__bangle.render=render;
+
+/* Semantics for screens built from plain divs. */
+function sem36(){
+ const view=$('#view');
+ view.querySelectorAll('[role=tab]:not([aria-selected])').forEach(t=>t.setAttribute('aria-selected',t.classList.contains('on')?'true':'false'));
+ view.querySelectorAll('.seg:not([role]) button[data-a=replace], .seg:not([role]) button[data-a=evTab]').forEach(t=>t.setAttribute('aria-pressed',t.classList.contains('on')?'true':'false'));
+ view.querySelectorAll('.filtrow .fc').forEach(t=>t.setAttribute('aria-pressed',t.classList.contains('on')?'true':'false'));
+ if(!view.querySelector('h1,[role=heading][aria-level="1"]')){
+  const h=view.querySelector('.chead .nm, .chead .who b, .call div[style*="font-size:26px"], .hero .nm');
+  if(h){ const t=document.createElement('h1'); t.className='vh36'; t.textContent=(h.closest('.chead')?'Chat with ':'')+h.textContent.trim(); view.prepend(t); }
+ }
+}
+
+/* Sheets: no re-slide when one sheet swaps to another, labelled for screen readers, keyboard focus kept inside. */
+let opener36=null, closedAt36=0;
+const _close36=closeSheetNow;
+closeSheetNow=function(){ if(sheetOpen){ closedAt36=Date.now(); if(kbd36&&opener36) setTimeout(()=>{ if(!sheetOpen&&opener36&&opener36.isConnected) opener36.focus({preventScroll:true}); },0); } return _close36(); };
+const _open36=openSheet;
+openSheet=function(html,opt){
+ const a=document.activeElement; if(!sheetOpen&&a&&a!==document.body&&!a.closest('#layer')) opener36=a;
+ _open36(html,opt);
+ const sh=$('#layer .sheet'), bg=$('#layer .sbg'); if(!sh) return;
+ if(Date.now()-closedAt36<30){ sh.style.animation='none'; if(bg) bg.style.animation='none'; }
+ sh.tabIndex=-1; sh.setAttribute('aria-label','Details');
+ setTimeout(()=>{ const h=$('h2,h1',sh); if(h) sh.setAttribute('aria-label',h.textContent.trim()); },0);
+ if(kbd36&&!(opt&&opt.focus)) setTimeout(()=>{ if(sh.isConnected&&!sh.contains(document.activeElement)) sh.focus({preventScroll:true}); },30);
+};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!sheetOpen) closePop();
+ const t=e.target;
+ if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('div[data-a][role=button],span[data-a][role=button]')){ e.preventDefault(); t.click(); return; }
+ if(e.key==='Tab'&&sheetOpen){ const sh=$('#layer .sheet'); if(!sh) return; const f=$$('button:not([disabled]),a[href],input,textarea,select,[tabindex="0"]',sh).filter(x=>x.offsetParent!==null); if(!f.length) return; const i0=f[0],i1=f[f.length-1];
+  if(e.shiftKey&&(t===i0||t===sh)){ e.preventDefault(); i1.focus(); } else if(!e.shiftKey&&(t===i1||!sh.contains(t))){ e.preventDefault(); i0.focus(); } }
+});
+
+/* Busy spinners while a real request is running. */
+const busyAct36=n=>{ const f=ACT[n]; if(!f) return; ACT[n]=function(v,el,e){ const b=el&&el.tagName==='BUTTON'?el:$('[data-a="'+n+'"]'); if(b&&b.getAttribute('aria-busy')==='true') return; const out=f(v,el,e); if(out&&out.then&&b){ const tm=setTimeout(()=>{ if(b.isConnected) b.setAttribute('aria-busy','true'); },250); const end=()=>{ clearTimeout(tm); b.removeAttribute('aria-busy'); }; out.then(end,end); } return out; }; };
+['shidSignIn','shidCreate','shidSwitch','phoneSend','phoneVerify','doRedeem','wlToggle34','notify','verifyGo','confirmDeleteAccount'].forEach(busyAct36);
+
+/* Loading bar while live profiles or waitlist counts arrive. */
+let loading36=0;
+const loadBar36=()=>{ let b=$('#load36'); const on=loading36>0&&['discover','explore','standouts','likes','chats','waitlist','me'].includes(curRoute().name); if(on&&!b){ b=document.createElement('div'); b.id='load36'; b.setAttribute('role','progressbar'); b.setAttribute('aria-label','Loading'); $('#app').appendChild(b); } else if(!on&&b) b.remove(); };
+const track36=p=>{ loading36++; loadBar36(); const end=()=>{ loading36=Math.max(0,loading36-1); loadBar36(); }; Promise.resolve(p).then(end,end); return p; };
+const _live36=startLive34; startLive34=uid=>track36(_live36(uid));
+const _wl36=SCR.waitlist;
+SCR.waitlist=()=>{ const out=_wl36(); out.after=function(){ if(bbSignedIn()&&!L34.wlAll){ L34.wlAll=true; track36(Promise.all(CITIES34.map(async c=>{ const r=await BB().getWaitlist(c); if(r&&r.ok) L34.wl[cityId34(c)]=r.waitlist; })).then(()=>softRender34(['waitlist']))); } }; return out; };
+window.addEventListener('hashchange',()=>setTimeout(loadBar36,0));
+window.addEventListener('offline',()=>toast("You're offline. Some things may not load until you reconnect."));
+
+/* A little feedback when a like or answer is tapped. */
+['icPick','promptLike','photoLike','rxPick','evInterest'].forEach(n=>{ const f=ACT[n]; if(!f) return; ACT[n]=function(v,el,e){ const r=f(v,el,e); vibe(8);
+ if(!calm36()&&el&&el.animate){ const t=el.isConnected?el:$$('[data-a="'+n+'"]').find(x=>x.dataset.v===el.dataset.v); const u=n==='rxPick'?($$('.rxrow .rxpill').slice(-1)[0]):t; if(u&&u.animate&&n!=='icPick') u.animate([{transform:'scale(.82)'},{transform:'scale(1.12)'},{transform:'none'}],{duration:260,easing:'ease-out'}); } return r; }; });
+/* Next card eases forward after a swipe. */
+const _deck36=renderDeck; let deckTop36='';
+renderDeck=function(){ _deck36(); const d=deck(), top=d[0]&&d[0].id; if(deckTop36&&top&&top!==deckTop36&&!calm36()){ const c=$('.pcard[data-i="0"]'); if(c&&c.animate) c.animate([{opacity:.6},{opacity:1}],{duration:160}); } deckTop36=top||''; };
+
+applyAccent();
+window.__bangle.p36={toast:(m,o)=>toast(m,o)};
 
 /* first paint happened before these Phase 3 pieces were wired */
 if(location.hash) render();

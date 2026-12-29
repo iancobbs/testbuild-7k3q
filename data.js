@@ -225,8 +225,8 @@ const TIERS = [
  {k:'free',code:'GA',name:'Free',price:'$0',per:'',img:'img/band-1.png',line:['25 likes a day','basic filters','small ads']},
  {k:'verified',code:'REAL',name:'Verified',price:'$1',per:'one time',img:'img/band-2.png',line:['Unlimited likes','Who liked you','Incognito','Travel']},
  {k:'violet',code:'GUEST LIST',name:'Violet',price:'$9.99',per:'a month',img:'img/band-3.png',line:['No ads','7 opening messages and 2 Front Rows a week']},
- {k:'gold',code:'VIP',name:'Gold',price:'$16.99',per:'a month',img:'img/band-4.png',line:['Everything in Guest List','15 openers a week','Headliners']},
- {k:'holo',code:'ALL ACCESS',name:'Holo',price:'$24.99',per:'a month',img:'img/band-5.png',line:['Everything in VIP','30 openers a week','AI search']},
+ {k:'gold',code:'VIP',name:'Gold',price:'$16.99',per:'a month',img:'img/band-4.png',line:['Everything in Violet','15 opening messages a week','Headliners']},
+ {k:'holo',code:'ALL ACCESS',name:'Holo',price:'$24.99',per:'a month',img:'img/band-5.png',line:['Everything in Gold','30 opening messages a week','AI search']},
 ];
 const TIER_RANK = {free:0,verified:1,violet:2,gold:3,holo:4};
 const TIER_CHIP = {free:null,verified:'REAL',violet:'GUEST LIST',gold:'VIP',holo:'ALL ACCESS'};
