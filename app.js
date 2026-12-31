@@ -801,7 +801,7 @@ SCR.standouts=()=>{
   <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>3 Front Rows to start, 1 free every week</div>
   <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Unlimited likes and Who liked you</div>
   <button class="btn mt16" data-a="go" data-v="#/verify">Get Verified for $1</button><button class="btn quiet mt8" data-a="go" data-v="#/discover">Not now</button>
-  <p class="tiny sub center" style="margin:10px 0 0">One-time $1. No ads, no timers.</p></div></div>`};
+  <p class="tiny sub center" style="margin:10px 0 0">One-time $1, with 10 ad-free days. Showcase never shows ads.</p></div></div>`};
  }
  const ids=soIds(), list=ids.map(P).filter(Boolean), n=standoutBal();
  const todo=list.filter(p=>!soState(p.id)).length;
@@ -1177,7 +1177,7 @@ SCR.shop=(a,q)=>{
   <div class="card flat" aria-label="Your balance"><div class="label g">YOUR BALANCE</div><div class="chips mt8">${(()=>{const n=isVer()?b.standouts+S.weeklyStandout:0; const c=(k,ic,v,one,many)=>`<button class="chip ichip" type="button" data-a="info" data-v="${k}" aria-label="What is ${INFO[k].name}? You have ${v} ${v===1?one:many}.">${ic} ${v} ${v===1?one:many} <span class="ii" aria-hidden="true">ⓘ</span></button>`; return c('frontrow','★',n,'Front Row','Front Rows')+c('glow','⚡',b.boosts,'Glow','Glows')+c('headliner','☀',b.spotlights,'Headliner','Headliners');})()}<span class="chip">💬 ${b.openers} opening message${b.openers===1?'':'s'}</span></div>${S.adFreeDays&&!S.adFree?`<div class="small sub mt8">${S.adFreeDays} ad-free days from your Welcome Pack.</div>`:''}</div>
   ${ver?'':`<div class="card dayxc"><div class="label g">DAY EXTRAS FOR FREE MEMBERS</div><div class="sub small" style="margin:4px 0 4px">For people who'd rather not verify yet. None of these put you in front of anyone.</div>${Object.keys(DAY_X).map(k=>passOn(k)||(k==='likes'&&likeCap()>25)?`<div class="dayx on"><span><b>${DAY_X[k].name}</b><i>${k==='likes'?'Added for today':hoursLeft(k)+(hoursLeft(k)===1?' hour left':' hours left')}</i></span><em>On</em></div>`:dayOfferBtn(k)).join('')}<button class="btn mt12" data-a="go" data-v="#/verify">Verify once for $1</button></div>`}
   <div class="grid2">${PACKS.map(p=>`<div class="packw"><button class="card" style="text-align:left;margin:0;position:relative;width:100%;height:100%" data-a="packOpen" data-v="${p.k}"><span style="color:var(--acc-t);width:22px;display:block">${svg(p.icon)}</span><b style="display:block;margin-top:6px">${p.name}</b><b style="color:var(--acc-t);font-size:17px;display:block">${p.opts[0][0]} for ${p.opts[0][1]}</b><span class="sub tiny">${p.opts.slice(1).map(o=>o[0]+' for '+o[1]).join(' · ')}</span>${ver?'':`<span class="lockbadge" style="position:absolute;top:10px;right:10px">${svg('lock')}</span>`}</button>${PACK_INFO[p.k]?infoBtn(PACK_INFO[p.k],'oncard'+(ver?'':' withlock')):''}</div>`).join('')}</div>
-  <div class="card mt12 row gap12"><div class="sp"><b>Remove ads forever</b><div class="sub small">One time. Verified members only.<br>Paid bands already have no ads.</div></div>${S.adFree||isPaid()?`<span class="chip g">${isPaid()?'Included':'Done'}</span>`:`<button class="btn sm" data-a="removeAds">$9.99</button>`}</div>
+  <div class="card mt12 row gap12"><div class="sp"><b>Ad-free for 1 year</b><div class="sub small">$9.99 for 1 year. Verified members only.<br>Paid bands already have no ads.</div></div>${S.adFree||isPaid()?`<span class="chip g">${isPaid()?'Included':'Done'}</span>`:`<button class="btn sm" data-a="removeAds">$9.99</button>`}</div>
   <button class="card" style="width:100%;text-align:left;display:block" data-a="aiOpen"><img class="band" src="img/band-ai.png" alt="AI Companion band"><b style="display:block;margin-top:8px;font-size:17px">AI Companion</b><div class="sub tiny">Add-on · 18+ · clearly labeled AI · only you see this band</div><div class="row mt8"><b style="font-size:20px;color:var(--acc-t)">$7.99</b><span class="sub small" style="margin-left:6px">a month</span><span class="sp"></span>${S.ai?'<span class="chip g">On · tap to open</span>':!ver?`<span class="lockbadge">${svg('lock')} Verified</span>`:'<span class="chip">Try it</span>'}</div><div class="sub tiny mt4">$6.49 a month for 6 months · $5.99 for 12 · 15% off with Gold or Holo</div></button>
   <p class="center sub tiny">Test mode: packs are added to your balance, and nothing is charged.</p></div>`};
 };
@@ -1590,10 +1590,10 @@ function frontSignInHtml(q){
   <div class="sub mt8">Meet real people near you. Sign in to get started.</div>
   ${signInStackHtml()}
   <div class="card mt16" style="padding:12px 14px"><b>Good to know</b>
-   <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>You must be 18 or older.</div>
+   <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>You must be 18 or older. Bar and nightlife events are 21+.</div>
    <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Safety tools are free for everyone.</div>
    <div class="ck"><span class="vbadge">${svg('check','stroke-width="3"')}</span>Verify next to unlock the full app.</div></div>
-  <p class="center tiny sub">By continuing you agree to the Terms and Privacy Policy.</p>
+  <p class="center tiny sub">By continuing you agree to the <a class="legal37" href="https://steadyhandapps.com/pages/terms-of-service" target="_blank" rel="noopener noreferrer">Terms</a> and <button type="button" class="legal37" data-a="legalSheet" data-v="privacy">Privacy Policy</button>.</p>
   ${preview?`<button type="button" class="btn sec mt8" data-a="previewDone">Back to Settings</button>`:''}
  </div>`;
 }
@@ -1827,7 +1827,7 @@ function liveProfileDoc(){
  const m=S.me||{}, f={...(m.f||{})};
  const co={...(m.customOther||{})}; if(m.politicsOther&&!co.politics) co.politics=m.politicsOther;
  const doc={
-  displayName:String(m.name||'Member').slice(0,40), age:Math.round(+m.age||0), adultConfirmed:true,
+  displayName:String(m.name||'Member').slice(0,40), age:Math.floor(+m.age||0), adultConfirmed:true,
   gender:String(m.gender||''), interestedIn:[...((S.filt&&S.filt.interestedIn&&S.filt.interestedIn.vals)||[])].slice(0,10),
   city:String(m.city||'').slice(0,80), bio:String(m.bio||'').slice(0,1000),
   photos:(m.photos||[]).slice(0,9).map(String), photoCount:Math.min(9,(m.photos||[]).length),
@@ -1842,7 +1842,7 @@ function liveProfileDoc(){
 }
 async function pushLiveProfile(force){
  if(!bbSignedIn()) return;
- const d=liveProfileDoc(); if(!(d.age>=21)) return;
+ const d=liveProfileDoc(); if(!(d.age>=18)){ bbSync.lastError='Bangle is 18+. You need to be 18 or older to join.'; return; }
  const sig=JSON.stringify(d); if(!force&&sig===bbSync.lastProfile) return;
  try{ const r=await BB().saveProfile(d); if(r&&r.ok){ bbSync.lastProfile=sig; bbSync.lastError=''; } else bbSync.lastError=(r&&(r.message||r.reason))||'profile not saved'; }
  catch(e){ bbSync.lastError=String(e&&e.message||e); }
@@ -2004,8 +2004,8 @@ ACT.packOpen=k=>{
  openSheet(`<h2>${p.name}</h2><p class="sub small" style="margin:0 0 6px">${p.blurb}</p>${PACK_INFO[k]?`<div class="small sub" style="margin:0 0 8px"><b>Who:</b> ${INFO[PACK_INFO[k]].who} <b>You get:</b> ${INFO[PACK_INFO[k]].get()}</div>`:''}<div class="banner">Test mode: nothing is charged.</div>${p.opts.map((o,i)=>`<button class="ropt" data-a="packBuy" data-v="${k}|${i}"><b style="flex:1">${o[0]} for ${o[1]}</b><span class="chip">Buy (test mode)</span></button>`).join('')}<button class="btn quiet" data-a="sheetclose">Close</button>`);
 };
 ACT.packBuy=v=>{ const [k,i]=v.split('|'); const p=PACKS.find(x=>x.k===k), o=p.opts[+i]; S.bal[k]+=o[0]; save(); vibe(15); closeSheet(()=>{ render(); setTimeout(()=>toast(`Added ${o[0]} ${o[0]===1?p.unit:(p.name==='Opening messages'?p.name.toLowerCase():p.name)} (test mode)`),80); }); };
-ACT.removeAds=()=>{ if(!isVer()){ lockSheet('Verified members only','Get Verified for $1 first, then you can remove ads for good.'); return; } openSheet(`<h2>Remove ads forever?</h2><p class="sub" style="margin:4px 0 12px">$9.99 one time. Paid bands already have no ads.</p><div class="banner">Test mode: nothing is charged.</div><button class="btn" data-a="adsDo">Remove ads (test mode)</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>`); };
-ACT.adsDo=()=>{ S.adFree=true; save(); closeSheet(()=>{ render(); setTimeout(()=>toast('Ads removed (test mode).'),80); }); };
+ACT.removeAds=()=>{ if(!isVer()){ lockSheet('Verified members only','Get Verified for $1 first, then you can get ad-free for 1 year.'); return; } openSheet(`<h2>Ad-free for 1 year?</h2><p class="sub" style="margin:4px 0 12px">$9.99 for 1 year. Paid bands already have no ads.</p><div class="banner">Test mode: nothing is charged.</div><button class="btn" data-a="adsDo">Get ad-free for 1 year (test mode)</button><button class="btn quiet mt8" data-a="sheetclose">Not now</button>`); };
+ACT.adsDo=()=>{ S.adFree=true; save(); closeSheet(()=>{ render(); setTimeout(()=>toast('Ad-free for 1 year is on (test mode).'),80); }); };
 ACT.aiOpen=()=>{
  if(S.ai){ go('#/ai'); return; }
  if(!isVer()){ lockSheet('AI Companion is for Verified members','Free has no AI. Verify for $1, then you can add AI Companion for $7.99 a month.'); return; }
@@ -3677,7 +3677,7 @@ liveProfileDoc=function(){
  const prompts=(m.prompts||[]).slice(0,6).filter(p=>Array.isArray(p));
  const v=m.voice&&m.voice.prompt?{prompt:String(m.voice.prompt).slice(0,80),sec:Math.max(1,Math.min(30,Math.round(+m.voice.sec||12))),hasAudio:!!m.voice.audio}:null;
  const doc={
-  displayName:String(m.name||'Member').slice(0,40), age:Math.round(+m.age||0), adultConfirmed:true,
+  displayName:String(m.name||'Member').slice(0,40), age:Math.floor(+m.age||0), adultConfirmed:true,
   gender:String(m.gender||''), interestedIn:[...((S.filt&&S.filt.interestedIn&&S.filt.interestedIn.vals)||[])].slice(0,10),
   city:String(m.city||'').slice(0,80), bio:String(m.bio||'').slice(0,1000),
   photos, photoCount:photos.length,
@@ -4491,6 +4491,20 @@ renderDeck=function(){ _deck36(); const d=deck(), top=d[0]&&d[0].id; if(deckTop3
 
 applyAccent();
 window.__bangle.p36={toast:(m,o)=>toast(m,o)};
+
+/* ===================== v=37 (Dec 29 2026): 18+ to join, 21+ bar events, ad-free wording, Terms/Privacy ===================== */
+/* Bar and nightlife events stay 21+ (master list). Only events marked 21+ are gated; joining the app is 18+. */
+const ev21_37=e=>!!e&&(+e.minAge>=21||/21\+/.test(String(e.tag||'')+' '+String(e.t||'')));
+const _evCheckIn37=ACT.evCheckIn;
+ACT.evCheckIn=id=>{ const e=EV(id); const age=Math.floor(+(S.me&&S.me.age)||0);
+ if(ev21_37(e)&&age<21){ openSheet('<h2>This event is 21+</h2><p class="sub" style="margin:4px 0 12px">Bar and nightlife events are for members 21 and older. You can still browse events and join the ones open to 18+.</p><button class="btn" data-a="sheetclose">Got it</button>'); return; }
+ return _evCheckIn37(id); };
+/* Terms opens the published Steady Hand Apps terms. Privacy has no published Bangle page yet, so it shows a test-build summary from the master list. */
+const LEGAL37={
+ privacy:{t:'Privacy Policy',items:['Bangle never keeps your ID photo, ID number, selfie or address, and matches never see them.','We save that you passed the ID check and your birth date, because age shows on profiles and runs the 18+ and 21+ rules.','Your legal name is kept privately so Service Badges can be matched to it. It is never shown to matches.','You can block or report anyone.','You can delete your account anytime in Settings.']}
+};
+ACT.legalSheet=k=>{ const L=LEGAL37.privacy;
+ openSheet('<h2>'+L.t+'</h2><div class="banner" style="margin:6px 0 10px">Test-build summary. The full '+L.t+' will be posted before launch.</div><div class="list">'+L.items.map(t=>'<div class="ck" style="align-items:flex-start"><span class="vbadge">'+svg('check','stroke-width="3"')+'</span><span>'+t+'</span></div>').join('')+'</div><button class="btn mt12" data-a="sheetclose">Close</button>'); };
 
 /* first paint happened before these Phase 3 pieces were wired */
 if(location.hash) render();

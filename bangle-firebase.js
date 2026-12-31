@@ -432,7 +432,7 @@ async function saveProfile(profile) {
   const uid = auth.currentUser.uid;
   if (auth.currentUser.isAnonymous) return { ok: false, message: "Sign in to save your profile online." };
   const data = cleanProfile(profile || {});
-  if (!(data.age >= 21) || data.adultConfirmed !== true) return { ok: false, message: "Bangle is 21+. Please confirm your age." };
+  if (!(data.age >= 18) || data.adultConfirmed !== true) return { ok: false, message: "Bangle is 18+. You need to be 18 or older to join." };
   try {
     const ref = doc(db, "bangle_profiles", uid);
     const snap = await getDoc(ref);
